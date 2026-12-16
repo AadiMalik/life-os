@@ -271,3 +271,66 @@ interface MoneyDao {
     @Query("DELETE FROM money_entries WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+@Dao
+interface ChatDao {
+    @Query("SELECT * FROM chat_keys WHERE id = 1")
+    suspend fun keys(): ChatKeys?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveKeys(keys: ChatKeys)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addPreKeys(keys: List<ChatPreKey>)
+
+    @Query("SELECT * FROM chat_prekeys WHERE id = :id")
+    suspend fun preKey(id: Int): ChatPreKey?
+
+    @Query("DELETE FROM chat_prekeys WHERE id = :id")
+    suspend fun deletePreKey(id: Int)
+
+    @Query("SELECT * FROM chat_sessions WHERE peer = :peer")
+    suspend fun session(peer: String): ChatSession?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveSession(s: ChatSession)
+
+    @Query("SELECT * FROM chat_contacts ORDER BY name")
+    fun observeContacts(): Flow<List<ChatContact>>
+
+    @Query("SELECT * FROM chat_contacts WHERE uid = :uid")
+    suspend fun contact(uid: String): ChatContact?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveContact(c: ChatContact)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMessage(m: ChatMessage): Long
+
+    @Query("SELECT * FROM chat_messages WHERE peer = :peer ORDER BY atMillis, id")
+    fun observeThread(peer: String): Flow<List<ChatMessage>>
+
+    @Query("SELECT * FROM chat_messages WHERE fromMe = 1 AND status = 'Queued' ORDER BY id")
+    suspend fun queued(): List<ChatMessage>
+
+    @Query("UPDATE chat_messages SET status = :status WHERE fromMe = 1 AND clientId = :clientId")
+    suspend fun setStatus(clientId: String, status: String)
+
+    @Query("UPDATE chat_messages SET status = 'Queued' WHERE fromMe = 1 AND status = 'Sending'")
+    suspend fun requeueSending()
+
+    @Query("UPDATE chat_messages SET readAtMillis = :at WHERE peer = :peer AND fromMe = 0 AND readAtMillis IS NULL")
+    suspend fun markRead(peer: String, at: Long)
+
+    /** The newest message of each conversation, with how many are unread. */
+    @Query("""
+        SELECT m.peer AS peer, COALESCE(c.name, m.peer) AS name, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
+          (SELECT COUNT(*) FROM chat_messages u WHERE u.peer = m.peer AND u.fromMe = 0 AND u.readAtMillis IS NULL) AS unread
+        FROM chat_messages m LEFT JOIN chat_contacts c ON c.uid = m.peer
+        WHERE m.id = (SELECT x.id FROM chat_messages x WHERE x.peer = m.peer ORDER BY x.atMillis DESC, x.id DESC LIMIT 1)
+        ORDER BY m.atMillis DESC
+    """)
+    fun observeThreads(): Flow<List<ChatThreadRow>>
+}
+
+data class ChatThreadRow(val peer: String, val name: String, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)

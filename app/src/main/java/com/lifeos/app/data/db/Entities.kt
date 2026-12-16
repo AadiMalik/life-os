@@ -220,3 +220,53 @@ data class MoneyEntry(
     val date: String,
     val addedAtMillis: Long,
 )
+
+/** This phone's chat keys (one row). Private keys live only here, in the encrypted database. */
+@Entity(tableName = "chat_keys")
+data class ChatKeys(
+    @PrimaryKey val id: Int = 1,
+    /** [com.lifeos.app.domain.chat.IdentityKeys.serialize]. */
+    val identity: ByteArray,
+    val registrationId: Int,
+    val signedPreKeyId: Int,
+    val signedPreKeyPriv: ByteArray,
+    val signedPreKeyAtMillis: Long,
+    val nextOneTimeId: Int,
+    /** False until the server has the public half. */
+    val published: Boolean = false,
+)
+
+/** A one-time prekey's private half, deleted once someone has used it. */
+@Entity(tableName = "chat_prekeys")
+data class ChatPreKey(@PrimaryKey val id: Int, val priv: ByteArray)
+
+/** The Double Ratchet state with one person. */
+@Entity(tableName = "chat_sessions")
+data class ChatSession(@PrimaryKey val peer: String, val state: ByteArray, val identityKey: ByteArray, val updatedAtMillis: Long)
+
+/** Someone this user can chat with (found on Life OS). */
+@Entity(tableName = "chat_contacts")
+data class ChatContact(
+    @PrimaryKey val uid: String,
+    val name: String,
+    /** Their identity key the first time we saw it; a change is shown in the chat. */
+    val identityKey: ByteArray? = null,
+    val addedAtMillis: Long,
+)
+
+/** One chat message, sent or received. Kept on the phone (the server deletes its copy). */
+@Entity(tableName = "chat_messages", indices = [Index(value = ["clientId", "fromMe", "peer"], unique = true), Index("peer")])
+data class ChatMessage(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** The sender's message id (also the server's resend-safe id). */
+    val clientId: String,
+    val peer: String,
+    val fromMe: Boolean,
+    /** "text", "notice" (safety or system line) or "undecryptable". */
+    val kind: String = "text",
+    val text: String = "",
+    /** [com.lifeos.app.domain.chat.MessageStatus] name. */
+    val status: String,
+    val atMillis: Long,
+    val readAtMillis: Long? = null,
+)

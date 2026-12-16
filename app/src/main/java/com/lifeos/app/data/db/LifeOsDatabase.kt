@@ -16,10 +16,10 @@ import java.io.File
  * opens a version-1 database as the latest version.
  */
 @Database(
-    entities = [FamilyMember::class, Medicine::class, DoseLog::class, MedicalRecord::class, Vital::class, Appointment::class, VaccineDose::class, Asset::class, ThingFile::class, Bill::class, SavedDocument::class, MoneyEntry::class],
-    version = 9,
+    entities = [FamilyMember::class, Medicine::class, DoseLog::class, MedicalRecord::class, Vital::class, Appointment::class, VaccineDose::class, Asset::class, ThingFile::class, Bill::class, SavedDocument::class, MoneyEntry::class, ChatKeys::class, ChatPreKey::class, ChatSession::class, ChatContact::class, ChatMessage::class],
+    version = 10,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8), AutoMigration(from = 8, to = 9), AutoMigration(from = 9, to = 10)],
 )
 abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun familyDao(): FamilyDao
@@ -33,6 +33,7 @@ abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun billDao(): BillDao
     abstract fun documentDao(): DocumentDao
     abstract fun moneyDao(): MoneyDao
+    abstract fun chatDao(): ChatDao
 
     companion object {
         const val NAME = "lifeos.db"
