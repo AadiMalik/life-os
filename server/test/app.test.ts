@@ -110,3 +110,27 @@ test('the 7-day sweep deletes old messages and files', async () => {
   assert.equal(readdirSync(r.media.dir).length, 0);
   assert.equal((await fetch(`${r.base}/v1/media/${id}`, { headers: auth })).status, 404);
 });
+
+test('deleting an account removes the profile, keys, messages both ways and media; repeatable', async () => {
+  await call(r, 'gone', 'PUT', '/v1/keys', { registrationId: 1, identityKey: b64('i'), signedPreKey: { id: 1, key: b64('s'), signature: b64('g') }, oneTimePreKeys: [{ id: 1, key: b64('o') }] });
+  await call(r, 'stay', 'GET', '/v1/me');
+  r.app.store.enqueue('gone', 'stay', 'g1', b64('from gone'), r.clock.t);
+  r.app.store.enqueue('stay', 'gone', 's1', b64('to gone'), r.clock.t);
+  const auth = { authorization: `Bearer ${await r.token('gone')}` };
+  const { id } = await (await fetch(r.base + '/v1/media', { method: 'POST', headers: auth, body: Buffer.from('enc') })).json() as { id: string };
+  const phone = await Phone.open(r, 'gone');
+  await phone.waitFor((m) => m.type === 'ready');
+  // Its message to "gone" was delivered on connect; it is still on the server until acked.
+
+  assert.equal((await call(r, 'gone', 'DELETE', '/v1/account')).status, 200);
+  assert.equal(await phone.waitClosed(), 4004);
+  assert.equal(r.app.store.user('gone'), undefined);
+  assert.equal(r.app.store.takeBundle('gone'), undefined);
+  assert.equal(r.app.store.pending('stay').length, 0);
+  assert.equal(r.app.store.pending('gone').length, 0);
+  assert.equal(r.app.store.media(id), undefined);
+  assert.equal((await fetch(`${r.base}/v1/media/${id}`, { headers: { authorization: `Bearer ${await r.token('stay')}` } })).status, 404);
+  assert.equal((await call(r, 'gone', 'DELETE', '/v1/account')).status, 200);
+  assert.equal(r.app.store.user('gone'), undefined);
+  assert.equal((await call(r, 'gone', 'DELETE', '/v1/account').then(() => call(r, null, 'DELETE', '/v1/account'))).status, 401);
+});

@@ -40,12 +40,12 @@ export function createApp(opts: AppOptions): App {
   const bundleLimit = new RateLimit(60, 60 * 60_000);
   const uploadLimit = new RateLimit(300, 60 * 60_000);
 
-  async function identity(req: IncomingMessage): Promise<Identity> {
+  async function identity(req: IncomingMessage, register = true): Promise<Identity> {
     const token = bearer(req.headers.authorization);
     if (!token) throw new HttpError(401, 'sign in first');
     try {
       const id = await verify(token);
-      store.signIn(id.uid, id.name, id.emailVerified ? id.email : undefined, now());
+      if (register) store.signIn(id.uid, id.name, id.emailVerified ? id.email : undefined, now());
       return id;
     } catch (e) {
       if (e instanceof HttpError) throw e;
@@ -82,6 +82,13 @@ export function createApp(opts: AppOptions): App {
     const method = req.method ?? 'GET';
     if (path === '/health') return { ok: true };
 
+    if (path === '/v1/account' && method === 'DELETE') {
+      const me = await identity(req, false);
+      for (const id of store.deleteAccount(me.uid)) media.remove(id);
+      for (const ws of sockets.get(me.uid) ?? []) ws.close(4004, 'account deleted');
+      sockets.delete(me.uid);
+      return { ok: true };
+    }
     const me = await identity(req);
     if (path === '/v1/me' && method === 'GET') {
       const u = store.user(me.uid)!;

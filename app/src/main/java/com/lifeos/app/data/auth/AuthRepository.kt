@@ -94,6 +94,9 @@ class AuthRepository(private val context: Context) {
         }
     }
 
+    /** A fresh Firebase ID token for the chat server, or null when signed out. */
+    suspend fun idToken(): String? = auth?.currentUser?.getIdToken(false)?.await()?.token
+
     fun signOut() {
         auth?.signOut()
     }

@@ -44,6 +44,7 @@ keys and message bodies are base64.
 | `GET /v1/users/:uid` | `{uid, name}` |
 | `POST /v1/media` (raw encrypted bytes) | `{id, size, expiresAt}`; up to 25 MB a file, 1 GB per user at a time |
 | `GET /v1/media/:id` | The encrypted bytes (any signed-in user with the id; the key travels inside the message) |
+| `DELETE /v1/account` | Deletes the profile, keys, messages to and from the user, and their media. Safe to repeat |
 | `POST /v1/contacts/match` `{emailHashes: [sha256 hex]}` | `{matches: [{emailHash, uid, name}]}`, up to 1000 hashes, 20 calls an hour |
 
 ### WebSocket `/v1/ws`

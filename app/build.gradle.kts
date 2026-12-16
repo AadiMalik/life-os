@@ -25,6 +25,10 @@ android {
         // Phones in Pakistan are ARM. Leaving out x86 (emulator-only) halves the native
         // libraries (SQLCipher, ML Kit OCR). Newer x86 emulator images still run ARM apps.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
+        // The chat server (server/ in this repo), e.g. https://chat.example.com. Empty until the
+        // owner deploys it; set with -Plifeos.chatServer=... or the LIFEOS_CHAT_SERVER variable.
+        val chatServer = (findProperty("lifeos.chatServer") as String?) ?: System.getenv("LIFEOS_CHAT_SERVER") ?: ""
+        buildConfigField("String", "CHAT_SERVER", "\"${chatServer.trimEnd('/')}\"")
     }
 
     signingConfigs {
@@ -53,6 +57,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     testOptions {
         // Robolectric needs the app's resources (fonts, strings) to draw screens in unit tests.

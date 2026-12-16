@@ -157,6 +157,22 @@ export class Store {
     return Number(this.db.prepare('DELETE FROM messages WHERE sent_at < ?').run(now - KEEP_MS).changes);
   }
 
+  /**
+   * Everything kept for [uid]: profile, keys, messages to and from them, and their media rows
+   * (returned, so the files can be deleted). Safe to repeat.
+   */
+  deleteAccount(uid: string): string[] {
+    return this.tx(() => {
+      const media = (this.db.prepare('SELECT id FROM media WHERE owner_uid = ?').all(uid) as { id: string }[]).map((r) => r.id);
+      this.db.prepare('DELETE FROM media WHERE owner_uid = ?').run(uid);
+      this.db.prepare('DELETE FROM messages WHERE from_uid = ? OR to_uid = ?').run(uid, uid);
+      this.db.prepare('DELETE FROM one_time_keys WHERE uid = ?').run(uid);
+      this.db.prepare('DELETE FROM identity_keys WHERE uid = ?').run(uid);
+      this.db.prepare('DELETE FROM users WHERE uid = ?').run(uid);
+      return media;
+    });
+  }
+
   addMedia(id: string, owner: string, size: number, now: number) {
     this.db.prepare('INSERT INTO media (id, owner_uid, size, created_at) VALUES (?, ?, ?, ?)').run(id, owner, size, now);
   }

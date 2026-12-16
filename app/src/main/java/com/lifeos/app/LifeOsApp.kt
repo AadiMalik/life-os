@@ -1,7 +1,6 @@
 package com.lifeos.app
 
 import android.app.Application
-import com.lifeos.app.data.account.NoServerYet
 import com.lifeos.app.data.account.ServerAccountData
 import com.lifeos.app.data.auth.AuthRepository
 import com.lifeos.app.data.reminders.DoseReminders
@@ -31,7 +30,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val prefs: UserPrefs by lazy { UserPrefs(app) }
     val auth: AuthRepository by lazy { AuthRepository(app) }
     val lock: LockStore by lazy { LockStore(app) }
-    val serverData: ServerAccountData = NoServerYet
+    val serverData: ServerAccountData by lazy { com.lifeos.app.data.account.ChatServerAccountData.forBuild(com.lifeos.app.BuildConfig.CHAT_SERVER) { auth.idToken() } }
     /** Record files are encrypted exactly when the database is. */
     private val recordKey: SecretKey? by lazy {
         if (databaseEncrypted) RecordFiles.keyFromPassphrase(DatabaseKey.passphrase(app)) else null
