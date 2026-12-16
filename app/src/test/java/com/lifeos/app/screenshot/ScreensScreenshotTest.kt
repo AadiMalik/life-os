@@ -295,7 +295,7 @@ class ScreensScreenshotTest {
         val text = com.lifeos.app.domain.ScanText(
             listOf(l("LESCO Electricity bill", 0f), l("بجلی کا بل", 40f), l("Reference 07 11234 5678900", 80f), l("Amount due Rs 7,450", 120f), l("Due date 18 Dec 2026", 160f)),
         )
-        shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page, text)) }
+        shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page, text, com.lifeos.app.domain.DocTypes.guess(text.text).type)) }
     }
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }

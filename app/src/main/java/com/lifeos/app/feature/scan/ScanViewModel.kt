@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.lifeos.app.data.scan.PageImage
 import com.lifeos.app.data.scan.TextReader
 import com.lifeos.app.domain.ScanText
+import com.lifeos.app.domain.DocType
+import com.lifeos.app.domain.DocTypes
 import com.lifeos.app.domain.DocumentEdges
 import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
@@ -23,7 +25,7 @@ sealed interface ScanStep {
     /** The photo with the page corners the user can drag. [found] is false when the default frame is shown. */
     data class Crop(val photo: Bitmap, val quad: Quad, val found: Boolean) : ScanStep
     /** The flattened page, saved in the cache; [text] is null while it is being read. */
-    data class Page(val page: Bitmap, val text: ScanText? = null) : ScanStep
+    data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep
 }
 
 class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
@@ -76,8 +78,14 @@ class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
             if (page == null) { _step.value = crop; _error.value = true; return@launch }
             _step.value = ScanStep.Page(page)
             val text = withContext(Dispatchers.Default) { reader().read(page) }
-            if ((_step.value as? ScanStep.Page)?.page === page) _step.value = ScanStep.Page(page, text)
+            if ((_step.value as? ScanStep.Page)?.page === page) _step.value = ScanStep.Page(page, text, DocTypes.guess(text.text).type)
         }
+    }
+
+    /** The user's choice always wins over the guess. */
+    fun pickType(type: DocType) {
+        val page = _step.value as? ScanStep.Page ?: return
+        _step.value = page.copy(type = type)
     }
 
     fun retake() { _step.value = ScanStep.Camera }

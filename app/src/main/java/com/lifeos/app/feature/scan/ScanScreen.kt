@@ -80,6 +80,7 @@ import com.lifeos.app.domain.DocumentEdges
 import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
 import com.lifeos.app.domain.ScanText
+import com.lifeos.app.domain.DocType
 import com.lifeos.app.domain.Scripts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -110,7 +111,7 @@ fun ScanScreen(onBack: () -> Unit, vm: ScanViewModel = viewModel()) {
         onGallery = pickPhoto,
         camera = { modifier -> CameraPreview(modifier, onCaptured = vm::onCaptured) },
         onMoveCorner = vm::moveCorner, onWholePhoto = vm::useWholePhoto,
-        onConfirm = vm::confirmCrop, onRetake = vm::retake,
+        onConfirm = vm::confirmCrop, onRetake = vm::retake, onPickType = vm::pickType,
     )
 }
 
@@ -127,6 +128,7 @@ fun ScanContent(
     onWholePhoto: () -> Unit,
     onConfirm: () -> Unit,
     onRetake: () -> Unit,
+    onPickType: (DocType) -> Unit = {},
 ) {
     val p = LocalProfession.current
     Column(
@@ -174,6 +176,7 @@ fun ScanContent(
                 ) {
                     Image(step.page.asImageBitmap(), contentDescription = stringResource(R.string.scan_page), contentScale = ContentScale.Fit)
                 }
+                if (step.text != null && !step.text.isEmpty) TypeChips(step.type, onPickType)
                 ReadText(step.text, Modifier.fillMaxWidth().weight(1f))
                 Buttons(R.string.scan_another, onRetake, R.string.done, onBack, enabled = true)
             }
@@ -275,6 +278,36 @@ private fun CropView(step: ScanStep.Crop, modifier: Modifier, onMoveCorner: (Int
             }
         }
     }
+}
+
+/** Bill / Prescription / Report / Document, as in the design; the guess is pre-selected. */
+@Composable
+private fun TypeChips(selected: DocType?, onPick: (DocType) -> Unit) {
+    val p = LocalProfession.current
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (selected == null) Text(stringResource(R.string.scan_what_type), color = Color(0xFFFDE68A), fontSize = 12.sp)
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x0FFFFFFF)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(16.dp)).padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            DocType.entries.forEach { t ->
+                val on = t == selected
+                Box(
+                    Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp)).background(if (on) p.accent else Color.Transparent).clickable { onPick(t) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(t.label()), color = if (on) Color(0xFF071018) else Color(0xFFC3CCD8), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            }
+        }
+    }
+}
+
+fun DocType.label() = when (this) {
+    DocType.Bill -> R.string.doc_bill
+    DocType.Prescription -> R.string.doc_prescription
+    DocType.Report -> R.string.doc_report
+    DocType.Document -> R.string.doc_document
 }
 
 /** What the readers found, as plain lines; Urdu lines are right-aligned. */

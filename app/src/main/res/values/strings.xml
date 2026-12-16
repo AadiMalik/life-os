@@ -400,4 +400,9 @@
     <string name="scan_reading">Reading the page…</string>
     <string name="scan_no_text">No text could be read. Try again in better light, holding the phone steady.</string>
     <string name="scan_check_note">Read on this phone. Check it against the paper: handwriting and faded print can be misread.</string>
+    <string name="doc_bill">Bill</string>
+    <string name="doc_prescription">Prescription</string>
+    <string name="doc_report">Report</string>
+    <string name="doc_document">Document</string>
+    <string name="scan_what_type">What is this page? Pick one.</string>
 </resources>
