@@ -20,7 +20,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Settings screen: change name and profession (opens from the Home avatar)
 - [x] Readability (found in screenshots): background lines and shapes show through text cards (Doctor ECG line, Business candles on Chats). Make glass cards more solid or blur behind them; keep motifs away from text
 - [x] Icons (found in screenshots): profession tiles show empty squares; quick-action chips have no icons; the AI orb uses a star placeholder. Draw proper icons per the design
-- [ ] Settings: language and elder-mode switches
+- [x] Settings: language and elder-mode switches
 - [x] Account screen: email sign-up / sign-in, password reset, Continue with Google (Firebase Auth, switches on with google-services.json)
 - [ ] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
 - [ ] Delete account and all server data from Settings

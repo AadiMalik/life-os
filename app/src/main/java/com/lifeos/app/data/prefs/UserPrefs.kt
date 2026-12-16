@@ -11,18 +11,20 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore("user_prefs")
 
-data class UserProfile(val name: String, val profession: Profession, val onboarded: Boolean)
+data class UserProfile(val name: String, val profession: Profession, val onboarded: Boolean, val elderMode: Boolean = false)
 
 class UserPrefs(private val context: Context) {
     private val nameKey = stringPreferencesKey("name")
     private val professionKey = stringPreferencesKey("profession")
     private val onboardedKey = booleanPreferencesKey("onboarded")
+    private val elderKey = booleanPreferencesKey("elder_mode")
 
     val profile: Flow<UserProfile> = context.dataStore.data.map {
         UserProfile(
             name = it[nameKey] ?: "",
             profession = Profession.fromKey(it[professionKey]),
             onboarded = it[onboardedKey] ?: false,
+            elderMode = it[elderKey] ?: false,
         )
     }
 
@@ -32,5 +34,9 @@ class UserPrefs(private val context: Context) {
             it[professionKey] = profession.name
             it[onboardedKey] = true
         }
+    }
+
+    suspend fun setElderMode(enabled: Boolean) {
+        context.dataStore.edit { it[elderKey] = enabled }
     }
 }

@@ -35,4 +35,6 @@
 - Splash: androidx core-splashscreen (`Theme.LifeOS.Starting`); it stays up until the saved profile is read, so no blank frame. `docs/screenshots/app_icon.png` shows the icon masks and the splash.
 - Readability: `GlassCard` now uses `Modifier.glassFill` (76% profession base colour + faint white sheen); chips, inputs and buttons use `Profession.glass`. Background motifs no longer cross text.
 - Icons: `core/ui/LifeIcons.kt` turns the design's line icons (Lucide style) into Compose vectors. Used on profession tiles, quick actions, the bottom bar, and the AI orb (sparkle instead of the star placeholder).
-- Next: Settings language and elder-mode switches.
+- Settings: Language (Phone / English / اردو) saved in SharedPreferences via `LanguageStore`, applied in `MainActivity.attachBaseContext` (Urdu also sets RTL); the screen restarts on change. Elder mode (DataStore) scales all text 1.3x via `ElderScale`, capped at 2x; Home quick actions switch to a 2x2 grid for big text. `GlassCard` now fills the width. Tests: `DisplaySettingsTest`, `home_elder` screenshot.
+- Language switch has little visible effect until strings move to `strings.xml` (backlog: Urdu translations).
+- Next: ask to sign up after onboarding, and show the signed-in name on Home.

@@ -32,6 +32,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.lifeos.app.AppContainer
+import com.lifeos.app.core.theme.ElderScale
 import com.lifeos.app.core.theme.LifeOsTheme
 import com.lifeos.app.core.theme.Profession
 import com.lifeos.app.core.ui.BottomBar
@@ -133,6 +134,11 @@ class ScreensScreenshotTest {
 
     @Test fun settings() = shoot("settings") {
         Frame(Profession.Student) { SettingsScreen(container, profile(Profession.Student), onBack = {}, onAccount = {}) }
+    }
+
+    /** Elder mode: the same Home with bigger text. */
+    @Test fun homeElder() = shoot("home_elder") {
+        ElderScale(enabled = true) { Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}) } }
     }
 
     @Test fun chats() = shoot("chats") { Frame(Profession.Business, Tab.Chat) { ChatsScreen(onAccount = {}) } }
