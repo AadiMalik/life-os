@@ -2,23 +2,39 @@ package com.lifeos.app
 
 import android.content.Context
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifeos.app.core.theme.ElderScale
 import com.lifeos.app.core.theme.LifeOsTheme
+import com.lifeos.app.core.ui.ProfessionBackground
 import com.lifeos.app.data.prefs.LanguageStore
 import com.lifeos.app.data.prefs.UserProfile
+import com.lifeos.app.domain.LockRules
+import com.lifeos.app.feature.lock.Biometric
+import com.lifeos.app.feature.lock.LockScreen
 import com.lifeos.app.feature.onboarding.ProfileScreen
 import com.lifeos.app.navigation.LifeOsRoot
 
-class MainActivity : ComponentActivity() {
+/** A FragmentActivity because the fingerprint prompt needs one. */
+class MainActivity : FragmentActivity() {
     /** Keeps the splash screen up until the saved profile is read, so no blank frame shows. */
     private var profileLoaded = false
+
+    /** True while the app lock screen must be shown. */
+    private var locked by mutableStateOf(false)
+    private var backgroundedAt: Long? = null
+
+    private val container get() = (application as LifeOsApp).container
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LanguageStore.wrap(newBase))
@@ -28,16 +44,57 @@ class MainActivity : ComponentActivity() {
         installSplashScreen().setKeepOnScreenCondition { !profileLoaded }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val container = (application as LifeOsApp).container
+        // A restart for a language change or rotation keeps an unlocked app unlocked.
+        locked = container.lock.enabled && savedInstanceState?.getBoolean(KEY_UNLOCKED) != true
         setContent {
             val profile: UserProfile? by container.prefs.profile.collectAsStateWithLifecycle(initialValue = null)
             val p = profile ?: return@setContent
             SideEffect { profileLoaded = true }
             LifeOsTheme(p.profession) {
                 ElderScale(p.elderMode) {
-                    if (!p.onboarded) ProfileScreen(container) else LifeOsRoot(container, p)
+                    when {
+                        locked -> Box(Modifier.fillMaxSize()) {
+                            ProfessionBackground(p.profession)
+                            val lock = container.lock
+                            val bio = lock.useBiometric && Biometric.available(this@MainActivity)
+                            LockScreen(
+                                pinLength = lock.pinLength,
+                                check = lock::check,
+                                waitRemaining = { lock.waitRemaining() },
+                                onUnlocked = { locked = false },
+                                onBiometric = if (bio) {
+                                    { Biometric.prompt(this@MainActivity) { lock.resetFailures(); locked = false } }
+                                } else null,
+                            )
+                        }
+                        !p.onboarded -> ProfileScreen(container)
+                        else -> LifeOsRoot(container, p)
+                    }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val away = backgroundedAt ?: return
+        if (LockRules.shouldLock(container.lock.enabled, away, System.currentTimeMillis())) locked = true
+        backgroundedAt = null
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) backgroundedAt = System.currentTimeMillis()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Only a configuration change (rotation, language) may skip the PIN; never a restore after
+        // Android closed the app in the background.
+        outState.putBoolean(KEY_UNLOCKED, !locked && isChangingConfigurations)
+    }
+
+    private companion object {
+        const val KEY_UNLOCKED = "unlocked"
     }
 }

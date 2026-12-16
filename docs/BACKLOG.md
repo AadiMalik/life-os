@@ -27,7 +27,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Home card shows real data: next dose (all family members)
 - [ ] Home card and timeline also show bills and appointments (once Phase 2 appointments and Phase 4 bills exist)
 - [x] Today timeline on Home (medicines now; bills and reminders join later)
-- [ ] App lock (PIN / fingerprint, BiometricPrompt)
+- [x] App lock (PIN / fingerprint, BiometricPrompt)
 - [ ] Encrypt the database with SQLCipher; key in Android Keystore
 - [ ] Urdu translations (strings.xml) and RTL check
 - [ ] "Other profession" with a neutral theme

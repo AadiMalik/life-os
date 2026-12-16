@@ -8,6 +8,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.lifeos.app.data.prefs.LanguageStore
 import com.lifeos.app.domain.AppLanguage
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.lifeos.app.domain.PinRules
+import com.lifeos.app.feature.lock.Biometric
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +97,7 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
             Text("Sign up or sign in for chat and backup", color = LifeColors.Text, fontSize = 14.sp)
         }
         DisplayCard(container, profile)
+        LockCard(container)
         SectionLabel("Profession and theme")
         Profession.entries.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -166,4 +175,92 @@ private fun DisplayCard(container: AppContainer, profile: UserProfile) {
             )
         }
     }
+}
+
+/** App lock: PIN on/off, change PIN, and fingerprint when the phone has one. */
+@Composable
+private fun LockCard(container: AppContainer) {
+    val context = LocalContext.current
+    val p = LocalProfession.current
+    val lock = container.lock
+    var enabled by remember { mutableStateOf(lock.enabled) }
+    var bio by remember { mutableStateOf(lock.useBiometric) }
+    var settingPin by remember { mutableStateOf(false) }
+    val bioAvailable = remember { Biometric.available(context) }
+    val switchColors = SwitchDefaults.colors(
+        checkedThumbColor = LifeColors.OnAccent, checkedTrackColor = p.accent,
+        uncheckedThumbColor = LifeColors.TextMuted, uncheckedTrackColor = p.glass, uncheckedBorderColor = LifeColors.GlassBorder,
+    )
+    GlassCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                SectionLabel("App lock")
+                Text("Ask for a PIN when Life OS opens.", color = LifeColors.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
+            }
+            Switch(
+                checked = enabled,
+                onCheckedChange = { on -> if (on) settingPin = true else { lock.disable(); enabled = false; bio = false } },
+                colors = switchColors, modifier = Modifier.semantics { contentDescription = "App lock" },
+            )
+        }
+        if (enabled) {
+            if (bioAvailable) {
+                Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Unlock with fingerprint or face", color = LifeColors.Text, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                    Switch(checked = bio, onCheckedChange = { lock.useBiometric = it; bio = it }, colors = switchColors)
+                }
+            }
+            Text(
+                "Change PIN", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).clickable { settingPin = true }.padding(vertical = 6.dp),
+            )
+        }
+    }
+    if (settingPin) {
+        SetPinDialog(
+            onCancel = { settingPin = false },
+            onSet = { pin -> lock.setPin(pin); enabled = true; settingPin = false },
+        )
+    }
+}
+
+@Composable
+internal fun SetPinDialog(onCancel: () -> Unit, onSet: (String) -> Unit) {
+    var pin by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val p = LocalProfession.current
+    @Composable
+    fun PinField(label: String, value: String, onChange: (String) -> Unit) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.glass).padding(12.dp)) {
+            SectionLabel(label)
+            BasicTextField(
+                value = value, onValueChange = { v -> onChange(v.filter(Char::isDigit).take(PinRules.MAX)) }, singleLine = true,
+                textStyle = FieldText.copy(fontSize = 20.sp, letterSpacing = 6.sp),
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                cursorBrush = SolidColor(p.accent),
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+            )
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        containerColor = Color(0xFF111723),
+        title = { Text("Set a PIN", color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("4 to 6 digits. You'll need it to open Life OS.", color = LifeColors.TextMuted, fontSize = 13.sp)
+                PinField("New PIN", pin) { pin = it; problem = null }
+                PinField("Type it again", confirm) { confirm = it; problem = null }
+                problem?.let { Text(it, color = LifeColors.Warning, fontSize = 13.sp) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { problem = PinRules.problem(pin, confirm); if (problem == null) onSet(pin) }) {
+                Text("Save", color = p.accent, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel", color = LifeColors.Text) } },
+    )
 }

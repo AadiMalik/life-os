@@ -4,6 +4,7 @@ import android.app.Application
 import com.lifeos.app.data.account.NoServerYet
 import com.lifeos.app.data.account.ServerAccountData
 import com.lifeos.app.data.auth.AuthRepository
+import com.lifeos.app.data.prefs.LockStore
 import com.lifeos.app.domain.AccountDeleter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,6 +16,7 @@ class AppContainer(app: Application) {
     val database: LifeOsDatabase by lazy { LifeOsDatabase.create(app) }
     val prefs: UserPrefs by lazy { UserPrefs(app) }
     val auth: AuthRepository by lazy { AuthRepository(app) }
+    val lock: LockStore by lazy { LockStore(app) }
     val serverData: ServerAccountData = NoServerYet
 
     val accountDeleter: AccountDeleter by lazy {
@@ -24,6 +26,7 @@ class AppContainer(app: Application) {
             eraseThisPhone = {
                 withContext(Dispatchers.IO) { database.clearAllTables() }
                 prefs.clear()
+                lock.disable()
             },
         )
     }

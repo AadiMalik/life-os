@@ -38,7 +38,9 @@ so create it if missing.
 Robolectric + Roborazzi (no phone needed). `testDebugUnitTest` checks they draw;
 `./gradlew --no-daemon recordRoborazziDebug` saves PNGs to `docs/screenshots/`.
 After changing a screen, re-record, look at the pictures, and commit them.
-Add a test there for every new screen.
+Add a test there for every new screen. Known limit: a text field inside an
+`AlertDialog` never goes idle under Robolectric at the test screen size (even a plain
+`BasicTextField`), so do not screenshot dialogs that contain text fields.
 
 If Maven Central answers HTTP 429 (it sometimes blocks cloud machines), add
 `--init-script tools/maven-mirror.init.gradle` to the Gradle command: it uses

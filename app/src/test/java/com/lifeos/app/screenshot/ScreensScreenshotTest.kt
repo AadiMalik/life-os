@@ -51,6 +51,7 @@ import com.lifeos.app.feature.home.TodayState
 import com.lifeos.app.domain.DoseEntry
 import com.lifeos.app.domain.TodayPlan
 import java.time.LocalTime
+import com.lifeos.app.feature.lock.LockScreen
 import com.lifeos.app.feature.onboarding.ProfileScreen
 import com.lifeos.app.feature.settings.SettingsScreen
 import com.lifeos.app.feature.things.ScanScreen
@@ -164,6 +165,12 @@ class ScreensScreenshotTest {
 
     @Test fun deleteAccountDialog() = shoot("delete_account") {
         Frame(Profession.Doctor) { DeleteAccountDialog(busy = false, onCancel = {}, onDelete = {}) }
+    }
+
+    @Test fun lock() = shoot("lock") {
+        Frame(Profession.Homemaker) {
+            LockScreen(pinLength = 4, check = { false }, waitRemaining = { 0 }, onUnlocked = {}, onBiometric = {})
+        }
     }
 
     /** Elder mode: the same Home with bigger text. */
