@@ -39,7 +39,7 @@ import com.lifeos.app.feature.home.HomeScreen
 import com.lifeos.app.feature.home.HomeViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lifeos.app.feature.settings.SettingsScreen
-import com.lifeos.app.feature.things.ScanScreen
+import com.lifeos.app.feature.scan.ScanScreen
 import com.lifeos.app.feature.things.ThingsScreen
 
 object Routes {
@@ -62,7 +62,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -131,7 +131,7 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             }
             composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
             composable(Tab.Things.route) { ThingsScreen() }
-            composable(Routes.Scan) { ScanScreen() }
+            composable(Routes.Scan) { ScanScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Assistant) { AssistantScreen(onClose = { nav.popBackStack() }) }

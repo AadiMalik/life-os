@@ -380,4 +380,21 @@
     <string name="current_medicines">Current medicines</string>
     <string name="emergency_channel">Emergency card</string>
     <string name="emergency_channel_body">Your emergency card on the lock screen, if you turn it on.</string>
+    <string name="offline">Offline</string>
+    <string name="done">Done</string>
+    <string name="retake">Retake</string>
+    <string name="scan_found">Page found. Drag a corner if the frame is off.</string>
+    <string name="scan_not_found">Could not find the page edges. Drag the four corners onto the page corners.</string>
+    <string name="scan_whole_photo">Use the whole photo</string>
+    <string name="scan_use_page">Use this page</string>
+    <string name="scan_page">Scanned page</string>
+    <string name="scan_page_ready">The page is straightened and kept on this phone only. Reading its text (amounts, dates, medicines) comes next.</string>
+    <string name="scan_another">Scan another</string>
+    <string name="scan_camera_why">Life OS needs the camera to photograph a bill, prescription or document. The photo stays on this phone.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="scan_photo_failed">That photo could not be opened. Please try another.</string>
+    <string name="scan_tip">Lay the page flat on a darker surface, in good light, and fill the frame.</string>
+    <string name="scan_from_gallery">Choose a photo from the gallery</string>
+    <string name="torch_on">Light</string>
+    <string name="torch_off">Light off</string>
 </resources>

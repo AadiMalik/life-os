@@ -71,7 +71,6 @@ import java.time.LocalTime
 import com.lifeos.app.feature.lock.LockScreen
 import com.lifeos.app.feature.onboarding.ProfileScreen
 import com.lifeos.app.feature.settings.SettingsScreen
-import com.lifeos.app.feature.things.ScanScreen
 import com.lifeos.app.feature.things.ThingsScreen
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -255,6 +254,46 @@ class ScreensScreenshotTest {
         shoot("emergency", waitFor = "Metformin") { Frame(Profession.Doctor) { EmergencyScreen(container, me, onBack = {}) } }
     }
 
+    /** A photo of a tilted bill on a dark table, drawn in code. */
+    private fun billPhoto(): android.graphics.Bitmap {
+        val bmp = android.graphics.Bitmap.createBitmap(900, 1200, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        c.drawColor(android.graphics.Color.rgb(58, 48, 40))
+        val paper = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(242, 240, 232) }
+        val ink = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.rgb(40, 44, 52); textSize = 34f }
+        val page = android.graphics.Path().apply { moveTo(190f, 170f); lineTo(760f, 230f); lineTo(800f, 1060f); lineTo(110f, 1010f); close() }
+        c.drawPath(page, paper)
+        c.save(); c.rotate(5f, 450f, 600f)
+        listOf("LESCO  Electricity bill", "Reference 07 11234 5678900", "Amount due  Rs 7,450", "Due date  18 Dec 2026").forEachIndexed { i, t ->
+            c.drawText(t, 230f, 330f + i * 90f, ink)
+        }
+        c.restore()
+        return bmp
+    }
+
+    @Composable
+    private fun scan(step: com.lifeos.app.feature.scan.ScanStep, hasCamera: Boolean = true) = Frame(Profession.Business) {
+        com.lifeos.app.feature.scan.ScanContent(
+            step = step, error = false, hasCamera = hasCamera, onBack = {}, onAllowCamera = {}, onGallery = {},
+            camera = {}, onMoveCorner = { _, _ -> }, onWholePhoto = {}, onConfirm = {}, onRetake = {},
+        )
+    }
+
+    @Test fun scanCamera() = shoot("scan_camera") { scan(com.lifeos.app.feature.scan.ScanStep.Camera, hasCamera = false) }
+
+    @Test fun scanCrop() {
+        val photo = billPhoto()
+        val (quad, found) = com.lifeos.app.data.scan.PageImage.findPage(photo)
+        org.junit.Assert.assertTrue("page should be found", found)
+        shoot("scan_crop") { scan(com.lifeos.app.feature.scan.ScanStep.Crop(photo, quad, found)) }
+    }
+
+    @Test fun scanPage() {
+        val photo = billPhoto()
+        val page = com.lifeos.app.data.scan.PageImage.flatten(photo, com.lifeos.app.data.scan.PageImage.findPage(photo).first)
+        shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page)) }
+    }
+
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }
 
     @Test fun onboarding() = shoot("onboarding") { Frame(Profession.Homemaker) { ProfileScreen(container) } }
@@ -323,8 +362,6 @@ class ScreensScreenshotTest {
     @Test fun chats() = shoot("chats") { Frame(Profession.Business, Tab.Chat) { ChatsScreen(onAccount = {}) } }
 
     @Test fun things() = shoot("things") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen() } }
-
-    @Test fun scan() = shoot("scan") { Frame(Profession.Doctor) { ScanScreen() } }
 
     /** Launcher icon in the common masks, the themed (monochrome) icon, and the splash screen. */
     @Test

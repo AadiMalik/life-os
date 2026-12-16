@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 3 — CameraX capture with edge detection and crop
+- **Task:** Phase 3 — On-device OCR: ML Kit (Latin) + Tesseract (Urdu traineddata)
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —
@@ -29,3 +29,4 @@ Update it when you start a task, after each meaningful step, and before you end.
 - Please check on a phone: medicine reminders — add a medicine 2 minutes ahead, lock
   the phone, wait for the notification, press Taken, then open Health and see it ticked.
 - Please check on a phone: Health > "Share medical history (PDF)" and open the PDF.
+- Please check on a phone: Home > Scan, photograph a bill on a table, see the corners found.

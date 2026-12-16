@@ -37,6 +37,10 @@ Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), 
 |---|---|---|---|---|---|---|
 | ![](docs/screenshots/records.png) | ![](docs/screenshots/record_viewer.png) | ![](docs/screenshots/vitals_sugar.png) | ![](docs/screenshots/vitals_bp.png) | ![](docs/screenshots/appointments.png) | ![](docs/screenshots/vaccines.png) | ![](docs/screenshots/emergency.png) |
 
+| Scan · camera | Scan · corners | Scan · flat page |
+|---|---|---|
+| ![](docs/screenshots/scan_camera.png) | ![](docs/screenshots/scan_crop.png) | ![](docs/screenshots/scan_page.png) |
+
 App icon and splash: ![](docs/screenshots/app_icon.png)
 
 More in [`docs/screenshots/`](docs/screenshots/).

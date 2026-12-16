@@ -33,16 +33,6 @@ fun ThingsScreen() = ComingSoon(
 )
 
 @Composable
-fun ScanScreen() = ComingSoon(
-    R.string.smart_scan,
-    listOf(
-        R.string.bills to R.string.scan_bills,
-        R.string.prescriptions to R.string.scan_prescriptions,
-        R.string.documents to R.string.scan_documents,
-    ),
-)
-
-@Composable
 private fun ComingSoon(@StringRes title: Int, items: List<Pair<Int, Int>>) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(stringResource(title), color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold)
