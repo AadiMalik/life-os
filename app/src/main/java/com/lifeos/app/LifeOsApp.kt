@@ -40,6 +40,13 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val appointmentReminders: AppointmentReminders by lazy { AppointmentReminders(app) { database } }
     val billReminders: com.lifeos.app.data.reminders.BillReminders by lazy { com.lifeos.app.data.reminders.BillReminders(app) { database } }
     val documentReminders: com.lifeos.app.data.reminders.DocumentReminders by lazy { com.lifeos.app.data.reminders.DocumentReminders(app) { database } }
+    /** Chat (phase 5): one HTTP client, the encryption engine and the socket to the chat server. */
+    val http: okhttp3.OkHttpClient by lazy { okhttp3.OkHttpClient.Builder().pingInterval(java.time.Duration.ofSeconds(30)).build() }
+    val chatApi: com.lifeos.app.data.chat.HttpChatApi by lazy { com.lifeos.app.data.chat.HttpChatApi(BuildConfig.CHAT_SERVER, { auth.idToken() }, http) }
+    val chatEngine: com.lifeos.app.data.chat.ChatEngine by lazy { com.lifeos.app.data.chat.ChatEngine(database, chatApi) }
+    val chat: com.lifeos.app.data.chat.ChatConnection by lazy {
+        com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO))
+    }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
     val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
     val emergencyCard: EmergencyCard by lazy { EmergencyCard(app, emergency) { database } }
@@ -49,6 +56,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
             deleteServerData = { serverData.deleteAll() },
             deleteUser = { auth.deleteAccount() },
             eraseThisPhone = {
+                chat.stop()
                 withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll(); File(app.cacheDir, "exports").deleteRecursively() }
                 reminders.rescheduleAll()
                 appointmentReminders.rescheduleAll()

@@ -5,7 +5,7 @@ Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
 - **Task:** Phase 5 — App: chat list, threads, text, photos, video, voice notes, files, groups
-- **Status:** in progress — encryption (`domain/chat/E2e.kt`) and engine (`data/chat/ChatEngine.kt`, DB v10) done; next: server connection (OkHttp WebSocket + HTTP), then chat screens
+- **Status:** in progress — encryption (`domain/chat/E2e.kt`) and engine (`data/chat/ChatEngine.kt`, DB v10) done; server connection done (`ChatConnection`, `HttpChatApi`); next: chat screens (list, thread, find contacts)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

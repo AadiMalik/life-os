@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.combine
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -53,6 +55,13 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch { container.database.appointmentDao().observeOpen().collect { container.appointmentReminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.billDao().observeUnpaid().collect { container.billReminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.documentDao().observeAll().collect { container.documentReminders.rescheduleAll() } }
+        // Chat follows sign-in: connect when someone signs in while the app is open, drop on sign-out.
+        lifecycleScope.launch {
+            container.auth.currentUser.map { it?.uid }.distinctUntilChanged().collect { uid ->
+                if (uid == null) container.chat.stop()
+                else if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) container.chat.start()
+            }
+        }
         // Keep the lock-screen emergency card up to date with member details, medicines and contacts.
         lifecycleScope.launch {
             combine(container.database.familyDao().observeAll(), container.database.medicineDao().observeAllActive(), container.emergency.contacts) { _, _, _ -> }
@@ -90,6 +99,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        container.chat.start()
         val away = backgroundedAt ?: return
         if (LockRules.shouldLock(container.lock.enabled, away, System.currentTimeMillis())) locked = true
         backgroundedAt = null
@@ -97,6 +107,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
+        if (!isChangingConfigurations) container.chat.stop()
         if (!isChangingConfigurations) backgroundedAt = System.currentTimeMillis()
     }
 

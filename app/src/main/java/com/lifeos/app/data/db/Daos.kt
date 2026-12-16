@@ -316,6 +316,10 @@ interface ChatDao {
     @Query("UPDATE chat_messages SET status = :status WHERE fromMe = 1 AND clientId = :clientId")
     suspend fun setStatus(clientId: String, status: String)
 
+    /** Only from Queued: the server's "sent" may already have arrived. */
+    @Query("UPDATE chat_messages SET status = 'Sending' WHERE fromMe = 1 AND clientId = :clientId AND status = 'Queued'")
+    suspend fun markSending(clientId: String)
+
     @Query("UPDATE chat_messages SET status = 'Queued' WHERE fromMe = 1 AND status = 'Sending'")
     suspend fun requeueSending()
 

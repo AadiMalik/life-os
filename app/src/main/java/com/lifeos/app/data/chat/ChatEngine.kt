@@ -103,7 +103,7 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
             if (!out.send(m.clientId, m.peer, enc(wire))) break
             db.withTransaction {
                 dao.saveSession(ChatSession(m.peer, session.serialize(), session.theirIdentity, now()))
-                dao.setStatus(m.clientId, MessageStatus.Sending.name)
+                dao.markSending(m.clientId)
             }
         }
     }
@@ -131,6 +131,9 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
 
     /** The server took it ([MessageStatus.Sent]). */
     suspend fun onSent(clientId: String) = dao.setStatus(clientId, MessageStatus.Sent.name)
+
+    /** The server refused it (e.g. no such user). */
+    suspend fun onRejected(clientId: String) = dao.setStatus(clientId, MessageStatus.Failed.name)
 
     /** After a reconnect: anything handed to the old socket but not confirmed is sent again (same id, so no duplicates). */
     suspend fun reconnected() = dao.requeueSending()

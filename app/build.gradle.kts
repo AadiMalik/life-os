@@ -105,6 +105,8 @@ dependencies {
     implementation(libs.tesseract4android)
     // End-to-end chat encryption: X25519, Ed25519, HKDF, AES-GCM (Apache 2.0).
     implementation(libs.tink.android)
+    // Chat server connection (WebSocket + HTTPS).
+    implementation(libs.okhttp)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
@@ -115,6 +117,8 @@ dependencies {
     implementation(libs.google.id)
     implementation(libs.kotlinx.coroutines.play.services)
     debugImplementation(libs.androidx.ui.tooling)
+
+    testImplementation(libs.okhttp.mockwebserver)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

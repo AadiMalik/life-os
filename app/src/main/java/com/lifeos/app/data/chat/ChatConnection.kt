@@ -1,0 +1,126 @@
+package com.lifeos.app.data.chat
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class ChatLink { NotSetUp, SignedOut, Connecting, Online, Offline }
+
+/**
+ * Keeps one WebSocket to the chat server while the app is open: says hello with the
+ * Firebase ID token, sends queued messages, stores and acknowledges incoming ones, and
+ * reconnects with back-off (2 s doubling to a minute) when the network drops.
+ */
+class ChatConnection(
+    private val baseUrl: String,
+    private val token: suspend () -> String?,
+    private val engine: ChatEngine,
+    private val http: OkHttpClient,
+    private val scope: CoroutineScope,
+) {
+    private val _state = MutableStateFlow(if (baseUrl.isBlank()) ChatLink.NotSetUp else ChatLink.Offline)
+    val state: StateFlow<ChatLink> = _state
+
+    private var socket: WebSocket? = null
+    private var wanted = false
+    private var retryJob: Job? = null
+    private var backoffMs = 2_000L
+    /** Incoming messages are handled one at a time, in order. */
+    private val inbox = Mutex()
+
+    private val out = Outgoing { clientId, to, body ->
+        val ws = socket
+        _state.value == ChatLink.Online && ws != null && ws.send(JSONObject().put("type", "send").put("id", clientId).put("to", to).put("body", body).toString())
+    }
+
+    /** Connect (app came to the foreground, or the user signed in). */
+    fun start() {
+        if (baseUrl.isBlank()) return
+        wanted = true
+        if (socket == null) connect()
+    }
+
+    /** Disconnect (app went to the background). */
+    fun stop() {
+        wanted = false
+        retryJob?.cancel()
+        socket?.close(1000, "bye")
+        socket = null
+        if (_state.value != ChatLink.NotSetUp) _state.value = ChatLink.Offline
+    }
+
+    /** Something was queued: send it now if connected. */
+    fun kick() { if (_state.value == ChatLink.Online) scope.launch { engine.flush(out) } }
+
+    private fun connect() {
+        retryJob?.cancel()
+        _state.value = ChatLink.Connecting
+        scope.launch {
+            val t = token()
+            if (t == null) { _state.value = ChatLink.SignedOut; return@launch }
+            try { engine.ensureKeys() } catch (_: Exception) { retry(); return@launch }
+            val url = baseUrl.replaceFirst("http", "ws") + "/v1/ws"
+            socket = http.newWebSocket(Request.Builder().url(url).build(), Listener(t))
+        }
+    }
+
+    private fun retry() {
+        socket = null
+        if (!wanted) return
+        _state.value = ChatLink.Offline
+        retryJob = scope.launch {
+            delay(backoffMs)
+            backoffMs = (backoffMs * 2).coerceAtMost(60_000)
+            if (wanted && socket == null) connect()
+        }
+    }
+
+    private inner class Listener(private val token: String) : WebSocketListener() {
+        override fun onOpen(webSocket: WebSocket, response: Response) {
+            webSocket.send(JSONObject().put("type", "hello").put("token", token).toString())
+        }
+
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            val m = runCatching { JSONObject(text) }.getOrNull() ?: return
+            scope.launch {
+                when (m.optString("type")) {
+                    "ready" -> {
+                        backoffMs = 2_000L
+                        _state.value = ChatLink.Online
+                        engine.reconnected()
+                        engine.flush(out)
+                    }
+                    "msg" -> inbox.withLock {
+                        if (engine.receive(m.getString("from"), m.getString("body"))) {
+                            webSocket.send(JSONObject().put("type", "ack").put("ids", JSONArray(listOf(m.getString("id")))).toString())
+                        }
+                    }
+                    "sent" -> engine.onSent(m.getString("id"))
+                    "error" -> m.optString("id").takeIf { it.isNotEmpty() }?.let { engine.onRejected(it) }
+                }
+            }
+        }
+
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(1000, null) }
+
+        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+            if (socket === webSocket) { if (code == 4003) { socket = null; _state.value = ChatLink.SignedOut } else retry() }
+        }
+
+        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            if (socket === webSocket) retry()
+        }
+    }
+}
