@@ -234,4 +234,8 @@
     <string name="reminders_on">On</string>
     <string name="reminders_allow">Allow</string>
     <string name="reminders_exact_hint">Without this, Android may show a reminder a few minutes late.</string>
+    <string name="spoken_dose">%1$s, it\'s time for %2$s.</string>
+    <string name="spoken_dose_plain">It\'s time for %1$s.</string>
+    <string name="reminders_speak">Say reminders out loud</string>
+    <string name="reminders_speak_hint">Uses the phone\'s voice. If there is no Urdu voice, it speaks English.</string>
 </resources>

@@ -37,7 +37,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Medicines: add, daily times, mark taken per day
 - [x] Edit / stop medicines; member details (blood group, allergies, conditions, emergency phone)
 - [x] Exact alarms for each dose with notification actions (Taken / Snooze); reschedule after reboot
-- [ ] Spoken reminder ("Ammi, Metformin lene ka waqt hai") via TextToSpeech
+- [x] Spoken reminder ("Ammi, Metformin lene ka waqt hai") via TextToSpeech
 - [ ] Stock count decreases when taken; refill reminder (`MedicineSchedule.needsRefill`)
 - [ ] Caregiver mode: notify chosen family member's phone when a dose is missed (needs chat backend)
 - [ ] Medical record: attach images/PDFs to a member, date-wise list, viewer

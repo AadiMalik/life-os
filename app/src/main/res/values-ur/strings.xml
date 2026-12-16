@@ -233,4 +233,8 @@
     <string name="reminders_on">چالو</string>
     <string name="reminders_allow">اجازت دیں</string>
     <string name="reminders_exact_hint">اس کے بغیر اینڈرائیڈ یاد دہانی چند منٹ دیر سے دکھا سکتا ہے۔</string>
+    <string name="spoken_dose">%1$s، %2$s لینے کا وقت ہے۔</string>
+    <string name="spoken_dose_plain">%1$s لینے کا وقت ہے۔</string>
+    <string name="reminders_speak">یاد دہانی بول کر سنائیں</string>
+    <string name="reminders_speak_hint">فون کی آواز استعمال ہوتی ہے۔ اردو آواز نہ ہو تو انگریزی میں بولے گا۔</string>
 </resources>

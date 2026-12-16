@@ -8,6 +8,9 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import com.lifeos.app.data.prefs.LanguageStore
+import java.util.Locale
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -30,10 +33,22 @@ import java.time.ZoneId
  * then set. [rescheduleAll] is the single place that decides what is scheduled: it runs
  * when the app opens, when medicines change, after each alarm, and after a reboot.
  */
-class DoseReminders(private val context: Context, private val db: () -> LifeOsDatabase) {
+class DoseReminders(
+    private val context: Context,
+    private val speaker: Speaker = PhoneSpeaker(context),
+    private val db: () -> LifeOsDatabase,
+) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val store = context.getSharedPreferences("dose_alarms", Context.MODE_PRIVATE)
     private val notifications = NotificationManagerCompat.from(context)
+
+    /** Strings in the language chosen in Settings, not only the phone's. */
+    private val text: Context get() = LanguageStore.wrap(context)
+
+    /** Also say the reminder out loud ("Ammi, Metformin lene ka waqt hai"). Off until turned on in Settings. */
+    var speakAloud: Boolean
+        get() = store.getBoolean(KEY_SPEAK, false)
+        set(value) = store.edit().putBoolean(KEY_SPEAK, value).apply()
 
     /** False on Android 12+ until the user allows "Alarms & reminders"; alarms then may come a few minutes late. */
     fun canRingExactly(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
@@ -65,8 +80,8 @@ class DoseReminders(private val context: Context, private val db: () -> LifeOsDa
             if (!canNotify()) return
             val member = db().familyDao().get(med.memberId)
             val code = DoseAlarmPlan.requestCode(medicineId, time)
-            val title = context.getString(R.string.dose_notif_title, member?.name ?: "", "${med.name} ${med.dose}".trim())
-            val body = listOf(context.getString(R.string.dose_notif_body, MedicineSchedule.format(time)), med.instructions)
+            val title = text.getString(R.string.dose_notif_title, member?.name ?: "", "${med.name} ${med.dose}".trim())
+            val body = listOf(text.getString(R.string.dose_notif_body, MedicineSchedule.format(time)), med.instructions)
                 .filter { it.isNotBlank() }.joinToString(" · ")
             val n = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_dose)
@@ -81,15 +96,31 @@ class DoseReminders(private val context: Context, private val db: () -> LifeOsDa
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                     ),
                 )
-                .addAction(0, context.getString(R.string.dose_taken), pending(code, intent(ACTION_TAKEN, medicineId, time, date)))
-                .addAction(0, context.getString(R.string.dose_snooze, DoseAlarmPlan.SNOOZE_MINUTES), pending(DoseAlarmPlan.snoozeCode(code), intent(ACTION_SNOOZE, medicineId, time, date)))
+                .addAction(0, text.getString(R.string.dose_taken), pending(code, intent(ACTION_TAKEN, medicineId, time, date)))
+                .addAction(0, text.getString(R.string.dose_snooze, DoseAlarmPlan.SNOOZE_MINUTES), pending(DoseAlarmPlan.snoozeCode(code), intent(ACTION_SNOOZE, medicineId, time, date)))
                 .build()
             @Suppress("MissingPermission") // checked by canNotify()
             notifications.notify(code, n)
+            if (speakAloud) speak(member?.name, med.name)
         } finally {
             rescheduleAll()
         }
     }
+
+    private suspend fun speak(who: String?, medicine: String) {
+        val chosen = text.resources.configuration.locales[0]
+        // Urdu voices are missing on many phones; fall back to English words with an English voice.
+        speaker.say(
+            text = { locale ->
+                val c = if (locale.language == chosen.language) text else localized(locale)
+                if (who.isNullOrBlank()) c.getString(R.string.spoken_dose_plain, medicine) else c.getString(R.string.spoken_dose, who, medicine)
+            },
+            locales = listOf(chosen, Locale.ENGLISH).distinct(),
+        )
+    }
+
+    private fun localized(locale: Locale): Context =
+        context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
 
     suspend fun markTaken(medicineId: Long, time: LocalTime, date: LocalDate) {
         db().medicineDao().logDose(DoseLog(medicineId = medicineId, date = date.toString(), time = time.toString(), takenAtMillis = System.currentTimeMillis()))
@@ -127,10 +158,11 @@ class DoseReminders(private val context: Context, private val db: () -> LifeOsDa
         const val EXTRA_TIME = "time"
         const val EXTRA_DATE = "date"
         private const val KEY_CODES = "codes"
+        private const val KEY_SPEAK = "speak"
 
         fun createChannel(context: Context) {
-            val channel = NotificationChannel(CHANNEL, context.getString(R.string.dose_channel), NotificationManager.IMPORTANCE_HIGH)
-                .apply { description = context.getString(R.string.dose_channel_body) }
+            val channel = NotificationChannel(CHANNEL, LanguageStore.wrap(context).getString(R.string.dose_channel), NotificationManager.IMPORTANCE_HIGH)
+                .apply { description = LanguageStore.wrap(context).getString(R.string.dose_channel_body) }
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }

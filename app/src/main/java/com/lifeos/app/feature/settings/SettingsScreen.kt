@@ -328,6 +328,21 @@ private fun RemindersCard(container: AppContainer) {
             }
         }
         if (!exact) Text(stringResource(R.string.reminders_exact_hint), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+        var speak by remember { mutableStateOf(reminders.speakAloud) }
+        val p = LocalProfession.current
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.reminders_speak), color = LifeColors.Text, fontSize = 14.sp)
+                Text(stringResource(R.string.reminders_speak_hint), color = LifeColors.TextMuted, fontSize = 12.sp)
+            }
+            Switch(
+                checked = speak, onCheckedChange = { reminders.speakAloud = it; speak = it },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = LifeColors.OnAccent, checkedTrackColor = p.accent,
+                    uncheckedThumbColor = LifeColors.TextMuted, uncheckedTrackColor = p.glass, uncheckedBorderColor = LifeColors.GlassBorder,
+                ),
+            )
+        }
     }
 }
 

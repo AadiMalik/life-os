@@ -33,11 +33,12 @@ class DoseRemindersTest {
     private val alarms get() = shadowOf(app.getSystemService(AlarmManager::class.java))
     private val notes get() = shadowOf(app.getSystemService(NotificationManager::class.java))
     private var medId = 0L
+    private val spoken = mutableListOf<String>()
     private val today = LocalDate.now()
 
     @Before fun setUp() = runBlocking {
         db = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
-        reminders = DoseReminders(app) { db }
+        reminders = DoseReminders(app, speaker = { text, locales -> spoken += text(locales.first()); true }) { db }
         DoseReminders.createChannel(app)
         shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
@@ -94,5 +95,13 @@ class DoseRemindersTest {
         assertEquals(before + 1, alarms.scheduledAlarms.size)
         val expected = now.plusMinutes(DoseAlarmPlan.SNOOZE_MINUTES).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         assertTrue(alarms.scheduledAlarms.any { it.triggerAtMs == expected })
+    }
+
+    @Test fun speaksOnlyWhenTurnedOn() = runBlocking {
+        reminders.ring(medId, LocalTime.of(8, 0), today)
+        assertEquals(emptyList<String>(), spoken)
+        reminders.speakAloud = true
+        reminders.ring(medId, LocalTime.of(20, 0), today)
+        assertEquals(listOf("Ammi, it's time for Metformin."), spoken)
     }
 }

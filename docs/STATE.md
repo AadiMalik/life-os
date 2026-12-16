@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 2 — Spoken reminder via TextToSpeech
+- **Task:** Phase 2 — Stock count decreases when taken; refill reminder
 - **Status:** in progress (session 2)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
