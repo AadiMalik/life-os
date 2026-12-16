@@ -29,7 +29,7 @@ sealed interface ScanStep {
 class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Built on first use so opening the camera does not load the reading models. */
     var reader: TextReader? = null
-    private fun reader() = reader ?: TextReader().also { reader = it }
+    private fun reader() = reader ?: TextReader(urdu = com.lifeos.app.data.scan.TesseractUrdu(app)).also { reader = it }
 
     private val _step = MutableStateFlow<ScanStep>(ScanStep.Camera)
     val step: StateFlow<ScanStep> = _step

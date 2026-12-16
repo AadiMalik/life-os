@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 3 — On-device OCR: ML Kit (Latin) + Tesseract (Urdu traineddata)
+- **Task:** Phase 3 — Document type detection (bill / prescription / report / document)
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

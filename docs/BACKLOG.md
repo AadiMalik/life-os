@@ -49,7 +49,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 
 ## Phase 3 — Smart scan
 - [x] CameraX capture with edge detection and crop
-- [ ] On-device OCR: ML Kit (Latin) + Tesseract (Urdu traineddata)
+- [x] On-device OCR: ML Kit (Latin) + Tesseract (Urdu traineddata)
 - [ ] Document type detection (bill / prescription / report / document)
 - [ ] Field extraction rules: bills (amount, reference, due date), prescriptions (medicines, dose, timing), documents (number, expiry)
 - [ ] Review screen: every field editable; nothing saved without confirmation
