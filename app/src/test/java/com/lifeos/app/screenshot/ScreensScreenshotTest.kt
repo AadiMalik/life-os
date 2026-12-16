@@ -81,7 +81,7 @@ class ScreensScreenshotTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val container by lazy { AppContainer(ApplicationProvider.getApplicationContext<Application>()) }
+    private val container by lazy { AppContainer(ApplicationProvider.getApplicationContext<Application>(), encryptDatabase = false) }
 
     private fun profile(p: Profession) = UserProfile(name = "Ayesha", profession = p, onboarded = true)
 

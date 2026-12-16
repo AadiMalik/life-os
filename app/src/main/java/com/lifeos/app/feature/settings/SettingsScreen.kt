@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -98,6 +99,17 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
         }
         DisplayCard(container, profile)
         LockCard(container)
+        GlassCard {
+            SectionLabel("Storage")
+            val encrypted = container.databaseEncrypted
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (encrypted) LifeColors.Success else LifeColors.Warning))
+                Text(
+                    if (encrypted) "Your records are encrypted on this phone." else "This phone could not encrypt your records. They are still kept only on this phone.",
+                    color = LifeColors.Text, fontSize = 14.sp,
+                )
+            }
+        }
         SectionLabel("Profession and theme")
         Profession.entries.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -24,3 +24,5 @@ Update it when you start a task, after each meaningful step, and before you end.
   OAuth client (SHA-1 matches `app/debug.keystore`) and the web client, so
   `default_web_client_id` is generated. Email and Google sign-in are switched on.
   No owner action is waiting.
+- Please check on a phone (cannot be tested here): database encryption — Settings >
+  Storage should say "Your records are encrypted on this phone".

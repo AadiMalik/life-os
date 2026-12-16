@@ -12,8 +12,14 @@ import com.lifeos.app.data.db.LifeOsDatabase
 import com.lifeos.app.data.prefs.UserPrefs
 
 /** Holds the app's single instances. Kept manual (no DI framework) while the app is small. */
-class AppContainer(app: Application) {
-    val database: LifeOsDatabase by lazy { LifeOsDatabase.create(app) }
+class AppContainer(app: Application, encryptDatabase: Boolean = true) {
+    private val db: Pair<LifeOsDatabase, Boolean> by lazy {
+        if (encryptDatabase) LifeOsDatabase.create(app) else LifeOsDatabase.createPlain(app) to false
+    }
+    val database: LifeOsDatabase get() = db.first
+
+    /** False when this phone could not encrypt the database (Settings shows a warning). */
+    val databaseEncrypted: Boolean get() = db.second
     val prefs: UserPrefs by lazy { UserPrefs(app) }
     val auth: AuthRepository by lazy { AuthRepository(app) }
     val lock: LockStore by lazy { LockStore(app) }

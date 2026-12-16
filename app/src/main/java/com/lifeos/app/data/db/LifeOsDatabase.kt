@@ -1,9 +1,13 @@
 package com.lifeos.app.data.db
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import java.io.File
 
 @Database(entities = [FamilyMember::class, Medicine::class, DoseLog::class], version = 1, exportSchema = true)
 abstract class LifeOsDatabase : RoomDatabase() {
@@ -11,7 +15,61 @@ abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun medicineDao(): MedicineDao
 
     companion object {
-        fun create(context: Context): LifeOsDatabase =
-            Room.databaseBuilder(context, LifeOsDatabase::class.java, "lifeos.db").build()
+        const val NAME = "lifeos.db"
+        private const val TAG = "LifeOsDatabase"
+
+        /** Plain SQLite: unit tests on the JVM, where SQLCipher's native library cannot load. */
+        fun createPlain(context: Context): LifeOsDatabase =
+            Room.databaseBuilder(context, LifeOsDatabase::class.java, NAME).build()
+
+        /**
+         * The app's database, encrypted with SQLCipher. Returns the database and whether it is
+         * encrypted: if this phone cannot use SQLCipher or the Keystore, the app still works
+         * (unencrypted) rather than failing to open, and Settings shows a warning.
+         */
+        fun create(context: Context): Pair<LifeOsDatabase, Boolean> {
+            val passphrase = runCatching {
+                System.loadLibrary("sqlcipher")
+                DatabaseKey.passphrase(context).also { encryptIfPlain(context.getDatabasePath(NAME), it) }
+            }.onFailure { Log.e(TAG, "Database encryption unavailable", it) }.getOrNull()
+            if (passphrase == null) {
+                // An encrypted file we can no longer open (lost key) would crash plain SQLite:
+                // keep it aside instead of deleting it, and start a fresh database.
+                val file = context.getDatabasePath(NAME)
+                if (file.exists() && !isPlainSqlite(file)) {
+                    file.renameTo(File(file.parentFile, "$NAME.unreadable-${System.currentTimeMillis()}"))
+                }
+                return createPlain(context) to false
+            }
+            val db = Room.databaseBuilder(context, LifeOsDatabase::class.java, NAME)
+                .openHelperFactory(SupportOpenHelperFactory(passphrase.toByteArray()))
+                .build()
+            return db to true
+        }
+
+        /** One-time upgrade: an older install's plain database is copied into an encrypted one. */
+        private fun encryptIfPlain(file: File, passphrase: String) {
+            if (!file.exists() || !isPlainSqlite(file)) return
+            val tmp = File(file.parentFile, "$NAME.encrypting")
+            tmp.delete()
+            val plain = SQLiteDatabase.openDatabase(file.path, "", null, SQLiteDatabase.OPEN_READWRITE, null, null)
+            try {
+                val version = plain.version
+                plain.execSQL("ATTACH DATABASE '${tmp.path}' AS encrypted KEY '$passphrase'")
+                plain.rawQuery("SELECT sqlcipher_export('encrypted')", null).use { it.moveToFirst() }
+                plain.execSQL("PRAGMA encrypted.user_version = $version")
+                plain.execSQL("DETACH DATABASE encrypted")
+            } finally {
+                plain.close()
+            }
+            listOf("-wal", "-shm", "-journal").forEach { File(file.path + it).delete() }
+            check(tmp.renameTo(file)) { "Could not replace the database" }
+        }
+
+        private fun isPlainSqlite(file: File): Boolean {
+            val header = ByteArray(16)
+            val read = file.inputStream().use { it.read(header) }
+            return read == 16 && String(header, Charsets.US_ASCII) == "SQLite format 3\u0000"
+        }
     }
 }

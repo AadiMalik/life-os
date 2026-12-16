@@ -28,7 +28,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [ ] Home card and timeline also show bills and appointments (once Phase 2 appointments and Phase 4 bills exist)
 - [x] Today timeline on Home (medicines now; bills and reminders join later)
 - [x] App lock (PIN / fingerprint, BiometricPrompt)
-- [ ] Encrypt the database with SQLCipher; key in Android Keystore
+- [x] Encrypt the database with SQLCipher; key in Android Keystore (needs a check on a real phone, see PROGRESS)
 - [ ] Urdu translations (strings.xml) and RTL check
 - [ ] "Other profession" with a neutral theme
 
