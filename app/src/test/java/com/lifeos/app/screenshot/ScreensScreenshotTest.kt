@@ -42,6 +42,8 @@ import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
 import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.domain.SosContact
+import com.lifeos.app.feature.emergency.EmergencyScreen
 import com.lifeos.app.data.db.VaccineDose
 import com.lifeos.app.feature.vaccines.VaccinesScreen
 import com.lifeos.app.domain.AppointmentEntry
@@ -238,6 +240,19 @@ class ScreensScreenshotTest {
             id
         }
         shoot("vaccines", waitFor = "Rota-2") { Frame(Profession.Homemaker) { VaccinesScreen(container, baby, onBack = {}, onGrowth = {}) } }
+    }
+
+    @Test fun emergency() {
+        val me = runBlocking {
+            val db = container.database
+            val id = db.familyDao().insert(FamilyMember(name = "Ayesha Khan", relation = "Self", isSelf = true, bloodGroup = "B+", allergies = "Penicillin", conditions = "Type 2 diabetes", emergencyPhone = "+923001234567"))
+            db.medicineDao().insert(Medicine(memberId = id, name = "Metformin", dose = "500 mg", instructions = "", times = "08:00,20:00"))
+            container.emergency.clear()
+            container.emergency.add(SosContact("Bhai (Ali)", "+923001234567"))
+            container.emergency.add(SosContact("Abbu", "03211234567"))
+            id
+        }
+        shoot("emergency", waitFor = "Metformin") { Frame(Profession.Doctor) { EmergencyScreen(container, me, onBack = {}) } }
     }
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }

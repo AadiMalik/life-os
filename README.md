@@ -33,9 +33,9 @@ Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), 
 |---|---|---|---|---|---|
 | ![](docs/screenshots/home_student.png) | ![](docs/screenshots/home_business.png) | ![](docs/screenshots/home_teacher.png) | ![](docs/screenshots/home_other.png) | ![](docs/screenshots/onboarding.png) | ![](docs/screenshots/settings.png) |
 
-| Medical record | Record viewer | Vitals · sugar | Vitals · BP | Appointments | Vaccinations |
-|---|---|---|---|---|---|
-| ![](docs/screenshots/records.png) | ![](docs/screenshots/record_viewer.png) | ![](docs/screenshots/vitals_sugar.png) | ![](docs/screenshots/vitals_bp.png) | ![](docs/screenshots/appointments.png) | ![](docs/screenshots/vaccines.png) |
+| Medical record | Record viewer | Vitals · sugar | Vitals · BP | Appointments | Vaccinations | Emergency |
+|---|---|---|---|---|---|---|
+| ![](docs/screenshots/records.png) | ![](docs/screenshots/record_viewer.png) | ![](docs/screenshots/vitals_sugar.png) | ![](docs/screenshots/vitals_bp.png) | ![](docs/screenshots/appointments.png) | ![](docs/screenshots/vaccines.png) | ![](docs/screenshots/emergency.png) |
 
 App icon and splash: ![](docs/screenshots/app_icon.png)
 

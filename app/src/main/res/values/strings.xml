@@ -356,4 +356,26 @@
     <string name="growth">Growth (weight and height)</string>
     <string name="years_months">%1$d y %2$d m</string>
     <string name="months_days">%1$d m %2$d d</string>
+    <string name="emergency">Emergency</string>
+    <string name="sos_send">Send SOS</string>
+    <string name="sos_locating">Finding location…</string>
+    <string name="sos_no_contacts">Add a contact below first</string>
+    <string name="sos_to_count">Text %1$d contacts your location</string>
+    <string name="sos_contacts">SOS contacts</string>
+    <string name="sos_contacts_empty">Add up to 5 people who should get your SOS message.</string>
+    <string name="sos_add_contact">+ Add contact</string>
+    <string name="field_phone_number">Phone number</string>
+    <string name="emergency_card">Emergency card</string>
+    <string name="lock_screen_card">Show this card on the lock screen</string>
+    <string name="lock_screen_card_hint">Someone who finds the phone can see blood group, allergies, medicines and whom to call, without unlocking it.</string>
+    <string name="sos_note">SOS opens your SMS app with the message and your location ready; press Send. Calls to 1122, 15 and 115 open the dialler.</string>
+    <string name="sos_confirm_q">Send SOS?</string>
+    <string name="sos_confirm_body">Your SMS app will open with an SOS message and your location for your contacts.</string>
+    <string name="sos_confirm_none">No SOS contacts yet. Add one first.</string>
+    <string name="helpline_rescue">Rescue</string>
+    <string name="helpline_police">Police</string>
+    <string name="helpline_edhi">Edhi</string>
+    <string name="current_medicines">Current medicines</string>
+    <string name="emergency_channel">Emergency card</string>
+    <string name="emergency_channel_body">Your emergency card on the lock screen, if you turn it on.</string>
 </resources>

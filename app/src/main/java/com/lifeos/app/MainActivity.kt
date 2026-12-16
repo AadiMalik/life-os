@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,11 @@ class MainActivity : FragmentActivity() {
         // Keep dose alarms in step with the medicines (runs once now and after every change).
         lifecycleScope.launch { container.database.medicineDao().observeAllActive().collect { container.reminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.appointmentDao().observeOpen().collect { container.appointmentReminders.rescheduleAll() } }
+        // Keep the lock-screen emergency card up to date with member details, medicines and contacts.
+        lifecycleScope.launch {
+            combine(container.database.familyDao().observeAll(), container.database.medicineDao().observeAllActive(), container.emergency.contacts) { _, _, _ -> }
+                .collect { container.emergencyCard.refresh() }
+        }
         locked = container.lock.enabled && savedInstanceState?.getBoolean(KEY_UNLOCKED) != true
         setContent {
             val profile: UserProfile? by container.prefs.profile.collectAsStateWithLifecycle(initialValue = null)

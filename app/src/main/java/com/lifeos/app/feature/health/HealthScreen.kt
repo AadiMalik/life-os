@@ -93,6 +93,7 @@ fun HealthScreen(
     onOpenVitals: (Long) -> Unit = {},
     onOpenAppointments: (Long) -> Unit = {},
     onOpenVaccines: (Long) -> Unit = {},
+    onOpenEmergency: (Long) -> Unit = {},
 ) {
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -113,7 +114,8 @@ fun HealthScreen(
             Text(
                 stringResource(R.string.sos), color = Color(0xFFFCA5A5), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(LifeColors.Danger.copy(alpha = 0.16f))
-                    .border(1.dp, LifeColors.Danger.copy(alpha = 0.6f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+                    .border(1.dp, LifeColors.Danger.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
+                    .clickable { state.selected?.let { onOpenEmergency(it.id) } }.padding(horizontal = 12.dp, vertical = 10.dp),
             )
         }
 

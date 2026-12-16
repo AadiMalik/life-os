@@ -44,7 +44,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Vitals log (sugar, BP, weight) with trend chart
 - [x] Appointments with reminders
 - [x] Children: vaccination schedule (Pakistan EPI) and growth record
-- [ ] Emergency card screen + lock-screen notification; SOS sends SMS with location to chosen contacts
+- [x] Emergency card screen + lock-screen notification; SOS sends SMS with location to chosen contacts
 - [ ] Export a member's medical history as PDF
 
 ## Phase 3 — Smart scan

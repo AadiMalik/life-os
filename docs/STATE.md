@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 2 — Emergency card screen + lock-screen notification; SOS sends SMS with location
+- **Task:** Phase 2 — Export a member's medical history as PDF
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

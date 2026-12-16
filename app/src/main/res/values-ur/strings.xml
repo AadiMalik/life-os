@@ -355,4 +355,26 @@
     <string name="growth">نشوونما (وزن اور قد)</string>
     <string name="years_months">%1$d سال %2$d ماہ</string>
     <string name="months_days">%1$d ماہ %2$d دن</string>
+    <string name="emergency">ایمرجنسی</string>
+    <string name="sos_send">SOS بھیجیں</string>
+    <string name="sos_locating">لوکیشن ڈھونڈ رہے ہیں…</string>
+    <string name="sos_no_contacts">پہلے نیچے کوئی رابطہ شامل کریں</string>
+    <string name="sos_to_count">%1$d رابطوں کو لوکیشن میسج</string>
+    <string name="sos_contacts">SOS رابطے</string>
+    <string name="sos_contacts_empty">5 تک لوگ شامل کریں جنہیں آپ کا SOS میسج جائے۔</string>
+    <string name="sos_add_contact">+ رابطہ شامل کریں</string>
+    <string name="field_phone_number">فون نمبر</string>
+    <string name="emergency_card">ایمرجنسی کارڈ</string>
+    <string name="lock_screen_card">یہ کارڈ لاک اسکرین پر دکھائیں</string>
+    <string name="lock_screen_card_hint">فون ملنے والا شخص بغیر کھولے بلڈ گروپ، الرجی، دوائیں اور کسے فون کرنا ہے دیکھ سکے۔</string>
+    <string name="sos_note">SOS آپ کی SMS ایپ کو میسج اور لوکیشن کے ساتھ کھولتا ہے؛ Send دبائیں۔ 1122، 15 اور 115 ڈائلر کھولتے ہیں۔</string>
+    <string name="sos_confirm_q">SOS بھیجیں؟</string>
+    <string name="sos_confirm_body">آپ کی SMS ایپ آپ کے رابطوں کے لیے SOS میسج اور لوکیشن کے ساتھ کھلے گی۔</string>
+    <string name="sos_confirm_none">ابھی کوئی SOS رابطہ نہیں۔ پہلے ایک شامل کریں۔</string>
+    <string name="helpline_rescue">ریسکیو</string>
+    <string name="helpline_police">پولیس</string>
+    <string name="helpline_edhi">ایدھی</string>
+    <string name="current_medicines">موجودہ دوائیں</string>
+    <string name="emergency_channel">ایمرجنسی کارڈ</string>
+    <string name="emergency_channel_body">اگر آپ چالو کریں تو لاک اسکرین پر آپ کا ایمرجنسی کارڈ۔</string>
 </resources>
