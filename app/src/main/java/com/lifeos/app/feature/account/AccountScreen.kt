@@ -1,6 +1,12 @@
 package com.lifeos.app.feature.account
 
 import android.app.Activity
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.Color
+import com.lifeos.app.domain.DeleteAccountResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,6 +79,7 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
     var confirm by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
 
     fun run(block: suspend () -> Result<*>, ok: String) {
         busy = true; message = null
@@ -113,7 +120,32 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
                 Text(u.email ?: "", color = LifeColors.TextMuted, fontSize = 13.sp)
                 if (!u.emailVerified) Text("Check your inbox to verify your email.", color = LifeColors.Warning, fontSize = 12.sp)
             }
+            message?.let { Text(it, color = LifeColors.Warning, fontSize = 13.sp) }
             ActionButton("Sign out", filled = false) { auth.signOut() }
+            Text(
+                "Delete account", color = LifeColors.Danger, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp))
+                    .clickable { confirmDelete = true }.padding(horizontal = 14.dp, vertical = 10.dp),
+            )
+            if (confirmDelete) {
+                DeleteAccountDialog(
+                    busy = busy,
+                    onCancel = { confirmDelete = false },
+                    onDelete = { erasePhone ->
+                        busy = true; message = null
+                        scope.launch {
+                            val r = container.accountDeleter.delete(erasePhone)
+                            busy = false; confirmDelete = false
+                            message = when (r) {
+                                DeleteAccountResult.Deleted -> "Your account was deleted."
+                                DeleteAccountResult.NeedsRecentSignIn -> "For your safety, sign in again, then delete the account."
+                                is DeleteAccountResult.Failed -> r.message
+                            }
+                            if (r == DeleteAccountResult.NeedsRecentSignIn) signUp = false
+                        }
+                    },
+                )
+            }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ModeTab("Sign up", signUp, Modifier.weight(1f)) { signUp = true; message = null }
@@ -192,4 +224,40 @@ private fun ActionButton(label: String, filled: Boolean = true, enabled: Boolean
             color = when { !enabled -> LifeColors.TextMuted; filled -> LifeColors.OnAccent; else -> p.accent },
         )
     }
+}
+
+@Composable
+internal fun DeleteAccountDialog(busy: Boolean, onCancel: () -> Unit, onDelete: (erasePhone: Boolean) -> Unit) {
+    var erasePhone by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onCancel() },
+        containerColor = Color(0xFF111723),
+        title = { Text("Delete your account?", color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    "This deletes your Life OS account and everything on our server: chats, photos, voice notes and backups. It cannot be undone.",
+                    color = LifeColors.TextMuted, fontSize = 14.sp,
+                )
+                Row(
+                    Modifier.clip(RoundedCornerShape(12.dp)).clickable { erasePhone = !erasePhone }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = erasePhone, onCheckedChange = { erasePhone = it },
+                        colors = CheckboxDefaults.colors(checkedColor = LifeColors.Danger, uncheckedColor = LifeColors.TextMuted),
+                    )
+                    Text("Also erase everything on this phone (health records, medicines, settings)", color = LifeColors.Text, fontSize = 13.sp)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onDelete(erasePhone) }, enabled = !busy) {
+                Text(if (busy) "Deleting…" else "Delete", color = LifeColors.Danger, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel, enabled = !busy) { Text("Cancel", color = LifeColors.Text) }
+        },
+    )
 }

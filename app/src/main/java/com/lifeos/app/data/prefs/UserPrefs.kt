@@ -52,4 +52,9 @@ class UserPrefs(private val context: Context) {
     suspend fun markSignupAsked() {
         context.dataStore.edit { it[signupAskedKey] = true }
     }
+
+    /** Back to a fresh install: the app shows onboarding again. */
+    suspend fun clear() {
+        context.dataStore.edit { it.clear() }
+    }
 }

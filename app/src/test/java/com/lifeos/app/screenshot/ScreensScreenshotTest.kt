@@ -41,6 +41,7 @@ import com.lifeos.app.core.ui.Tab
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.prefs.UserProfile
+import com.lifeos.app.feature.account.DeleteAccountDialog
 import com.lifeos.app.feature.account.WelcomeScreen
 import com.lifeos.app.feature.assistant.AssistantScreen
 import com.lifeos.app.feature.chat.ChatsScreen
@@ -143,6 +144,10 @@ class ScreensScreenshotTest {
 
     @Test fun homeSignedIn() = shoot("home_signed_in") {
         Frame(Profession.Engineer, Tab.Home) { HomeScreen(profile(Profession.Engineer), onNavigate = {}, accountName = "Ayesha Khan") }
+    }
+
+    @Test fun deleteAccountDialog() = shoot("delete_account") {
+        Frame(Profession.Doctor) { DeleteAccountDialog(busy = false, onCancel = {}, onDelete = {}) }
     }
 
     /** Elder mode: the same Home with bigger text. */

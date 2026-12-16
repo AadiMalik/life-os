@@ -9,6 +9,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.UserProfileChangeRequest
@@ -16,6 +17,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import com.lifeos.app.domain.UserDeleteOutcome
 
 data class AuthUser(val uid: String, val name: String?, val email: String?, val emailVerified: Boolean)
 
@@ -78,6 +80,18 @@ class AuthRepository(private val context: Context) {
         val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
         a.signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await().user?.toUser()
             ?: error("Google sign-in failed")
+    }
+
+    /** Deletes the signed-in account. Firebase asks for a recent sign-in first. */
+    suspend fun deleteAccount(): Result<UserDeleteOutcome> = runCatching {
+        val user = requireAuth().currentUser ?: error("Not signed in")
+        try {
+            user.delete().await()
+            UserDeleteOutcome.Deleted
+        } catch (e: FirebaseAuthRecentLoginRequiredException) {
+            signOut()
+            UserDeleteOutcome.NeedsRecentSignIn
+        }
     }
 
     fun signOut() {
