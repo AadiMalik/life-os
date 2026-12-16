@@ -20,8 +20,7 @@ Update it when you start a task, after each meaningful step, and before you end.
 3. Otherwise take the next unticked item in `docs/BACKLOG.md`.
 
 ## Owner actions waiting
-- `app/google-services.json` added (project chat-box-d33c0) and the app builds
-  with it. Its `oauth_client` list is empty, so Google sign-in cannot work yet.
-  Owner must enable Email/Password and Google in Firebase Authentication, check
-  the SHA-1 is on the Android app, then download and upload the json again
-  (see `docs/SETUP-FIREBASE.md`). Next session: check `oauth_client` is filled.
+- Done: `app/google-services.json` (project chat-box-d33c0) now has the Android
+  OAuth client (SHA-1 matches `app/debug.keystore`) and the web client, so
+  `default_web_client_id` is generated. Email and Google sign-in are switched on.
+  No owner action is waiting.
