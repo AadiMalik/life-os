@@ -52,8 +52,8 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] On-device OCR: ML Kit (Latin) + Tesseract (Urdu traineddata)
 - [x] Document type detection (bill / prescription / report / document)
 - [x] Field extraction rules: bills (amount, reference, due date), prescriptions (medicines, dose, timing), documents (number, expiry)
-- [ ] Review screen: every field editable; nothing saved without confirmation
-- [ ] Save into Health / Things and create reminders
+- [x] Review screen: every field editable; nothing saved without confirmation
+- [ ] Save into Health / Things and create reminders (Health part done: medicines + medical record; bills and documents are saved from the Things items in phase 4)
 
 ## Phase 4 — Things
 - [ ] Assets with photos, documents, value, warranty dates

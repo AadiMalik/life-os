@@ -131,7 +131,7 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             }
             composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
             composable(Tab.Things.route) { ThingsScreen() }
-            composable(Routes.Scan) { ScanScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Assistant) { AssistantScreen(onClose = { nav.popBackStack() }) }

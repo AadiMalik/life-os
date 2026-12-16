@@ -424,4 +424,17 @@
     <string name="sf_number">Number</string>
     <string name="sf_name">Name</string>
     <string name="sf_expiry">Expiry</string>
+    <string name="scan_review">Review &amp; save</string>
+    <string name="confirm_save">Confirm &amp; save</string>
+    <string name="scan_for_whom">For whom</string>
+    <string name="scan_add_member_first">Add a family member in Health first.</string>
+    <string name="scan_add_medicine">+ Add a medicine</string>
+    <string name="scan_keep_photo">Keep the photo in the medical record</string>
+    <string name="scan_checked_doses">I have checked every medicine, dose and time against the prescription</string>
+    <string name="scan_medicine_n">Medicine %1$d (untick to leave it out)</string>
+    <string name="scan_check_warning">Check before saving: handwriting can be misread. Medicine doses are never saved without your OK.</string>
+    <string name="scan_things_soon">Bills and documents can be saved once Things is ready (next update). You can still check what was read.</string>
+    <string name="scan_saved_rx_photo">%1$d medicine(s) added with reminders, and the prescription photo is in the medical record.</string>
+    <string name="scan_saved_rx">%1$d medicine(s) added with reminders.</string>
+    <string name="scan_saved_report">The report is saved in the medical record.</string>
 </resources>

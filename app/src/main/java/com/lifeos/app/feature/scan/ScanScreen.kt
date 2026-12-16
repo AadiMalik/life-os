@@ -96,7 +96,10 @@ import androidx.compose.ui.platform.LocalContext as LocalCtx
  * then flatten it. Reading the text comes in the next step. Nothing leaves the phone.
  */
 @Composable
-fun ScanScreen(onBack: () -> Unit, vm: ScanViewModel = viewModel()) {
+fun ScanScreen(container: com.lifeos.app.AppContainer, onBack: () -> Unit) {
+    val app = LocalContext.current.applicationContext as android.app.Application
+    val vm: ScanViewModel = viewModel { ScanViewModel(app, container) }
+    val members by vm.members.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val step by vm.step.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
@@ -114,6 +117,7 @@ fun ScanScreen(onBack: () -> Unit, vm: ScanViewModel = viewModel()) {
         camera = { modifier -> CameraPreview(modifier, onCaptured = vm::onCaptured) },
         onMoveCorner = vm::moveCorner, onWholePhoto = vm::useWholePhoto,
         onConfirm = vm::confirmCrop, onRetake = vm::retake, onPickType = vm::pickType,
+        members = members, onReview = vm::review, onEdit = vm::edit, onPickMember = vm::pickMember, onSave = vm::save, onBackToPage = vm::backToPage,
     )
 }
 
@@ -131,6 +135,12 @@ fun ScanContent(
     onConfirm: () -> Unit,
     onRetake: () -> Unit,
     onPickType: (DocType) -> Unit = {},
+    members: List<com.lifeos.app.data.db.FamilyMember> = emptyList(),
+    onReview: () -> Unit = {},
+    onEdit: (com.lifeos.app.domain.ReviewDraft) -> Unit = {},
+    onPickMember: (Long) -> Unit = {},
+    onSave: () -> Unit = {},
+    onBackToPage: () -> Unit = {},
 ) {
     val p = LocalProfession.current
     Column(
@@ -182,6 +192,30 @@ fun ScanContent(
                 val fields = remember(step.text, step.type) { step.fields }
                 if (fields != null) FieldsCard(fields, step.text?.text.orEmpty(), Modifier.fillMaxWidth().weight(1f))
                 else ReadText(step.text, Modifier.fillMaxWidth().weight(1f))
+                Buttons(R.string.retake, onRetake, R.string.scan_review, onReview, enabled = fields != null)
+            }
+            is ScanStep.Review -> {
+                ReviewForm(step, members, onEdit, onPickMember, Modifier.fillMaxWidth().weight(1f))
+                Buttons(
+                    R.string.back, onBackToPage, if (step.saving) R.string.saving else R.string.confirm_save, onSave,
+                    enabled = !step.saving && step.problems.isEmpty() && com.lifeos.app.domain.ScanReview.canSave(step.draft),
+                )
+            }
+            is ScanStep.Saved -> {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text("✓", color = p.accent, fontSize = 54.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        when {
+                            step.type == DocType.Prescription && step.photo -> stringResource(R.string.scan_saved_rx_photo, step.medicines)
+                            step.type == DocType.Prescription -> stringResource(R.string.scan_saved_rx, step.medicines)
+                            else -> stringResource(R.string.scan_saved_report)
+                        },
+                        color = LifeColors.Text, fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center,
+                    )
+                }
                 Buttons(R.string.scan_another, onRetake, R.string.done, onBack, enabled = true)
             }
         }

@@ -12,6 +12,20 @@ import com.lifeos.app.domain.DocType
 import com.lifeos.app.domain.DocTypes
 import com.lifeos.app.domain.Extracted
 import com.lifeos.app.domain.ScanFields
+import com.lifeos.app.domain.ScanReview
+import com.lifeos.app.domain.ReviewDraft
+import com.lifeos.app.domain.RecordKind
+import com.lifeos.app.domain.MedicineForm
+import com.lifeos.app.AppContainer
+import com.lifeos.app.data.db.FamilyMember
+import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.data.db.Medicine
+import androidx.room.withTransaction
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.time.LocalDate
 import com.lifeos.app.domain.DocumentEdges
 import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
@@ -26,6 +40,14 @@ sealed interface ScanStep {
     data object Working : ScanStep
     /** The photo with the page corners the user can drag. [found] is false when the default frame is shown. */
     data class Crop(val photo: Bitmap, val quad: Quad, val found: Boolean) : ScanStep
+    /** Every field editable; [memberId] is who a health page belongs to. */
+    data class Review(val page: Bitmap, val type: DocType, val draft: ReviewDraft, val memberId: Long?, val saving: Boolean = false) : ScanStep {
+        val problems get() = ScanReview.check(draft, memberId != null)
+    }
+
+    /** Saved: [medicines] added and whether the photo went into the medical record. */
+    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean) : ScanStep
+
     /** The flattened page, saved in the cache; [text] is null while it is being read. */
     data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep {
         /** The fields for the chosen type, pulled from the text. */
@@ -33,7 +55,12 @@ sealed interface ScanStep {
     }
 }
 
-class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
+class ScanViewModel(private val app: Application, private val container: AppContainer) : AndroidViewModel(app) {
+    val members: StateFlow<List<FamilyMember>> = container.database.familyDao().observeAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private var lastText: ScanText? = null
+
     /** Built on first use so opening the camera does not load the reading models. */
     var reader: TextReader? = null
     private fun reader() = reader ?: TextReader(urdu = com.lifeos.app.data.scan.TesseractUrdu(app)).also { reader = it }
@@ -83,6 +110,7 @@ class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
             if (page == null) { _step.value = crop; _error.value = true; return@launch }
             _step.value = ScanStep.Page(page)
             val text = withContext(Dispatchers.Default) { reader().read(page) }
+            lastText = text
             if ((_step.value as? ScanStep.Page)?.page === page) _step.value = ScanStep.Page(page, text, DocTypes.guess(text.text).type)
         }
     }
@@ -91,6 +119,65 @@ class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
     fun pickType(type: DocType) {
         val page = _step.value as? ScanStep.Page ?: return
         _step.value = page.copy(type = type)
+    }
+
+    /** Opens the review with what was found; the user edits and confirms there. */
+    fun review() {
+        val page = _step.value as? ScanStep.Page ?: return
+        val type = page.type ?: return
+        val fields = page.fields ?: return
+        _step.value = ScanStep.Review(page.page, type, ScanReview.draft(fields), members.value.singleOrNull()?.id ?: members.value.firstOrNull { it.isSelf }?.id)
+    }
+
+    fun edit(draft: ReviewDraft) { (_step.value as? ScanStep.Review)?.let { _step.value = it.copy(draft = draft) } }
+
+    fun pickMember(id: Long) { (_step.value as? ScanStep.Review)?.let { _step.value = it.copy(memberId = id) } }
+
+    fun backToPage() {
+        val r = _step.value as? ScanStep.Review ?: return
+        _step.value = ScanStep.Page(r.page, lastText, r.type)
+    }
+
+    /** Saves only after every check passed; called from the "Confirm & save" button. */
+    fun save() {
+        val r = _step.value as? ScanStep.Review ?: return
+        if (r.saving || r.problems.isNotEmpty() || !ScanReview.canSave(r.draft)) return
+        val memberId = r.memberId ?: return
+        _step.value = r.copy(saving = true)
+        viewModelScope.launch {
+            val result = runCatching { withContext(Dispatchers.IO) { store(r, memberId) } }.getOrNull()
+            _step.value = result ?: r.also { _error.value = true }
+        }
+    }
+
+    private suspend fun store(r: ScanStep.Review, memberId: Long): ScanStep.Saved {
+        val db = container.database
+        val today = LocalDate.now()
+        suspend fun photo(kind: RecordKind, title: String, date: LocalDate) {
+            val bytes = ByteArrayOutputStream().also { r.page.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+            val name = container.recordFiles.save(ByteArrayInputStream(bytes), "image/jpeg")
+            db.recordDao().insert(MedicalRecord(memberId = memberId, title = title, kind = kind.name, date = date.toString(), fileName = name, mimeType = "image/jpeg", addedAtMillis = System.currentTimeMillis()))
+        }
+        return when (val d = r.draft) {
+            is ReviewDraft.Prescription -> {
+                val chosen = d.medicines.filter { it.include }
+                db.withTransaction {
+                    chosen.forEach { m ->
+                        db.medicineDao().insert(
+                            Medicine(memberId = memberId, name = m.name.trim(), dose = m.dose.trim(), instructions = m.instructions.trim(), times = MedicineForm.normalizeTimes(m.times.replace('،', ','))),
+                        )
+                    }
+                }
+                if (d.keepPhoto) photo(RecordKind.Prescription, listOf("Prescription", d.doctor.trim()).filter { it.isNotEmpty() }.joinToString(" · "), today)
+                ScanStep.Saved(r.type, chosen.size, d.keepPhoto)
+            }
+            is ReviewDraft.Report -> {
+                val date = ScanReview.parseDate(d.date)?.takeIf { it != LocalDate.MIN && !it.isAfter(today) } ?: today
+                photo(RecordKind.Report, d.title.trim(), date)
+                ScanStep.Saved(r.type, 0, true)
+            }
+            else -> error("not saved in this version")
+        }
     }
 
     fun retake() { _step.value = ScanStep.Camera }

@@ -288,6 +288,23 @@ class ScreensScreenshotTest {
         shoot("scan_prescription") { scan(com.lifeos.app.feature.scan.ScanStep.Page(photo, text, com.lifeos.app.domain.DocType.Prescription)) }
     }
 
+    @Test fun scanReview() {
+        val members = listOf(com.lifeos.app.data.db.FamilyMember(1, "Ayesha", "Self", isSelf = true), com.lifeos.app.data.db.FamilyMember(2, "Ammi", "Mother"))
+        val draft = com.lifeos.app.domain.ReviewDraft.Prescription(
+            "Dr. Kamran Ali",
+            listOf(com.lifeos.app.domain.MedDraft("Metformin", "500mg", "08:00, 20:00", "After food, 30 days"), com.lifeos.app.domain.MedDraft("Amlodipine", "5mg", "08:00", "")),
+        )
+        shoot("scan_review") {
+            Frame(Profession.Business) {
+                com.lifeos.app.feature.scan.ScanContent(
+                    step = com.lifeos.app.feature.scan.ScanStep.Review(billPhoto(), com.lifeos.app.domain.DocType.Prescription, draft, 2),
+                    error = false, hasCamera = true, onBack = {}, onAllowCamera = {}, onGallery = {}, camera = {},
+                    onMoveCorner = { _, _ -> }, onWholePhoto = {}, onConfirm = {}, onRetake = {}, members = members,
+                )
+            }
+        }
+    }
+
     @Test fun scanCamera() = shoot("scan_camera") { scan(com.lifeos.app.feature.scan.ScanStep.Camera, hasCamera = false) }
 
     @Test fun scanCrop() {
