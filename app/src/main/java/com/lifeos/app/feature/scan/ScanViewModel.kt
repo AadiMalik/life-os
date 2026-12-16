@@ -6,6 +6,8 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifeos.app.data.scan.PageImage
+import com.lifeos.app.data.scan.TextReader
+import com.lifeos.app.domain.ScanText
 import com.lifeos.app.domain.DocumentEdges
 import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
@@ -20,11 +22,15 @@ sealed interface ScanStep {
     data object Working : ScanStep
     /** The photo with the page corners the user can drag. [found] is false when the default frame is shown. */
     data class Crop(val photo: Bitmap, val quad: Quad, val found: Boolean) : ScanStep
-    /** The flattened page, saved in the cache for the reading step. */
-    data class Page(val page: Bitmap) : ScanStep
+    /** The flattened page, saved in the cache; [text] is null while it is being read. */
+    data class Page(val page: Bitmap, val text: ScanText? = null) : ScanStep
 }
 
 class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
+    /** Built on first use so opening the camera does not load the reading models. */
+    var reader: TextReader? = null
+    private fun reader() = reader ?: TextReader().also { reader = it }
+
     private val _step = MutableStateFlow<ScanStep>(ScanStep.Camera)
     val step: StateFlow<ScanStep> = _step
     private val _error = MutableStateFlow(false)
@@ -67,7 +73,10 @@ class ScanViewModel(private val app: Application) : AndroidViewModel(app) {
             val page = withContext(Dispatchers.Default) {
                 runCatching { PageImage.flatten(crop.photo, crop.quad).also { PageImage.save(it, PageImage.pageFile(app)) } }.getOrNull()
             }
-            _step.value = if (page != null) ScanStep.Page(page) else crop.also { _error.value = true }
+            if (page == null) { _step.value = crop; _error.value = true; return@launch }
+            _step.value = ScanStep.Page(page)
+            val text = withContext(Dispatchers.Default) { reader().read(page) }
+            if ((_step.value as? ScanStep.Page)?.page === page) _step.value = ScanStep.Page(page, text)
         }
     }
 

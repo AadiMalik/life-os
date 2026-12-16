@@ -291,7 +291,11 @@ class ScreensScreenshotTest {
     @Test fun scanPage() {
         val photo = billPhoto()
         val page = com.lifeos.app.data.scan.PageImage.flatten(photo, com.lifeos.app.data.scan.PageImage.findPage(photo).first)
-        shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page)) }
+        fun l(t: String, top: Float) = com.lifeos.app.domain.OcrLine(t, top, 40f, top + 30f, 500f)
+        val text = com.lifeos.app.domain.ScanText(
+            listOf(l("LESCO Electricity bill", 0f), l("بجلی کا بل", 40f), l("Reference 07 11234 5678900", 80f), l("Amount due Rs 7,450", 120f), l("Due date 18 Dec 2026", 160f)),
+        )
+        shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page, text)) }
     }
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }

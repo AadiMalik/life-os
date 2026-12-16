@@ -387,7 +387,6 @@
     <string name="scan_whole_photo">پوری تصویر استعمال کریں</string>
     <string name="scan_use_page">یہ صفحہ استعمال کریں</string>
     <string name="scan_page">اسکین شدہ صفحہ</string>
-    <string name="scan_page_ready">صفحہ سیدھا کر دیا گیا ہے اور صرف اسی فون پر ہے۔ اس کی تحریر (رقم، تاریخیں، دوائیں) پڑھنا اگلا مرحلہ ہے۔</string>
     <string name="scan_another">ایک اور اسکین</string>
     <string name="scan_camera_why">بل، نسخہ یا دستاویز کی تصویر لینے کے لیے Life OS کو کیمرا چاہیے۔ تصویر اسی فون پر رہتی ہے۔</string>
     <string name="allow_camera">کیمرے کی اجازت دیں</string>
@@ -396,4 +395,8 @@
     <string name="scan_from_gallery">گیلری سے تصویر چنیں</string>
     <string name="torch_on">روشنی</string>
     <string name="torch_off">روشنی بند</string>
+    <string name="scan_text_found">صفحے کی تحریر</string>
+    <string name="scan_reading">صفحہ پڑھا جا رہا ہے…</string>
+    <string name="scan_no_text">کوئی تحریر نہیں پڑھی جا سکی۔ بہتر روشنی میں فون کو ساکن رکھ کر دوبارہ کوشش کریں۔</string>
+    <string name="scan_check_note">یہ اسی فون پر پڑھا گیا۔ کاغذ سے ملا کر دیکھ لیں: ہاتھ کی لکھائی اور مدھم چھپائی غلط پڑھی جا سکتی ہے۔</string>
 </resources>

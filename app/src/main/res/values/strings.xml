@@ -388,8 +388,7 @@
     <string name="scan_whole_photo">Use the whole photo</string>
     <string name="scan_use_page">Use this page</string>
     <string name="scan_page">Scanned page</string>
-    <string name="scan_page_ready">The page is straightened and kept on this phone only. Reading its text (amounts, dates, medicines) comes next.</string>
-    <string name="scan_another">Scan another</string>
+        <string name="scan_another">Scan another</string>
     <string name="scan_camera_why">Life OS needs the camera to photograph a bill, prescription or document. The photo stays on this phone.</string>
     <string name="allow_camera">Allow camera</string>
     <string name="scan_photo_failed">That photo could not be opened. Please try another.</string>
@@ -397,4 +396,8 @@
     <string name="scan_from_gallery">Choose a photo from the gallery</string>
     <string name="torch_on">Light</string>
     <string name="torch_off">Light off</string>
+    <string name="scan_text_found">Text on the page</string>
+    <string name="scan_reading">Reading the page…</string>
+    <string name="scan_no_text">No text could be read. Try again in better light, holding the phone steady.</string>
+    <string name="scan_check_note">Read on this phone. Check it against the paper: handwriting and faded print can be misread.</string>
 </resources>

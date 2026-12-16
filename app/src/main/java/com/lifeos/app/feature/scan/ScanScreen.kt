@@ -79,6 +79,13 @@ import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.domain.DocumentEdges
 import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
+import com.lifeos.app.domain.ScanText
+import com.lifeos.app.domain.Scripts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalContext as LocalCtx
 
 /**
@@ -161,13 +168,13 @@ fun ScanContent(
             }
             is ScanStep.Page -> {
                 Box(
-                    Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(22.dp)).background(Color(0x73000000))
+                    Modifier.fillMaxWidth().weight(0.8f).clip(RoundedCornerShape(22.dp)).background(Color(0x73000000))
                         .border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(22.dp)).padding(12.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(step.page.asImageBitmap(), contentDescription = stringResource(R.string.scan_page), contentScale = ContentScale.Fit)
                 }
-                Text(stringResource(R.string.scan_page_ready), color = LifeColors.TextMuted, fontSize = 13.sp, lineHeight = 18.sp)
+                ReadText(step.text, Modifier.fillMaxWidth().weight(1f))
                 Buttons(R.string.scan_another, onRetake, R.string.done, onBack, enabled = true)
             }
         }
@@ -267,6 +274,36 @@ private fun CropView(step: ScanStep.Crop, modifier: Modifier, onMoveCorner: (Int
                 drawCircle(p.accent, radius = if (dragging == i) 11.dp.toPx() else 8.dp.toPx(), center = o)
             }
         }
+    }
+}
+
+/** What the readers found, as plain lines; Urdu lines are right-aligned. */
+@Composable
+private fun ReadText(text: ScanText?, modifier: Modifier) {
+    val p = LocalProfession.current
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier.clip(shape).background(Color(0xB8080C14)).border(1.dp, LifeColors.GlassBorder, shape)
+            .verticalScroll(rememberScrollState()).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(stringResource(R.string.scan_text_found).uppercase(), color = LifeColors.TextMuted, fontSize = 10.sp, letterSpacing = 0.6.sp)
+        when {
+            text == null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CircularProgressIndicator(color = p.accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.scan_reading), color = LifeColors.TextMuted, fontSize = 13.sp)
+            }
+            text.isEmpty -> Text(stringResource(R.string.scan_no_text), color = Color(0xFFFDE68A), fontSize = 13.sp, lineHeight = 18.sp)
+            else -> text.lines.forEach { l ->
+                val urdu = Scripts.isUrdu(l.text)
+                Text(
+                    l.text, color = LifeColors.Text, fontSize = 14.sp, modifier = Modifier.fillMaxWidth(),
+                    textAlign = if (urdu) TextAlign.Right else TextAlign.Left,
+                    style = LocalTextStyle.current.copy(textDirection = if (urdu) TextDirection.Rtl else TextDirection.Ltr),
+                )
+            }
+        }
+        Text(stringResource(R.string.scan_check_note), color = LifeColors.TextFaint, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 6.dp))
     }
 }
 
