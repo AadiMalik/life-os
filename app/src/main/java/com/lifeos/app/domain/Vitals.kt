@@ -12,7 +12,7 @@ import kotlin.math.pow
 
 /** What a reading measures. Stored by name. Units are fixed: mg/dL, mmHg and kg are what Pakistani labs and clinics use. */
 enum class VitalType(val unit: String) {
-    Sugar("mg/dL"), BloodPressure("mmHg"), Weight("kg");
+    Sugar("mg/dL"), BloodPressure("mmHg"), Weight("kg"), Height("cm");
 
     companion object {
         fun fromName(name: String?): VitalType? = entries.firstOrNull { it.name == name }
@@ -47,6 +47,7 @@ object Vitals {
     private val systolicRange = 50.0..260.0
     private val diastolicRange = 30.0..180.0
     private val weightRange = 1.0..300.0
+    private val heightRange = 30.0..250.0
     val DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 
     /** Blood pressure may be typed as "120/80" in the first box. */
@@ -62,6 +63,7 @@ object Vitals {
         val ok = when (type) {
             VitalType.Sugar -> v1 in sugarRange
             VitalType.Weight -> v1 in weightRange
+            VitalType.Height -> v1 in heightRange
             VitalType.BloodPressure -> v1 in systolicRange && v2!! in diastolicRange
         }
         if (!ok) return null to VitalProblem.OutOfRange
@@ -77,7 +79,7 @@ object Vitals {
 
     /** "132", "128/82", "72.5". Latin digits in every language, like the units. */
     fun format(type: VitalType, value: Double, value2: Double? = null): String = when (type) {
-        VitalType.Weight -> String.format(Locale.US, "%.1f", value).removeSuffix(".0")
+        VitalType.Weight, VitalType.Height -> String.format(Locale.US, "%.1f", value).removeSuffix(".0")
         VitalType.BloodPressure -> "${value.toInt()}/${value2?.toInt() ?: "?"}"
         VitalType.Sugar -> value.toInt().toString()
     }

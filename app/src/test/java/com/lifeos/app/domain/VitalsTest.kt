@@ -15,6 +15,8 @@ class VitalsTest {
         assertEquals(VitalProblem.NotANumber, Vitals.parse(VitalType.Sugar, "high").second)
         assertEquals(VitalProblem.OutOfRange, Vitals.parse(VitalType.Sugar, "1200").second)
         assertEquals(VitalProblem.OutOfRange, Vitals.parse(VitalType.Weight, "0").second)
+        assertEquals(VitalReading(64.5), Vitals.parse(VitalType.Height, "64.5").first)
+        assertEquals(VitalProblem.OutOfRange, Vitals.parse(VitalType.Height, "500").second)
     }
 
     @Test fun bloodPressureInTwoBoxesOrOne() {

@@ -12,14 +12,14 @@ import java.io.File
 
 /**
  * Version history: 1 = family, medicines, dose logs. 2 = medical records (new table only,
- * so Room's automatic migration is enough). 3 = vitals, 4 = appointments (new tables only). `DatabaseMigrationTest`
+ * so Room's automatic migration is enough). 3 = vitals, 4 = appointments (new tables only). 5 = family birth dates (new nullable column) and vaccine doses. `DatabaseMigrationTest`
  * opens a version-1 database as the latest version.
  */
 @Database(
-    entities = [FamilyMember::class, Medicine::class, DoseLog::class, MedicalRecord::class, Vital::class, Appointment::class],
-    version = 4,
+    entities = [FamilyMember::class, Medicine::class, DoseLog::class, MedicalRecord::class, Vital::class, Appointment::class, VaccineDose::class],
+    version = 5,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)],
 )
 abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun familyDao(): FamilyDao
@@ -27,6 +27,7 @@ abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun recordDao(): RecordDao
     abstract fun vitalDao(): VitalDao
     abstract fun appointmentDao(): AppointmentDao
+    abstract fun vaccineDao(): VaccineDao
 
     companion object {
         const val NAME = "lifeos.db"

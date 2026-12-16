@@ -8,6 +8,7 @@ import com.lifeos.app.data.db.LifeOsDatabase
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
 import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.data.db.VaccineDose
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -57,8 +58,10 @@ class DatabaseMigrationTest {
             assertEquals(1, db.recordDao().get(1)!!.memberId)
             db.vitalDao().insert(Vital(memberId = 1, type = "Sugar", value = 132.0, takenAtMillis = 0))
             db.appointmentDao().insert(Appointment(memberId = 1, title = "Dr. Saima", atMillis = 0))
+            assertEquals(null, db.familyDao().get(1)!!.birthDate)
+            db.vaccineDao().save(VaccineDose(memberId = 1, code = "BCG", givenDate = "2026-10-01"))
         }
-        assertEquals(4, db.openHelper.readableDatabase.version)
+        assertEquals(5, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

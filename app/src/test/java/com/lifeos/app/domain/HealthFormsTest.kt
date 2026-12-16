@@ -46,4 +46,13 @@ class HealthFormsTest {
         assertEquals(FormProblem.BadPhone, MemberForm.check("Ammi", "B+", "12"))
         assertNull(MemberForm.check("Ammi", "", ""))
     }
+
+    @Test fun birthDatesMustBeRealAndPast() {
+        val today = java.time.LocalDate.of(2026, 12, 16)
+        assertEquals("2026-10-01", MemberForm.normalizeBirthDate(" 2026-10-01 ", today))
+        assertEquals("", MemberForm.normalizeBirthDate("", today))
+        assertNull(MemberForm.normalizeBirthDate("2027-01-01", today))
+        assertNull(MemberForm.normalizeBirthDate("1/10/2026", today))
+        assertEquals(FormProblem.BadBirthDate, MemberForm.check("Ali", "", "", "soon"))
+    }
 }

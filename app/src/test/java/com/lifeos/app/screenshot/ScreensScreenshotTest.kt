@@ -42,6 +42,8 @@ import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
 import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.data.db.VaccineDose
+import com.lifeos.app.feature.vaccines.VaccinesScreen
 import com.lifeos.app.domain.AppointmentEntry
 import com.lifeos.app.feature.appointments.AppointmentsScreen
 import com.lifeos.app.domain.VitalType
@@ -223,6 +225,19 @@ class ScreensScreenshotTest {
             id
         }
         shoot("appointments", waitFor = "Eye check-up") { Frame(Profession.Teacher) { AppointmentsScreen(container, ammi, onBack = {}) } }
+    }
+
+    @Test fun vaccines() {
+        val baby = runBlocking {
+            val db = container.database
+            val birth = java.time.LocalDate.now().minusWeeks(16)
+            val id = db.familyDao().insert(FamilyMember(name = "Zara", relation = "Daughter", birthDate = birth.toString()))
+            listOf("BCG", "OPV-0", "Hep B").forEach { db.vaccineDao().save(VaccineDose(memberId = id, code = it, givenDate = birth.plusDays(1).toString())) }
+            listOf("OPV-1", "Penta-1", "PCV-1", "Rota-1").forEach { db.vaccineDao().save(VaccineDose(memberId = id, code = it, givenDate = birth.plusWeeks(6).toString())) }
+            listOf("OPV-2", "Penta-2", "PCV-2").forEach { db.vaccineDao().save(VaccineDose(memberId = id, code = it, givenDate = birth.plusWeeks(10).plusDays(2).toString())) }
+            id
+        }
+        shoot("vaccines", waitFor = "Rota-2") { Frame(Profession.Homemaker) { VaccinesScreen(container, baby, onBack = {}, onGrowth = {}) } }
     }
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }

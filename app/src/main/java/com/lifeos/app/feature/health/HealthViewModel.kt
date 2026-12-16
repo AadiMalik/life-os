@@ -9,6 +9,7 @@ import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
 import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.data.db.VaccineDose
 import com.lifeos.app.domain.MedicineForm
 import com.lifeos.app.domain.MedicineSchedule
 import com.lifeos.app.domain.MemberForm
@@ -35,6 +36,7 @@ data class HealthState(
     /** Newest first. */
     val vitals: List<Vital> = emptyList(),
     val appointments: List<Appointment> = emptyList(),
+    val vaccines: List<VaccineDose> = emptyList(),
 ) {
     val selected: FamilyMember? get() = members.firstOrNull { it.id == selectedId } ?: members.firstOrNull()
     val takenCount: Int get() = doses.count { it.taken }
@@ -61,12 +63,16 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
 
     private val vitals = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.vitalDao().observeForMember(m.id) }
     private val visits = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.appointmentDao().observeForMember(m.id) }
-    private val extras = combine(stopped, records, vitals, visits) { off, recs, vit, apps -> Extras(off, recs, vit, apps) }
+    private val vaccines = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.vaccineDao().observeForMember(m.id) }
+    private val extras = combine(stopped, records, vitals, visits, vaccines) { off, recs, vit, apps, vac -> Extras(off, recs, vit, apps, vac) }
 
-    private data class Extras(val stopped: List<Medicine>, val records: List<MedicalRecord>, val vitals: List<Vital>, val appointments: List<Appointment>)
+    private data class Extras(
+        val stopped: List<Medicine>, val records: List<MedicalRecord>, val vitals: List<Vital>,
+        val appointments: List<Appointment>, val vaccines: List<VaccineDose>,
+    )
 
     val state: StateFlow<HealthState> = combine(members, selectedId, doses, extras) { list, id, rows, x ->
-        HealthState(list, id, rows, x.stopped, x.records, x.vitals, x.appointments)
+        HealthState(list, id, rows, x.stopped, x.records, x.vitals, x.appointments, x.vaccines)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HealthState())
 
     fun select(id: Long) { selectedId.value = id }
@@ -94,14 +100,15 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
     fun setActive(medicine: Medicine, active: Boolean) = viewModelScope.launch { meds.setActive(medicine.id, active) }
 
     /** Adds a member when [editing] is null, otherwise saves the details. */
-    fun saveMember(editing: FamilyMember?, name: String, relation: String, bloodGroup: String, allergies: String, conditions: String, phone: String) = viewModelScope.launch {
-        if (MemberForm.check(name, bloodGroup, phone) != null) return@launch
+    fun saveMember(editing: FamilyMember?, name: String, relation: String, bloodGroup: String, allergies: String, conditions: String, phone: String, birthDate: String = "") = viewModelScope.launch {
+        if (MemberForm.check(name, bloodGroup, phone, birthDate) != null) return@launch
         val blood = MemberForm.normalizeBloodGroup(bloodGroup)?.ifEmpty { null }
         val tel = MemberForm.normalizePhone(phone)?.ifEmpty { null }
         val base = editing ?: FamilyMember(name = "", relation = "")
         val m = base.copy(
             name = name.trim(), relation = relation.trim(), bloodGroup = blood,
             allergies = allergies.trim().ifEmpty { null }, conditions = conditions.trim().ifEmpty { null }, emergencyPhone = tel,
+            birthDate = MemberForm.normalizeBirthDate(birthDate)?.ifEmpty { null },
         )
         if (editing == null) selectedId.value = family.insert(m) else family.update(m)
     }

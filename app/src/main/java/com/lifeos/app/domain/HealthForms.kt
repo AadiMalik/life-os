@@ -3,7 +3,7 @@ package com.lifeos.app.domain
 import java.time.LocalTime
 
 /** Checks for the medicine and family member forms. The screens map each problem to a message. */
-enum class FormProblem { NameMissing, NoTimes, BadTime, BadBloodGroup, BadPhone }
+enum class FormProblem { NameMissing, NoTimes, BadTime, BadBloodGroup, BadPhone, BadBirthDate }
 
 object MedicineForm {
     /** Times come as "08:00, 20:00". Every part must be a real time, so a typo is not silently dropped. */
@@ -50,10 +50,19 @@ object MemberForm {
         return (if (t.startsWith("+")) "+" else "") + digits
     }
 
-    fun check(name: String, bloodGroup: String, phone: String): FormProblem? = when {
+    /** Blank gives "", a real past date gives it as ISO text, anything else null. */
+    fun normalizeBirthDate(text: String, today: java.time.LocalDate = java.time.LocalDate.now()): String? {
+        val t = text.trim()
+        if (t.isEmpty()) return ""
+        val d = try { java.time.LocalDate.parse(t) } catch (_: java.time.format.DateTimeParseException) { return null }
+        return if (d.isAfter(today) || d.isBefore(today.minusYears(130))) null else d.toString()
+    }
+
+    fun check(name: String, bloodGroup: String, phone: String, birthDate: String = ""): FormProblem? = when {
         name.isBlank() -> FormProblem.NameMissing
         normalizeBloodGroup(bloodGroup) == null -> FormProblem.BadBloodGroup
         normalizePhone(phone) == null -> FormProblem.BadPhone
+        normalizeBirthDate(birthDate) == null -> FormProblem.BadBirthDate
         else -> null
     }
 }

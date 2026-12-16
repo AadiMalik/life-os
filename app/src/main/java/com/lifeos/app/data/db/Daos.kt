@@ -129,3 +129,15 @@ interface AppointmentDao {
     @Query("DELETE FROM appointments WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+@Dao
+interface VaccineDao {
+    @Query("SELECT * FROM vaccine_doses WHERE memberId = :memberId")
+    fun observeForMember(memberId: Long): Flow<List<VaccineDose>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(dose: VaccineDose)
+
+    @Query("DELETE FROM vaccine_doses WHERE memberId = :memberId AND code = :code")
+    suspend fun remove(memberId: Long, code: String)
+}

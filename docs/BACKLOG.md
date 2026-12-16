@@ -43,7 +43,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Medical record: attach images/PDFs to a member, date-wise list, viewer
 - [x] Vitals log (sugar, BP, weight) with trend chart
 - [x] Appointments with reminders
-- [ ] Children: vaccination schedule (Pakistan EPI) and growth record
+- [x] Children: vaccination schedule (Pakistan EPI) and growth record
 - [ ] Emergency card screen + lock-screen notification; SOS sends SMS with location to chosen contacts
 - [ ] Export a member's medical history as PDF
 

@@ -62,6 +62,10 @@ import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
 import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.data.db.VaccineDose
+import com.lifeos.app.domain.EpiSchedule
+import com.lifeos.app.domain.VaccineStatus
+import com.lifeos.app.feature.vaccines.visitLabel
 import com.lifeos.app.domain.Appointments
 import com.lifeos.app.domain.VitalType
 import com.lifeos.app.domain.Vitals
@@ -88,6 +92,7 @@ fun HealthScreen(
     onOpenRecords: (Long) -> Unit = {},
     onOpenVitals: (Long) -> Unit = {},
     onOpenAppointments: (Long) -> Unit = {},
+    onOpenVaccines: (Long) -> Unit = {},
 ) {
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -168,6 +173,10 @@ fun HealthScreen(
 
         state.selected?.let { m -> MemberCard(m) { editingMember = m } }
 
+        state.selected?.let { m ->
+            val birth = m.birthDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+            if (EpiSchedule.isYoungChild(birth, LocalDate.now()) || state.vaccines.isNotEmpty()) VaccinesCard(birth, state.vaccines) { onOpenVaccines(m.id) }
+        }
         state.selected?.let { m -> AppointmentsCard(state.appointments) { onOpenAppointments(m.id) } }
         state.selected?.let { m -> VitalsCard(state.vitals) { onOpenVitals(m.id) } }
         state.selected?.let { m -> RecordsCard(state.records) { onOpenRecords(m.id) } }
@@ -188,7 +197,7 @@ fun HealthScreen(
     if (showAddMember || editingMember != null) {
         val member = editingMember
         val close = { showAddMember = false; editingMember = null }
-        MemberDialog(initial = member, onDismiss = close) { n, r, b, a, c, ph -> vm.saveMember(member, n, r, b, a, c, ph); close() }
+        MemberDialog(initial = member, onDismiss = close) { n, r, b, a, c, ph, bd -> vm.saveMember(member, n, r, b, a, c, ph, bd); close() }
     }
 }
 
@@ -203,6 +212,7 @@ private fun MemberCard(m: FamilyMember, onEdit: () -> Unit) {
             R.string.allergies to m.allergies,
             R.string.conditions to m.conditions,
             R.string.emergency_phone to m.emergencyPhone,
+            R.string.birth_date to m.birthDate,
         ).forEach { (label, value) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 Text(stringResource(label), color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
@@ -228,6 +238,7 @@ private fun FormProblem.message(): String = stringResource(
         FormProblem.BadTime -> R.string.err_bad_time
         FormProblem.BadBloodGroup -> R.string.err_blood
         FormProblem.BadPhone -> R.string.err_phone
+        FormProblem.BadBirthDate -> R.string.err_birth
     },
 )
 
@@ -284,13 +295,14 @@ private fun MedicineDialog(
 }
 
 @Composable
-private fun MemberDialog(initial: FamilyMember?, onDismiss: () -> Unit, onSave: (String, String, String, String, String, String) -> Unit) {
+private fun MemberDialog(initial: FamilyMember?, onDismiss: () -> Unit, onSave: (String, String, String, String, String, String, String) -> Unit) {
     var name by remember { mutableStateOf(initial?.name ?: "") }
     var relation by remember { mutableStateOf(initial?.relation ?: "") }
     var blood by remember { mutableStateOf(initial?.bloodGroup ?: "") }
     var allergies by remember { mutableStateOf(initial?.allergies ?: "") }
     var conditions by remember { mutableStateOf(initial?.conditions ?: "") }
     var phone by remember { mutableStateOf(initial?.emergencyPhone ?: "") }
+    var birth by remember { mutableStateOf(initial?.birthDate ?: "") }
     var problem by remember { mutableStateOf<FormProblem?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -306,13 +318,14 @@ private fun MemberDialog(initial: FamilyMember?, onDismiss: () -> Unit, onSave: 
                     phone, { phone = it }, label = { Text(stringResource(R.string.field_phone)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
+                OutlinedTextField(birth, { birth = it }, label = { Text(stringResource(R.string.field_birth)) }, singleLine = true)
                 problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                problem = MemberForm.check(name, blood, phone)
-                if (problem == null) onSave(name, relation, blood, allergies, conditions, phone)
+                problem = MemberForm.check(name, blood, phone, birth)
+                if (problem == null) onSave(name, relation, blood, allergies, conditions, phone, birth)
             }) { Text(stringResource(R.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
@@ -406,6 +419,32 @@ private fun AppointmentsCard(appointments: List<Appointment>, onOpen: () -> Unit
             Text(
                 listOf(com.lifeos.app.feature.appointments.dateLine(next.at(), locale), next.place).filter { it.isNotBlank() }.joinToString(" · "),
                 color = LifeColors.TextMuted, fontSize = 12.sp,
+            )
+        }
+        Text(stringResource(R.string.see_all), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+    }
+}
+
+/** For young children: the next vaccination visit and what is left at it. */
+@Composable
+private fun VaccinesCard(birth: LocalDate?, doses: List<VaccineDose>, onOpen: () -> Unit) {
+    val p = LocalProfession.current
+    val locale = LocalConfiguration.current.locales[0]
+    val given = doses.map { it.code }.toSet()
+    GlassCard(onClick = onOpen) {
+        SectionLabel(stringResource(R.string.vaccinations))
+        val next = birth?.let { EpiSchedule.nextVisit(it, given) }
+        val line = when {
+            birth == null -> stringResource(R.string.vaccines_need_birth)
+            next == null -> stringResource(R.string.vaccines_all_done)
+            else -> stringResource(R.string.vaccines_next, visitLabel(next.key), next.dueDate(birth).format(java.time.format.DateTimeFormatter.ofPattern("d MMM", locale)))
+        }
+        Text(line, color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+        if (birth != null && next != null) {
+            val overdue = next.vaccines.any { EpiSchedule.status(next, it, birth, given, LocalDate.now()) == VaccineStatus.Overdue }
+            Text(
+                EpiSchedule.remaining(next, given).joinToString(" · ") + if (overdue) " · " + stringResource(R.string.vaccine_overdue) else "",
+                color = if (overdue) LifeColors.Warning else LifeColors.TextMuted, fontSize = 12.sp,
             )
         }
         Text(stringResource(R.string.see_all), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))

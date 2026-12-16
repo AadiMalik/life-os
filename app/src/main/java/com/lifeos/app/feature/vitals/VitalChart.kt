@@ -90,7 +90,7 @@ fun VitalChart(
         val grid = LifeColors.TextFaint.copy(alpha = 0.25f)
         axis.forEach { v ->
             drawLine(grid, Offset(left, y(v)), Offset(right, y(v)), strokeWidth = 1f)
-            val t = measurer.measure(Vitals.format(if (type == VitalType.Weight) type else VitalType.Sugar, v), label)
+            val t = measurer.measure(Vitals.format(if (type == VitalType.Weight || type == VitalType.Height) type else VitalType.Sugar, v), label)
             drawText(t, topLeft = Offset(left - t.size.width - 6.dp.toPx(), y(v) - t.size.height / 2f))
         }
         // X labels: start, middle, end of the window.
@@ -126,7 +126,7 @@ fun VitalChart(
         points.lastOrNull()?.let { last ->
             val ends = if (type == VitalType.BloodPressure) listOfNotNull(last.value, last.value2) else listOf(last.value)
             ends.forEach { v ->
-                val t = measurer.measure(Vitals.format(if (type == VitalType.Weight) type else VitalType.Sugar, v), strong)
+                val t = measurer.measure(Vitals.format(if (type == VitalType.Weight || type == VitalType.Height) type else VitalType.Sugar, v), strong)
                 drawText(t, topLeft = Offset(x(last) + 8.dp.toPx(), (y(v) - t.size.height / 2f).coerceIn(0f, bottom - t.size.height)))
             }
         }

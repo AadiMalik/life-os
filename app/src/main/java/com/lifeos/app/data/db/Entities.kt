@@ -16,6 +16,8 @@ data class FamilyMember(
     val conditions: String? = null,
     val emergencyPhone: String? = null,
     val isSelf: Boolean = false,
+    /** ISO date; lets the app show a child's vaccination schedule. Added in database version 5. */
+    val birthDate: String? = null,
 )
 
 /**
@@ -111,4 +113,18 @@ data class Appointment(
     val remindBefore: Int? = 60,
     val note: String = "",
     val done: Boolean = false,
+)
+
+/** A vaccine dose a child has had. [code] is from [com.lifeos.app.domain.EpiSchedule], e.g. "Penta-1". */
+@Entity(
+    tableName = "vaccine_doses",
+    foreignKeys = [ForeignKey(FamilyMember::class, ["id"], ["memberId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["memberId", "code"], unique = true)],
+)
+data class VaccineDose(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val memberId: Long,
+    val code: String,
+    /** ISO date it was given. */
+    val givenDate: String,
 )

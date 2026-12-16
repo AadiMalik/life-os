@@ -218,6 +218,7 @@ private fun AddVitalDialog(
                         OutlinedTextField(second, { second = it }, label = { Text(stringResource(R.string.diastolic)) }, singleLine = true, keyboardOptions = numbers, modifier = Modifier.weight(1f))
                     }
                     VitalType.Weight -> OutlinedTextField(first, { first = it }, label = { Text(stringResource(R.string.field_weight)) }, singleLine = true, keyboardOptions = numbers)
+                    VitalType.Height -> OutlinedTextField(first, { first = it }, label = { Text(stringResource(R.string.field_height)) }, singleLine = true, keyboardOptions = numbers)
                 }
                 OutlinedTextField(time, { time = it }, label = { Text(stringResource(R.string.field_when)) }, singleLine = true)
                 problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
@@ -264,6 +265,7 @@ fun VitalType.label(): String = stringResource(
         VitalType.Sugar -> R.string.vital_sugar
         VitalType.BloodPressure -> R.string.vital_bp
         VitalType.Weight -> R.string.vital_weight
+        VitalType.Height -> R.string.vital_height
     },
 )
 
