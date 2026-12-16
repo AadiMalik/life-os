@@ -6,6 +6,7 @@ import com.lifeos.app.AppContainer
 import com.lifeos.app.data.db.DoseLog
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.domain.MedicineForm
 import com.lifeos.app.domain.MedicineSchedule
 import com.lifeos.app.domain.MemberForm
@@ -28,6 +29,7 @@ data class HealthState(
     val selectedId: Long? = null,
     val doses: List<DoseRow> = emptyList(),
     val stopped: List<Medicine> = emptyList(),
+    val records: List<MedicalRecord> = emptyList(),
 ) {
     val selected: FamilyMember? get() = members.firstOrNull { it.id == selectedId } ?: members.firstOrNull()
     val takenCount: Int get() = doses.count { it.taken }
@@ -50,8 +52,10 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
 
     private val stopped = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else meds.observeStoppedForMember(m.id) }
 
-    val state: StateFlow<HealthState> = combine(members, selectedId, doses, stopped) { list, id, rows, off ->
-        HealthState(list, id, rows, off)
+    private val records = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.recordDao().observeForMember(m.id) }
+
+    val state: StateFlow<HealthState> = combine(members, selectedId, doses, stopped, records) { list, id, rows, off, recs ->
+        HealthState(list, id, rows, off, recs)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HealthState())
 
     fun select(id: Long) { selectedId.value = id }

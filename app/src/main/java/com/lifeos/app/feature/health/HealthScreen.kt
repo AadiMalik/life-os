@@ -59,6 +59,12 @@ import com.lifeos.app.domain.MedicineForm
 import com.lifeos.app.domain.MemberForm
 import com.lifeos.app.domain.FormProblem
 import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.core.ui.LifeIcons
+import com.lifeos.app.feature.records.dayLabel
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
+import java.time.LocalDate
 import com.lifeos.app.data.reminders.NotificationPermission
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,7 +75,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.style.TextDirection
 
 @Composable
-fun HealthScreen(container: AppContainer) {
+fun HealthScreen(container: AppContainer, onOpenRecords: (Long) -> Unit = {}) {
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
     val p = LocalProfession.current
@@ -149,10 +155,7 @@ fun HealthScreen(container: AppContainer) {
 
         state.selected?.let { m -> MemberCard(m) { editingMember = m } }
 
-        GlassCard {
-            SectionLabel(stringResource(R.string.medical_record))
-            Text(stringResource(R.string.medical_record_body), color = LifeColors.TextMuted, fontSize = 13.sp)
-        }
+        state.selected?.let { m -> RecordsCard(state.records) { onOpenRecords(m.id) } }
         Spacer(Modifier.height(110.dp))
     }
 
@@ -312,4 +315,30 @@ private fun StockLine(m: Medicine) {
         else -> stringResource(R.string.stock_left, left) to LifeColors.TextFaint
     }
     Text(label, color = color, fontSize = 12.sp, fontWeight = if (color == LifeColors.TextFaint) FontWeight.Normal else FontWeight.SemiBold)
+}
+
+/** The latest few records for the chosen member; the whole card opens the full list. */
+@Composable
+private fun RecordsCard(records: List<MedicalRecord>, onOpen: () -> Unit) {
+    val p = LocalProfession.current
+    val locale = LocalConfiguration.current.locales[0]
+    GlassCard(onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(stringResource(R.string.medical_record), Modifier.weight(1f))
+            if (records.isNotEmpty()) Text(stringResource(R.string.records_count, records.size), color = LifeColors.TextMuted, fontSize = 12.sp)
+        }
+        if (records.isEmpty()) {
+            Text(stringResource(R.string.medical_record_body), color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.add_first_record), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+        } else {
+            records.take(3).forEach { r ->
+                Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(LifeIcons.Records, contentDescription = null, tint = p.accent, modifier = Modifier.size(18.dp))
+                    Text(r.title, color = LifeColors.Text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
+                    Text(dayLabel(LocalDate.parse(r.date), locale), color = LifeColors.TextMuted, fontSize = 12.sp)
+                }
+            }
+            Text(stringResource(R.string.see_all), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+        }
+    }
 }

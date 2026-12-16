@@ -71,3 +71,21 @@ interface MedicineDao {
     @Query("UPDATE medicines SET stock = stock + 1 WHERE id = :id AND stock IS NOT NULL")
     suspend fun putBackOne(id: Long)
 }
+
+@Dao
+interface RecordDao {
+    @Query("SELECT * FROM medical_records WHERE memberId = :memberId ORDER BY date DESC, addedAtMillis DESC")
+    fun observeForMember(memberId: Long): Flow<List<MedicalRecord>>
+
+    @Query("SELECT * FROM medical_records WHERE id = :id")
+    fun observe(id: Long): Flow<MedicalRecord?>
+
+    @Query("SELECT * FROM medical_records WHERE id = :id")
+    suspend fun get(id: Long): MedicalRecord?
+
+    @Insert
+    suspend fun insert(record: MedicalRecord): Long
+
+    @Query("DELETE FROM medical_records WHERE id = :id")
+    suspend fun delete(id: Long)
+}

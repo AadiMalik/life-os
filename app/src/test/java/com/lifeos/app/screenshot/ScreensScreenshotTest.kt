@@ -39,6 +39,12 @@ import com.lifeos.app.core.ui.BottomBar
 import com.lifeos.app.core.ui.ProfessionBackground
 import com.lifeos.app.core.ui.Tab
 import com.lifeos.app.data.db.FamilyMember
+import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.feature.records.RecordViewerScreen
+import com.lifeos.app.feature.records.RecordsScreen
+import android.graphics.Bitmap
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.prefs.UserProfile
 import com.lifeos.app.feature.account.DeleteAccountDialog
@@ -135,6 +141,42 @@ class ScreensScreenshotTest {
             db.medicineDao().insert(Medicine(memberId = self, name = "Amoxicillin", dose = "250 mg", instructions = "", times = "09:00", active = false))
         }
         shoot("health", waitFor = "Metformin") { Frame(Profession.Doctor, Tab.Health) { HealthScreen(container) } }
+    }
+
+    private fun seedRecords(): Pair<Long, Long> = runBlocking {
+        val db = container.database
+        val ammi = db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
+        // A small "report" picture, saved the same way the app saves a picked photo.
+        val bmp = Bitmap.createBitmap(600, 800, Bitmap.Config.ARGB_8888)
+        AndroidCanvas(bmp).apply {
+            drawColor(android.graphics.Color.WHITE)
+            val paint = Paint().apply { color = android.graphics.Color.rgb(30, 41, 59); textSize = 34f; isAntiAlias = true }
+            drawText("City Lab · Complete Blood Count", 40f, 80f, paint)
+            paint.textSize = 26f
+            listOf("Haemoglobin   11.8 g/dL", "WBC   7,200 /uL", "Platelets   2.4 lakh /uL", "HbA1c   7.1 %").forEachIndexed { i, line ->
+                drawText(line, 40f, 170f + i * 60f, paint)
+            }
+            paint.color = android.graphics.Color.rgb(203, 213, 225)
+            (0..5).forEach { i -> drawRect(40f, 450f + i * 50f, 560f, 452f + i * 50f, paint) }
+        }
+        val png = java.io.ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        val file = container.recordFiles.save(png.inputStream(), "image/png")
+        val now = System.currentTimeMillis()
+        val cbc = db.recordDao().insert(MedicalRecord(memberId = ammi, title = "Blood test (CBC)", kind = "Report", date = "2026-12-10", fileName = file, mimeType = "image/png", addedAtMillis = now))
+        db.recordDao().insert(MedicalRecord(memberId = ammi, title = "Dr. Saima prescription", kind = "Prescription", date = "2026-12-02", fileName = file, mimeType = "application/pdf", addedAtMillis = now))
+        db.recordDao().insert(MedicalRecord(memberId = ammi, title = "Chest X-ray", kind = "XRay", date = "2026-11-18", fileName = file, mimeType = "image/png", addedAtMillis = now))
+        db.recordDao().insert(MedicalRecord(memberId = ammi, title = "Sugar follow-up", kind = "Prescription", date = "2026-09-05", fileName = file, mimeType = "image/png", addedAtMillis = now))
+        ammi to cbc
+    }
+
+    @Test fun records() {
+        val (ammi, _) = seedRecords()
+        shoot("records", waitFor = "Chest X-ray") { Frame(Profession.Homemaker) { RecordsScreen(container, ammi, onBack = {}, onOpen = {}) } }
+    }
+
+    @Test fun recordViewer() {
+        val (_, cbc) = seedRecords()
+        shoot("record_viewer", waitFor = "Blood test") { Frame(Profession.Homemaker) { RecordViewerScreen(container, cbc, onBack = {}) } }
     }
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }

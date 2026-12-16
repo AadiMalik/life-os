@@ -52,3 +52,26 @@ data class DoseLog(
     val time: String,
     val takenAtMillis: Long,
 )
+
+/**
+ * A prescription, report or X-ray photo/PDF saved for a family member. The file itself is in
+ * the app's private storage ([fileName] inside `files/records`), encrypted when the database is.
+ */
+@Entity(
+    tableName = "medical_records",
+    foreignKeys = [ForeignKey(FamilyMember::class, ["id"], ["memberId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("memberId")],
+)
+data class MedicalRecord(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val memberId: Long,
+    val title: String,
+    /** A [com.lifeos.app.domain.RecordKind] name. */
+    val kind: String,
+    /** ISO date the record is from (not when it was added). */
+    val date: String,
+    val fileName: String,
+    val mimeType: String,
+    val note: String = "",
+    val addedAtMillis: Long,
+)

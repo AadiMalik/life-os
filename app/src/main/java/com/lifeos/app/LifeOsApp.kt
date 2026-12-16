@@ -5,6 +5,10 @@ import com.lifeos.app.data.account.NoServerYet
 import com.lifeos.app.data.account.ServerAccountData
 import com.lifeos.app.data.auth.AuthRepository
 import com.lifeos.app.data.reminders.DoseReminders
+import com.lifeos.app.data.records.RecordFiles
+import com.lifeos.app.data.db.DatabaseKey
+import java.io.File
+import javax.crypto.SecretKey
 import com.lifeos.app.data.prefs.LockStore
 import com.lifeos.app.domain.AccountDeleter
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +29,11 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val auth: AuthRepository by lazy { AuthRepository(app) }
     val lock: LockStore by lazy { LockStore(app) }
     val serverData: ServerAccountData = NoServerYet
+    /** Record files are encrypted exactly when the database is. */
+    private val recordKey: SecretKey? by lazy {
+        if (databaseEncrypted) RecordFiles.keyFromPassphrase(DatabaseKey.passphrase(app)) else null
+    }
+    val recordFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "records")) { recordKey } }
     val reminders: DoseReminders by lazy { DoseReminders(app) { database } }
 
     val accountDeleter: AccountDeleter by lazy {
@@ -32,7 +41,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
             deleteServerData = { serverData.deleteAll() },
             deleteUser = { auth.deleteAccount() },
             eraseThisPhone = {
-                withContext(Dispatchers.IO) { database.clearAllTables() }
+                withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll() }
                 reminders.rescheduleAll()
                 prefs.clear()
                 lock.disable()
