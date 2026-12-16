@@ -1,6 +1,7 @@
 package com.lifeos.app.core.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 
 /**
  * Every profession gets its own colours, background motif and home card.
@@ -56,3 +57,7 @@ enum class Profession(
         fun fromKey(key: String?): Profession = entries.firstOrNull { it.name == key } ?: Doctor
     }
 }
+
+/** Readable glass for chips, inputs and buttons: mostly-solid base colour with a faint white sheen. */
+val Profession.glass: Color
+    get() = Color.White.copy(alpha = 0.06f).compositeOver(base.copy(alpha = 0.8f))

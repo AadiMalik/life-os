@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lifeos.app.AppContainer
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.glass
 import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
@@ -129,7 +130,7 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
     Text(
         label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
         color = if (selected) LifeColors.OnAccent else LifeColors.Text,
-        modifier = Modifier.clip(shape).background(if (selected) p.accent else LifeColors.Glass)
+        modifier = Modifier.clip(shape).background(if (selected) p.accent else p.glass)
             .border(1.dp, if (selected) p.accent else LifeColors.GlassBorder, shape)
             .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
     )

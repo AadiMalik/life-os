@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.lifeos.app.AppContainer
 import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.glass
 import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
@@ -153,7 +154,7 @@ private fun ModeTab(label: String, selected: Boolean, modifier: Modifier, onClic
     val p = LocalProfession.current
     Box(
         modifier.height(42.dp).clip(RoundedCornerShape(14.dp))
-            .background(if (selected) p.accent else LifeColors.Glass)
+            .background(if (selected) p.accent else p.glass)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(label, color = if (selected) LifeColors.OnAccent else LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
@@ -181,7 +182,7 @@ private fun ActionButton(label: String, filled: Boolean = true, enabled: Boolean
     val shape = RoundedCornerShape(18.dp)
     Box(
         Modifier.fillMaxWidth().height(54.dp).clip(shape)
-            .background(if (filled && enabled) Brush.linearGradient(listOf(p.accent, p.accent2)) else SolidColor(LifeColors.Glass))
+            .background(if (filled && enabled) Brush.linearGradient(listOf(p.accent, p.accent2)) else SolidColor(p.glass))
             .border(1.dp, if (filled) LifeColors.GlassBorder else p.accent, shape)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,

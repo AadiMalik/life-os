@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.theme.Profession
 
 @Composable
@@ -35,11 +36,19 @@ fun GlassCard(
     val shape = RoundedCornerShape(radius)
     var m = modifier
         .clip(shape)
-        .background(if (strong) LifeColors.GlassStrong else LifeColors.Glass)
+        .glassFill(LocalProfession.current, strong)
         .border(1.dp, LifeColors.GlassBorder, shape)
     if (onClick != null) m = m.clickable(onClick = onClick)
     Column(m.padding(14.dp), content = content)
 }
+
+/**
+ * Glass fill that keeps text readable: a dark layer in the profession's base colour hides
+ * the background motifs, and a faint white sheen on top keeps the glass look.
+ */
+fun Modifier.glassFill(profession: Profession, strong: Boolean = false): Modifier = this
+    .background(profession.base.copy(alpha = if (strong) 0.9f else 0.76f))
+    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.075f), Color.White.copy(alpha = 0.03f))))
 
 /** The glowing AI orb used for the assistant button and hero. */
 @Composable

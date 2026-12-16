@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.glass
 import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
@@ -83,7 +84,7 @@ fun AssistantScreen(onClose: () -> Unit) {
             asked?.let {
                 Text(
                     it, color = LifeColors.Text, fontSize = 14.sp,
-                    modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(18.dp)).background(LifeColors.Glass).padding(12.dp),
+                    modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(18.dp)).background(p.glass).padding(12.dp),
                 )
             }
             GlassCard(strong = true) { Text(answer, color = LifeColors.Text, fontSize = 15.sp) }
@@ -93,14 +94,14 @@ fun AssistantScreen(onClose: () -> Unit) {
                         Text(
                             s, color = LifeColors.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(50))
-                                .background(LifeColors.Glass).clickable { submit(s) }.padding(horizontal = 12.dp, vertical = 9.dp),
+                                .background(p.glass).clickable { submit(s) }.padding(horizontal = 12.dp, vertical = 9.dp),
                         )
                     }
                 }
             }
         }
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(LifeColors.Glass)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.glass)
                 .border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(24.dp)).padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

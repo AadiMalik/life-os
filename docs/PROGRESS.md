@@ -33,4 +33,5 @@
 - Found in the screenshots and added to the backlog: background shapes show through text cards; missing icons on profession tiles, quick actions and the AI orb.
 - App icon: adaptive icon (vector) — glowing orb with a heartbeat line on the night background, plus a monochrome layer for Android 13 themed icons. Placeholder until branding.
 - Splash: androidx core-splashscreen (`Theme.LifeOS.Starting`); it stays up until the saved profile is read, so no blank frame. `docs/screenshots/app_icon.png` shows the icon masks and the splash.
-- Next: readability fix for text over background shapes, then icons.
+- Readability: `GlassCard` now uses `Modifier.glassFill` (76% profession base colour + faint white sheen); chips, inputs and buttons use `Profession.glass`. Background motifs no longer cross text.
+- Next: icons (profession tiles, quick actions, AI orb).

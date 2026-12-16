@@ -38,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import com.lifeos.app.AppContainer
 import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.LocalProfession
+import com.lifeos.app.core.theme.glass
 import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.Profession
 import com.lifeos.app.core.ui.GlassCard
@@ -90,7 +92,7 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
             Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(18.dp))
                 .background(
                     if (enabled) Brush.linearGradient(listOf(profession.accent, profession.accent2))
-                    else SolidColor(LifeColors.Glass),
+                    else SolidColor(LocalProfession.current.glass),
                 )
                 .clickable(enabled = enabled) { scope.launch { container.prefs.save(name.trim(), profession); onBack() } },
             contentAlignment = Alignment.Center,

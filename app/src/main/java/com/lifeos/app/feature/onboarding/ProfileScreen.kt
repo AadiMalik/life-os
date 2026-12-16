@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import com.lifeos.app.AppContainer
 import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.LocalProfession
+import com.lifeos.app.core.theme.glass
 import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.Profession
 import com.lifeos.app.core.ui.GlassCard
@@ -107,7 +109,7 @@ internal fun ProfessionTile(p: Profession, selected: Boolean, modifier: Modifier
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier.clip(shape)
-            .background(if (selected) p.accent.copy(alpha = 0.14f) else LifeColors.Glass)
+            .background(if (selected) p.accent.copy(alpha = 0.14f) else LocalProfession.current.glass)
             .border(2.dp, if (selected) p.accent else LifeColors.GlassBorder, shape)
             .clickable(onClick = onClick)
             .padding(12.dp),
