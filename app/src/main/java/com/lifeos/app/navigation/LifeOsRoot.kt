@@ -20,12 +20,14 @@ import com.lifeos.app.feature.assistant.AssistantScreen
 import com.lifeos.app.feature.chat.ChatsScreen
 import com.lifeos.app.feature.health.HealthScreen
 import com.lifeos.app.feature.home.HomeScreen
+import com.lifeos.app.feature.settings.SettingsScreen
 import com.lifeos.app.feature.things.ScanScreen
 import com.lifeos.app.feature.things.ThingsScreen
 
 object Routes {
     const val Assistant = "assistant"
     const val Scan = "scan"
+    const val Settings = "settings"
 }
 
 @Composable
@@ -41,9 +43,10 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             composable(Tab.Chat.route) { ChatsScreen() }
             composable(Tab.Things.route) { ThingsScreen() }
             composable(Routes.Scan) { ScanScreen() }
+            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }) }
             composable(Routes.Assistant) { AssistantScreen(onClose = { nav.popBackStack() }) }
         }
-        if (route != Routes.Assistant) {
+        if (route != Routes.Assistant && route != Routes.Settings) {
             Box(Modifier.align(Alignment.BottomCenter)) {
                 BottomBar(profile.profession, route, onTab = { nav.go(it) }, onAssistant = { nav.navigate(Routes.Assistant) })
             }
@@ -52,7 +55,7 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
 }
 
 private fun NavHostController.go(route: String) {
-    if (route == Routes.Assistant) { navigate(route); return }
+    if (route == Routes.Assistant || route == Routes.Settings) { navigate(route); return }
     navigate(route) {
         popUpTo(Tab.Home.route) { saveState = true }
         launchSingleTop = true

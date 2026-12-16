@@ -101,7 +101,7 @@ fun ProfileScreen(container: AppContainer) {
 }
 
 @Composable
-private fun ProfessionTile(p: Profession, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun ProfessionTile(p: Profession, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         modifier.clip(shape)

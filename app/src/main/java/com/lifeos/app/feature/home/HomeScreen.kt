@@ -50,7 +50,10 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.clip(RoundedCornerShape(20.dp)).clickable { onNavigate(Routes.Settings) },
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Box(
                 Modifier.size(50.dp).clip(CircleShape).background(Brush.linearGradient(listOf(p.accent, p.accent2))).padding(2.dp)
                     .clip(CircleShape).background(p.base),

@@ -17,7 +17,8 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Onboarding: name + profession with live background preview
 - [x] Bottom bar with glowing AI orb as the main button
 - [x] Home: greeting, AI card, profession card, quick actions, offline note
-- [ ] Settings screen: change name and profession, language, elder mode
+- [x] Settings screen: change name and profession (opens from the Home avatar)
+- [ ] Settings: language and elder-mode switches
 - [ ] Home profession card shows real data (next dose, next bill, next appointment)
 - [ ] Today timeline on Home (medicines, bills, reminders)
 - [ ] App lock (PIN / fingerprint, BiometricPrompt)
