@@ -63,7 +63,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Total worth summary
 
 ## Phase 5 — Chat (needs server)
-- [ ] `server/`: WebSocket relay that accepts Firebase ID tokens, contacts matching, E2E encryption (Signal-style keys)
+- [x] `server/`: WebSocket relay that accepts Firebase ID tokens, contacts matching, E2E encryption (Signal-style keys)
 - [ ] 7-day deletion job for messages and media; storage lifecycle rule
 - [ ] Server delete-account endpoint (all messages, media, keys for a uid); replace `NoServerYet` in the app
 - [ ] App: chat list, threads, text, photos, video, voice notes, files, groups

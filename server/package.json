@@ -1,0 +1,22 @@
+{
+  "name": "life-os-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Life OS chat relay: Firebase sign-in, end-to-end encrypted store-and-forward, 7-day deletion.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test --test-concurrency=1 \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "jose": "^6.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/ws": "^8.18.0",
+    "typescript": "^5.8.0"
+  }
+}
