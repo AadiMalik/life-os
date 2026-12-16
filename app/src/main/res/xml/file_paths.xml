@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Medical history PDFs made for sharing; replaced each time and never kept elsewhere. -->
+    <cache-path name="exports" path="exports/" />
+</paths>

@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -173,7 +174,16 @@ fun HealthScreen(
             }
         }
 
-        state.selected?.let { m -> MemberCard(m) { editingMember = m } }
+        state.selected?.let { m ->
+            val ctx = LocalContext.current
+            val failed = stringResource(R.string.share_history_failed)
+            MemberCard(m, onEdit = { editingMember = m }, onShare = {
+                vm.exportHistory(m.id) { file ->
+                    if (file == null) android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_SHORT).show()
+                    else ctx.startActivity(vm.shareIntent(file))
+                }
+            })
+        }
 
         state.selected?.let { m ->
             val birth = m.birthDate?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -204,7 +214,7 @@ fun HealthScreen(
 }
 
 @Composable
-private fun MemberCard(m: FamilyMember, onEdit: () -> Unit) {
+private fun MemberCard(m: FamilyMember, onEdit: () -> Unit, onShare: () -> Unit = {}) {
     val p = LocalProfession.current
     GlassCard {
         SectionLabel(stringResource(R.string.member_about, m.name))
@@ -228,6 +238,10 @@ private fun MemberCard(m: FamilyMember, onEdit: () -> Unit) {
         Text(
             stringResource(R.string.edit_details), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
             modifier = Modifier.clickable(onClick = onEdit).padding(vertical = 8.dp),
+        )
+        Text(
+            stringResource(R.string.share_history), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            modifier = Modifier.clickable(onClick = onShare).padding(vertical = 8.dp),
         )
     }
 }

@@ -211,6 +211,8 @@
     <string name="emergency_phone">ہنگامی فون</string>
     <string name="not_added">شامل نہیں</string>
     <string name="edit_details">تفصیل میں تبدیلی</string>
+    <string name="share_history">طبی تاریخ شیئر کریں (PDF)</string>
+    <string name="share_history_failed">PDF نہیں بن سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="edit_member">فیملی ممبر میں تبدیلی</string>
     <string name="field_blood">بلڈ گروپ، مثلاً B+</string>
     <string name="field_allergies">الرجی (اختیاری)</string>

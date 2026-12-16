@@ -40,6 +40,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val reminders: DoseReminders by lazy { DoseReminders(app) { database } }
     val appointmentReminders: AppointmentReminders by lazy { AppointmentReminders(app) { database } }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
+    val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
     val emergencyCard: EmergencyCard by lazy { EmergencyCard(app, emergency) { database } }
 
     val accountDeleter: AccountDeleter by lazy {
@@ -47,7 +48,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
             deleteServerData = { serverData.deleteAll() },
             deleteUser = { auth.deleteAccount() },
             eraseThisPhone = {
-                withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll() }
+                withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll(); File(app.cacheDir, "exports").deleteRecursively() }
                 reminders.rescheduleAll()
                 appointmentReminders.rescheduleAll()
                 emergency.clear()

@@ -77,6 +77,13 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
 
     fun select(id: Long) { selectedId.value = id }
 
+    /** Makes the member's history PDF on the phone; [done] gets null if it could not be made. */
+    fun exportHistory(memberId: Long, done: (java.io.File?) -> Unit) = viewModelScope.launch {
+        done(runCatching { container.historyExport.write(memberId) }.getOrNull())
+    }
+
+    fun shareIntent(file: java.io.File) = container.historyExport.shareIntent(file)
+
     fun toggle(row: DoseRow) = viewModelScope.launch {
         val time = row.time.toString()
         val date = LocalDate.parse(today)

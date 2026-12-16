@@ -212,6 +212,8 @@
     <string name="emergency_phone">Emergency phone</string>
     <string name="not_added">Not added</string>
     <string name="edit_details">Edit details</string>
+    <string name="share_history">Share medical history (PDF)</string>
+    <string name="share_history_failed">Could not make the PDF. Please try again.</string>
     <string name="edit_member">Edit family member</string>
     <string name="field_blood">Blood group, e.g. B+</string>
     <string name="field_allergies">Allergies (optional)</string>
