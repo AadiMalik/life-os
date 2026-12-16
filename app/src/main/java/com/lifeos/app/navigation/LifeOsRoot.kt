@@ -27,6 +27,8 @@ import com.lifeos.app.feature.assistant.AssistantScreen
 import com.lifeos.app.feature.chat.ChatsScreen
 import com.lifeos.app.feature.health.HealthScreen
 import com.lifeos.app.feature.home.HomeScreen
+import com.lifeos.app.feature.home.HomeViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lifeos.app.feature.settings.SettingsScreen
 import com.lifeos.app.feature.things.ScanScreen
 import com.lifeos.app.feature.things.ThingsScreen
@@ -67,7 +69,12 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 WelcomeScreen(profile, onCreateAccount = { leave(true) }, onLater = { leave(false) })
             }
             composable(Tab.Home.route) {
-                HomeScreen(profile, onNavigate = { nav.go(it) }, accountName = account?.let { it.name ?: it.email })
+                val vm: HomeViewModel = viewModel { HomeViewModel(container) }
+                val today by vm.state.collectAsStateWithLifecycle()
+                HomeScreen(
+                    profile, onNavigate = { nav.go(it) }, accountName = account?.let { it.name ?: it.email },
+                    today = today, onToggle = vm::toggleDose,
+                )
             }
             composable(Tab.Health.route) { HealthScreen(container) }
             composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }

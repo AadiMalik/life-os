@@ -47,6 +47,10 @@ import com.lifeos.app.feature.assistant.AssistantScreen
 import com.lifeos.app.feature.chat.ChatsScreen
 import com.lifeos.app.feature.health.HealthScreen
 import com.lifeos.app.feature.home.HomeScreen
+import com.lifeos.app.feature.home.TodayState
+import com.lifeos.app.domain.DoseEntry
+import com.lifeos.app.domain.TodayPlan
+import java.time.LocalTime
 import com.lifeos.app.feature.onboarding.ProfileScreen
 import com.lifeos.app.feature.settings.SettingsScreen
 import com.lifeos.app.feature.things.ScanScreen
@@ -140,6 +144,18 @@ class ScreensScreenshotTest {
 
     @Test fun welcome() = shoot("welcome") {
         Frame(Profession.Teacher) { WelcomeScreen(profile(Profession.Teacher), onCreateAccount = {}, onLater = {}) }
+    }
+
+    /** Home with today's plan: one taken, one missed, the next one highlighted. */
+    @Test fun homeToday() = shoot("home_today") {
+        val doses = listOf(
+            DoseEntry(1, "Metformin", "500 mg", "Ayesha", true, LocalTime.of(8, 0), taken = true),
+            DoseEntry(2, "Amlodipine", "5 mg", "Ammi", false, LocalTime.of(10, 0), taken = false),
+            DoseEntry(3, "Vitamin D", "1 tab", "Ayesha", true, LocalTime.of(14, 0), taken = false),
+            DoseEntry(1, "Metformin", "500 mg", "Ayesha", true, LocalTime.of(20, 0), taken = false),
+        )
+        val state = TodayState(TodayPlan.fromDoses(doses), now = LocalTime.of(13, 20))
+        Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}, today = state) }
     }
 
     @Test fun homeSignedIn() = shoot("home_signed_in") {

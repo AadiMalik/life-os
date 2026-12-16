@@ -24,8 +24,9 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Account screen: email sign-up / sign-in, password reset, Continue with Google (Firebase Auth, switches on with google-services.json)
 - [x] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
 - [x] Delete account and all server data from Settings
-- [ ] Home profession card shows real data (next dose, next bill, next appointment)
-- [ ] Today timeline on Home (medicines, bills, reminders)
+- [x] Home card shows real data: next dose (all family members)
+- [ ] Home card and timeline also show bills and appointments (once Phase 2 appointments and Phase 4 bills exist)
+- [x] Today timeline on Home (medicines now; bills and reminders join later)
 - [ ] App lock (PIN / fingerprint, BiometricPrompt)
 - [ ] Encrypt the database with SQLCipher; key in Android Keystore
 - [ ] Urdu translations (strings.xml) and RTL check

@@ -30,6 +30,9 @@ interface MedicineDao {
     @Query("SELECT * FROM medicines WHERE active = 1")
     suspend fun allActive(): List<Medicine>
 
+    @Query("SELECT * FROM medicines WHERE active = 1")
+    fun observeAllActive(): Flow<List<Medicine>>
+
     @Insert
     suspend fun insert(medicine: Medicine): Long
 

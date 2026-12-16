@@ -1,5 +1,17 @@
 package com.lifeos.app.feature.home
 
+import com.lifeos.app.domain.TodayPlan
+import com.lifeos.app.domain.PlanStatus
+import com.lifeos.app.domain.PlanItem
+import com.lifeos.app.domain.MedicineSchedule
+import com.lifeos.app.core.theme.glass
+import com.lifeos.app.core.theme.LocalProfession
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.ui.platform.LocalDensity
 import com.lifeos.app.core.ui.LifeIcons
 import androidx.compose.material3.Icon
@@ -43,7 +55,13 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit, accountName: String? = null) {
+fun HomeScreen(
+    profile: UserProfile,
+    onNavigate: (String) -> Unit,
+    accountName: String? = null,
+    today: TodayState = TodayState(),
+    onToggle: (PlanItem) -> Unit = {},
+) {
     val p = profile.profession
     val greeting = when (LocalTime.now().hour) {
         in 5..11 -> "Good morning"
@@ -93,12 +111,37 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit, accountName: 
                 .padding(horizontal = 18.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SectionLabel(p.homeCardTitle)
+            SectionLabel(if (today.next != null) "Next up" else p.homeCardTitle)
             Text(
                 LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, d MMM")),
                 color = p.accent, fontFamily = Sora, fontSize = 30.sp, fontWeight = FontWeight.Bold,
             )
-            Text("Your plan for today shows here. Ask the assistant to add something.", color = LifeColors.TextMuted, fontSize = 13.sp)
+            val next = today.next
+            when {
+                next != null -> {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("NEXT", color = LifeColors.OnAccent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(p.accent).padding(horizontal = 7.dp, vertical = 3.dp))
+                        Text(MedicineSchedule.format(next.time), color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Text(next.title, color = LifeColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Text(next.detail, color = LifeColors.TextMuted, fontSize = 13.sp)
+                }
+                today.items.isNotEmpty() -> Text(
+                    "All done for today ✓", color = LifeColors.Success, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                )
+                else -> Text("Your plan for today shows here. Add a medicine in Health, or ask the assistant.", color = LifeColors.TextMuted, fontSize = 13.sp)
+            }
+        }
+
+        if (today.items.isNotEmpty()) {
+            val done = today.items.count { it.done }
+            SectionLabel("Today · $done of ${today.items.size} done")
+            GlassCard(radius = 22.dp) {
+                today.items.forEachIndexed { i, item ->
+                    TimelineRow(item, TodayPlan.status(item, today.items, today.now), last = i == today.items.lastIndex, onToggle = { onToggle(item) })
+                }
+            }
         }
 
         SectionLabel("Quick actions")
@@ -127,5 +170,50 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit, accountName: 
             Text("Everything is saved on this phone · chat syncs when online", color = LifeColors.TextMuted, fontSize = 12.sp)
         }
         Spacer(Modifier.height(110.dp))
+    }
+}
+
+@Composable
+private fun TimelineRow(item: PlanItem, status: PlanStatus, last: Boolean, onToggle: () -> Unit) {
+    val p = LocalProfession.current
+    val dot = when (status) {
+        PlanStatus.Done -> LifeColors.Success
+        PlanStatus.Missed -> LifeColors.Danger
+        PlanStatus.Next -> p.accent
+        PlanStatus.Later -> LifeColors.TextFaint
+    }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            MedicineSchedule.format(item.time), color = if (status == PlanStatus.Next) p.accent else LifeColors.TextMuted,
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(62.dp).padding(top = 2.dp),
+        )
+        Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.padding(top = 5.dp).size(10.dp).clip(CircleShape).background(dot))
+            if (!last) Box(Modifier.width(2.dp).weight(1f).background(LifeColors.GlassBorder))
+        }
+        Column(Modifier.weight(1f).padding(bottom = if (last) 0.dp else 14.dp)) {
+            Text(
+                item.title, color = if (item.done) LifeColors.TextMuted else LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                textDecoration = if (item.done) TextDecoration.LineThrough else null,
+            )
+            val label = when (status) {
+                PlanStatus.Missed -> "${item.detail} · Missed"
+                PlanStatus.Done -> "${item.detail} · Taken"
+                else -> item.detail
+            }
+            Text(label, color = if (status == PlanStatus.Missed) LifeColors.Danger else LifeColors.TextMuted, fontSize = 12.sp)
+        }
+        if (item.kind == PlanItem.Kind.Dose) {
+            Box(
+                Modifier.size(30.dp).clip(CircleShape)
+                    .background(if (item.done) LifeColors.Success.copy(alpha = 0.2f) else p.glass)
+                    .border(1.dp, if (item.done) LifeColors.Success else LifeColors.GlassBorder, CircleShape)
+                    .clickable(onClick = onToggle)
+                    .semantics { contentDescription = if (item.done) "Mark ${item.title} not taken" else "Mark ${item.title} taken" },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (item.done) Text("✓", color = LifeColors.Success, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
     }
 }
