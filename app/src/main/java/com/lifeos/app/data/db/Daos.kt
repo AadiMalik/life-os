@@ -1,0 +1,47 @@
+package com.lifeos.app.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface FamilyDao {
+    @Query("SELECT * FROM family_members ORDER BY isSelf DESC, name")
+    fun observeAll(): Flow<List<FamilyMember>>
+
+    @Query("SELECT COUNT(*) FROM family_members")
+    suspend fun count(): Int
+
+    @Insert
+    suspend fun insert(member: FamilyMember): Long
+
+    @Update
+    suspend fun update(member: FamilyMember)
+}
+
+@Dao
+interface MedicineDao {
+    @Query("SELECT * FROM medicines WHERE memberId = :memberId AND active = 1 ORDER BY name")
+    fun observeForMember(memberId: Long): Flow<List<Medicine>>
+
+    @Query("SELECT * FROM medicines WHERE active = 1")
+    suspend fun allActive(): List<Medicine>
+
+    @Insert
+    suspend fun insert(medicine: Medicine): Long
+
+    @Update
+    suspend fun update(medicine: Medicine)
+
+    @Query("SELECT * FROM dose_logs WHERE date = :date")
+    fun observeLogsForDate(date: String): Flow<List<DoseLog>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun logDose(log: DoseLog): Long
+
+    @Query("DELETE FROM dose_logs WHERE medicineId = :medicineId AND date = :date AND time = :time")
+    suspend fun unlogDose(medicineId: Long, date: String, time: String)
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Assets, bills and documents</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;family=Caveat:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Inter, sans-serif; color: #F1F5F9; background: #070B14">
+  <div style="position: absolute; inset: 0"><dc-import name="Bg" profession="{{profession}}" hint-size="390px,844px"></dc-import></div>
+  <div style="position: relative; padding: 18px 20px 0; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: Sora, sans-serif; font-size: 26px; letter-spacing: -0.02em">My things</h1>
+      <a href="Scan.dc.html" style="height: 40px; padding: 0 14px; border-radius: 14px; color: #071018; font-weight: 700; font-size: 13px; display: flex; align-items: center; {{cta}}">+ Scan to add</a>
+    </div>
+
+    <div style="border-radius: 24px; padding: 16px; background: rgba(8,12,20,0.72); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(18px); display: flex; align-items: center; gap: 14px">
+      <div style="flex: 1">
+        <div style="font-size: 11px; color: #A3B0C2; text-transform: uppercase; letter-spacing: 0.06em">Total worth</div>
+        <div style="font-family: Sora, sans-serif; font-size: 28px; font-weight: 700; color: {{a}}; letter-spacing: -0.02em">Rs 2.4 crore</div>
+        <div style="font-size: 12px; color: #A3B0C2">14 assets · 3 bills due · 1 expiring</div>
+      </div>
+      <svg aria-hidden="true" width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="9"></circle><circle cx="37" cy="37" r="30" fill="none" stroke="{{a}}" stroke-width="9" stroke-dasharray="110 189" transform="rotate(-90 37 37)"></circle><circle cx="37" cy="37" r="30" fill="none" stroke="{{b}}" stroke-width="9" stroke-dasharray="48 189" stroke-dashoffset="-114" transform="rotate(-90 37 37)"></circle></svg>
+    </div>
+
+    <div style="display: flex; gap: 6px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12)">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+        <button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="border-radius: 22px; padding: 2px 14px; background: rgba(8,12,20,0.62); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(18px)">
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+          <div style="width: 42px; height: 42px; border-radius: 14px; background: {{it.bg}}; color: {{it.fg}}; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; letter-spacing: 0.04em">{{it.tag}}</div>
+          <div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 600">{{it.title}}</div><div style="font-size: 12px; color: #A3B0C2">{{it.sub}}</div></div>
+          <div style="font-size: 12px; font-weight: 700; color: {{it.rc}}; white-space: nowrap">{{it.right}}</div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="border-radius: 20px; padding: 12px 14px; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); display: flex; gap: 12px; align-items: center">
+      <div style="flex: 1"><div style="font-size: 12px; color: #FCA5A5; font-weight: 700">Expires in 12 days</div><div style="font-size: 14px; font-weight: 700">Car insurance · Corolla 2021</div></div>
+      <button style="height: 40px; padding: 0 12px; border-radius: 12px; border: 0; background: #F87171; color: #1A0606; font-size: 13px; font-weight: 700">Remind me</button>
+    </div>
+  </div>
+
+  <div style="position: absolute; left: 0; bottom: 0"><dc-import name="Nav" active="Things" accent="{{a}}" accent2="{{b}}" hint-size="390px,96px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"profession":{"editor":"enum","options":["Doctor","Engineer","Homemaker","Student","Business","Teacher"],"default":"Teacher"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: 'Bills' }; }
+  renderVals() {
+    const C = { Doctor: ['#2DD4BF', '#38BDF8'], Engineer: ['#60A5FA', '#A78BFA'], Homemaker: ['#FB7185', '#FBBF24'], Student: ['#A78BFA', '#22D3EE'], Business: ['#FBBF24', '#34D399'], Teacher: ['#4ADE80', '#FDE68A'] };
+    const profession = C[this.props.profession] ? this.props.profession : 'Teacher';
+    const [a, b] = C[profession];
+    const L = {
+      Assets: [
+        { tag: 'CAR', bg: 'rgba(56,189,248,0.18)', fg: '#7DD3FC', title: 'Toyota Corolla 2021', sub: 'LEB-21-4471 · 4 documents', right: 'Rs 52 lac', rc: '#F1F5F9' },
+        { tag: 'HOME', bg: 'rgba(74,222,128,0.18)', fg: '#86EFAC', title: 'House, Johar Town', sub: '10 marla · registry saved', right: 'Owned', rc: '#F1F5F9' },
+        { tag: 'GOLD', bg: 'rgba(251,191,36,0.18)', fg: '#FCD34D', title: 'Gold jewellery', sub: '4.5 tola · 22K', right: 'Locker', rc: '#F1F5F9' },
+        { tag: 'TV', bg: 'rgba(167,139,250,0.18)', fg: '#C4B5FD', title: 'Samsung TV 55"', sub: 'Warranty till Mar 2027', right: 'Rs 1.6 lac', rc: '#F1F5F9' }
+      ],
+      Bills: [
+        { tag: 'ELEC', bg: 'rgba(251,191,36,0.18)', fg: '#FCD34D', title: 'Electricity · LESCO', sub: 'Due 18 Dec', right: 'Rs 7,450', rc: '#FCD34D' },
+        { tag: 'GAS', bg: 'rgba(251,146,60,0.18)', fg: '#FDBA74', title: 'Gas · SNGPL', sub: 'Due 22 Dec', right: 'Rs 2,180', rc: '#FCD34D' },
+        { tag: 'NET', bg: 'rgba(56,189,248,0.18)', fg: '#7DD3FC', title: 'Internet', sub: 'Due 28 Dec', right: 'Rs 3,000', rc: '#FCD34D' },
+        { tag: 'WATER', bg: 'rgba(74,222,128,0.18)', fg: '#86EFAC', title: 'Water · WASA', sub: 'Paid 05 Dec', right: 'Paid', rc: '#86EFAC' }
+      ],
+      Documents: [
+        { tag: 'ID', bg: 'rgba(129,140,248,0.2)', fg: '#A5B4FC', title: 'CNIC', sub: 'Expires Aug 2031', right: 'Valid', rc: '#86EFAC' },
+        { tag: 'PASS', bg: 'rgba(74,222,128,0.18)', fg: '#86EFAC', title: 'Passport', sub: 'Expires Mar 2027', right: '3 months', rc: '#FCD34D' },
+        { tag: 'LIC', bg: 'rgba(251,191,36,0.18)', fg: '#FCD34D', title: 'Driving licence', sub: 'Expires Jan 2029', right: 'Valid', rc: '#86EFAC' },
+        { tag: 'INS', bg: 'rgba(248,113,113,0.2)', fg: '#FCA5A5', title: 'Car insurance', sub: 'Expires 28 Dec 2026', right: '12 days', rc: '#FCA5A5' }
+      ]
+    };
+    const tab = this.state.tab;
+    return {
+      profession, a, b, items: L[tab],
+      cta: 'background: linear-gradient(135deg, ' + a + ', ' + b + ')',
+      tabs: ['Assets', 'Bills', 'Documents'].map((l) => ({ label: l, pick: () => this.setState({ tab: l }), style: 'flex: 1; height: 38px; border-radius: 12px; border: 0; font-size: 13px; font-weight: 600; ' + (l === tab ? 'background: ' + a + '; color: #071018' : 'background: transparent; color: #C3CCD8') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

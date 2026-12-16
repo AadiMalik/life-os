@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bottom navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{text-decoration:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 96px; box-sizing: border-box; padding: 0 14px 14px; display: flex; align-items: flex-end; font-family: Inter, sans-serif">
+  <nav style="flex: 1; height: 70px; border-radius: 26px; background: rgba(12,16,26,0.72); border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(20px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; font-size: 11px">
+    <sc-for list="{{left}}" as="it" hint-placeholder-count="2">
+      <a href="{{it.href}}" style="{{it.style}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{it.d}}"></path></svg>{{it.label}}</a>
+    </sc-for>
+    <a href="Assistant.dc.html" aria-label="AI assistant" style="display: flex; justify-content: center">
+      <span style="width: 66px; height: 66px; margin-top: -40px; border-radius: 33px; display: flex; align-items: center; justify-content: center; {{orb}}">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B0F17" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"></path><path d="M19 3v4M17 5h4"></path></svg>
+      </span>
+    </a>
+    <sc-for list="{{right}}" as="it" hint-placeholder-count="2">
+      <a href="{{it.href}}" style="{{it.style}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{it.d}}"></path></svg>{{it.label}}</a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["Home","Health","Chat","Things"],"default":"Home"},"accent":{"editor":"color","default":"#2DD4BF"},"accent2":{"editor":"color","default":"#38BDF8"},"$preview":{"width":390,"height":96}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.accent ?? '#2DD4BF';
+    const b = this.props.accent2 ?? '#38BDF8';
+    const active = this.props.active ?? 'Home';
+    const mk = (label, href, d) => ({ label, href, d, style: 'display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 600; color: ' + (label === active ? a : '#8C98AB') });
+    return {
+      left: [
+        mk('Home', 'Main.dc.html', 'm3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+        mk('Health', 'Health.dc.html', 'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z')
+      ],
+      right: [
+        mk('Chat', 'Chats.dc.html', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'),
+        mk('Things', 'Assets.dc.html', 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8')
+      ],
+      orb: 'background: radial-gradient(circle at 30% 25%, #ffffff 0%, ' + a + ' 38%, ' + b + ' 100%); box-shadow: 0 0 0 6px ' + a + '26, 0 10px 34px ' + a + '80'
+    };
+  }
+}
+</script>
+</body>
+</html>

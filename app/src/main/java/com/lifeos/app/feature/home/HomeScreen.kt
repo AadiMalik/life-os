@@ -1,0 +1,108 @@
+package com.lifeos.app.feature.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.ui.GlassCard
+import com.lifeos.app.core.ui.GlowOrb
+import com.lifeos.app.core.ui.SectionLabel
+import com.lifeos.app.core.ui.Tab
+import com.lifeos.app.data.prefs.UserProfile
+import com.lifeos.app.navigation.Routes
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
+    val p = profile.profession
+    val greeting = when (LocalTime.now().hour) {
+        in 5..11 -> "Good morning"
+        in 12..16 -> "Good afternoon"
+        else -> "Good evening"
+    }
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                Modifier.size(50.dp).clip(CircleShape).background(Brush.linearGradient(listOf(p.accent, p.accent2))).padding(2.dp)
+                    .clip(CircleShape).background(p.base),
+                contentAlignment = Alignment.Center,
+            ) { Text(profile.name.take(1).uppercase(), color = LifeColors.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+            Column(Modifier.weight(1f)) {
+                Text(greeting, color = LifeColors.TextMuted, fontSize = 12.sp)
+                Text(profile.name, color = LifeColors.Text, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(p.label.uppercase(), color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+            }
+        }
+
+        GlassCard(onClick = { onNavigate(Routes.Assistant) }, radius = 24.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                GlowOrb(p, 54.dp)
+                Column {
+                    Text("Ask Life AI", color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text("Tap or say “Hey Life” · works offline", color = LifeColors.TextMuted, fontSize = 12.sp)
+                }
+            }
+        }
+
+        val borderShape = RoundedCornerShape(26.dp)
+        Column(
+            Modifier.fillMaxWidth().clip(borderShape).background(LifeColors.GlassStrong)
+                .border(1.dp, Brush.linearGradient(listOf(p.accent, p.accent2.copy(alpha = 0.2f))), borderShape)
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SectionLabel(p.homeCardTitle)
+            Text(
+                LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, d MMM")),
+                color = p.accent, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+            )
+            Text("Your plan for today shows here. Ask the assistant to add something.", color = LifeColors.TextMuted, fontSize = 13.sp)
+        }
+
+        SectionLabel("Quick actions")
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(
+                "Scan" to Routes.Scan, "Health" to Tab.Health.route, "Things" to Tab.Things.route, "Family" to Tab.Chat.route,
+            ).forEach { (label, route) ->
+                GlassCard(Modifier.weight(1f), radius = 20.dp, onClick = { onNavigate(route) }) {
+                    Text(label, color = LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(LifeColors.Success))
+            Text("Everything is saved on this phone · chat syncs when online", color = LifeColors.TextMuted, fontSize = 12.sp)
+        }
+        Spacer(Modifier.height(110.dp))
+    }
+}

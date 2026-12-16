@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scan and extract</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;family=Caveat:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Inter, sans-serif; color: #F1F5F9; background: #070B14">
+  <div style="position: absolute; inset: 0"><dc-import name="Bg" profession="{{profession}}" hint-size="390px,844px"></dc-import></div>
+  <div style="position: relative; height: 100%; box-sizing: border-box; padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Main.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <h1 style="margin: 0; flex: 1; font-family: Sora, sans-serif; font-size: 22px">Smart scan</h1>
+      <span style="font-size: 11px; font-weight: 700; color: #4ADE80; background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.35); padding: 5px 10px; border-radius: 999px">Offline</span>
+    </div>
+
+    <div style="height: 210px; border-radius: 26px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.14); position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden">
+      <div style="width: 160px; height: 172px; background: #F8FAFC; border-radius: 6px; transform: rotate(-3deg); padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; overflow: hidden">
+        <div style="height: 10px; width: 60%; background: #1F2630; border-radius: 2px"></div>
+        <div style="height: 6px; width: 40%; background: #C9CED6; border-radius: 2px"></div>
+        <div style="height: 6px; width: 85%; background: #C9CED6; border-radius: 2px; margin-top: 6px"></div>
+        <div style="height: 16px; width: 70%; border: 2px solid {{a}}; border-radius: 3px; box-sizing: border-box"></div>
+        <div style="height: 6px; width: 80%; background: #C9CED6; border-radius: 2px"></div>
+        <div style="height: 16px; width: 50%; border: 2px solid {{a}}; border-radius: 3px; box-sizing: border-box"></div>
+        <div style="height: 6px; width: 65%; background: #C9CED6; border-radius: 2px"></div>
+      </div>
+      <div style="position: absolute; left: 24px; right: 24px; top: 98px; height: 3px; border-radius: 2px; {{beam}}"></div>
+      <div style="position: absolute; top: 14px; left: 14px; width: 26px; height: 26px; border-top: 3px solid {{a}}; border-left: 3px solid {{a}}; border-radius: 8px 0 0 0"></div>
+      <div style="position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-top: 3px solid {{a}}; border-right: 3px solid {{a}}; border-radius: 0 8px 0 0"></div>
+      <div style="position: absolute; bottom: 14px; left: 14px; width: 26px; height: 26px; border-bottom: 3px solid {{a}}; border-left: 3px solid {{a}}; border-radius: 0 0 0 8px"></div>
+      <div style="position: absolute; bottom: 14px; right: 14px; width: 26px; height: 26px; border-bottom: 3px solid {{a}}; border-right: 3px solid {{a}}; border-radius: 0 0 8px 0"></div>
+      <span style="position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #F1F5F9; background: rgba(0,0,0,0.6); padding: 4px 10px; border-radius: 999px; white-space: nowrap">Urdu + English detected</span>
+    </div>
+
+    <div style="display: flex; gap: 8px; padding: 4px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12)">
+      <sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+        <button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="border-radius: 22px; padding: 4px 14px; background: rgba(8,12,20,0.72); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(18px)">
+      <sc-for list="{{fields}}" as="f" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 10px; color: #A3B0C2; text-transform: uppercase; letter-spacing: 0.06em">{{f.k}}</span>
+            <span style="font-size: 14px; font-weight: 600">{{f.v}}</span>
+          </div>
+          <button style="font-size: 12px; color: {{a}}; background: transparent; border: 0; font-weight: 700; height: 44px; padding: 0 4px">Edit</button>
+        </div>
+      </sc-for>
+      <div style="font-size: 12px; color: {{a}}; font-weight: 600; padding: 10px 0">✓ {{autoAction}}</div>
+    </div>
+
+    <div style="font-size: 12px; line-height: 17px; color: #FDE68A; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.3); border-radius: 14px; padding: 10px 12px">Check before saving — handwriting can be misread. Medicine doses are never saved without your OK.</div>
+
+    <div style="display: flex; gap: 10px; margin-top: auto">
+      <button style="flex: 1; height: 54px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); font-size: 15px; font-weight: 600; color: #F1F5F9">Retake</button>
+      <a href="{{saveHref}}" style="flex: 2; height: 54px; border-radius: 18px; color: #071018; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; {{cta}}">Confirm &amp; save</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"profession":{"editor":"enum","options":["Doctor","Engineer","Homemaker","Student","Business","Teacher"],"default":"Business"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { type: 'Bill' }; }
+  renderVals() {
+    const C = { Doctor: ['#2DD4BF', '#38BDF8'], Engineer: ['#60A5FA', '#A78BFA'], Homemaker: ['#FB7185', '#FBBF24'], Student: ['#A78BFA', '#22D3EE'], Business: ['#FBBF24', '#34D399'], Teacher: ['#4ADE80', '#FDE68A'] };
+    const profession = C[this.props.profession] ? this.props.profession : 'Business';
+    const [a, b] = C[profession];
+    const D = {
+      Bill: { fields: [ { k: 'Bill', v: 'Electricity · LESCO' }, { k: 'Reference no.', v: '07 11234 5678900' }, { k: 'Amount', v: 'Rs 7,450' }, { k: 'Due date', v: '18 Dec 2026' } ], autoAction: 'Alerts on 16 & 18 Dec', saveHref: 'Assets.dc.html' },
+      Prescription: { fields: [ { k: 'Doctor', v: 'Dr. Kamran Ali' }, { k: 'Patient', v: 'Ammi' }, { k: 'Medicine 1', v: 'Metformin 500mg · after lunch' }, { k: 'Medicine 2', v: 'Amlodipine 5mg · morning' } ], autoAction: "Medicine alerts for Ammi", saveHref: 'Health.dc.html' },
+      Document: { fields: [ { k: 'Document', v: 'Car registration' }, { k: 'Owner', v: 'Usman Tariq' }, { k: 'Number', v: 'LEB-21-4471' }, { k: 'Token tax due', v: '30 Jun 2027' } ], autoAction: 'Saved under Things › Car', saveHref: 'Assets.dc.html' }
+    };
+    const type = this.state.type;
+    return {
+      profession, a, ...D[type],
+      beam: 'background: linear-gradient(90deg, transparent, ' + a + ', ' + b + ', transparent); box-shadow: 0 0 18px ' + a,
+      cta: 'background: linear-gradient(135deg, ' + a + ', ' + b + ')',
+      types: ['Bill', 'Prescription', 'Document'].map((l) => ({ label: l, pick: () => this.setState({ type: l }), style: 'flex: 1; height: 38px; border-radius: 12px; border: 0; font-size: 13px; font-weight: 600; ' + (l === type ? 'background: ' + a + '; color: #071018' : 'background: transparent; color: #C3CCD8') }))
+    };
+  }
+}
+</script>
+</body>
+</html>

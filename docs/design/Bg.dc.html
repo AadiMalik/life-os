@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profession background</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; {{glow}}">
+  <sc-if value="{{isDoctor}}" hint-placeholder-val="{{ true }}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+      <path d="M0 236 H104 L122 236 L136 196 L150 282 L166 150 L182 262 L196 236 H390" stroke="{{a}}" stroke-width="12" opacity="0.10" stroke-linejoin="round"></path>
+      <path d="M0 236 H104 L122 236 L136 196 L150 282 L166 150 L182 262 L196 236 H390" stroke="{{a}}" stroke-width="2" opacity="0.55" stroke-linejoin="round"></path>
+      <path d="M322 84 h18 M331 75 v18 M36 118 h12 M42 112 v12 M300 470 h22 M311 459 v22 M54 610 h14 M61 603 v14 M210 80 h10 M215 75 v10" stroke="{{b}}" stroke-width="3" stroke-linecap="round" opacity="0.3"></path>
+      <path d="M262 700 L300 680 L340 706 L334 752 L292 770 L258 744 Z M300 680 V640 M340 706 L372 690" stroke="{{a}}" stroke-width="1.5" opacity="0.22"></path>
+      <circle cx="300" cy="640" r="6" stroke="{{a}}" opacity="0.3"></circle><circle cx="372" cy="690" r="6" stroke="{{a}}" opacity="0.3"></circle>
+    </svg>
+  </sc-if>
+  <sc-if value="{{isEngineer}}" hint-placeholder-val="{{ false }}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+      <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="{{a}}" opacity="0.28"></circle></pattern></defs>
+      <rect width="390" height="844" fill="url(#dots)" opacity="0.6"></rect>
+      <text x="214" y="128" font-family="monospace" font-size="104" font-weight="700" fill="{{a}}" opacity="0.09">&lt;/&gt;</text>
+      <path d="M0 176 H86 L116 146 H214 M390 318 H302 L272 348 H176 M0 640 H70 L100 670 H196 L226 640 H306 M390 560 H330 L310 540" stroke="{{b}}" stroke-width="1.6" opacity="0.4"></path>
+      <circle cx="214" cy="146" r="4" fill="{{b}}" opacity="0.6"></circle><circle cx="176" cy="348" r="4" fill="{{b}}" opacity="0.6"></circle><circle cx="306" cy="640" r="4" fill="{{b}}" opacity="0.6"></circle><circle cx="310" cy="540" r="4" fill="{{b}}" opacity="0.6"></circle>
+      <text x="24" y="790" font-family="monospace" font-size="13" fill="{{a}}" opacity="0.22">const life = await os.sync();</text>
+    </svg>
+  </sc-if>
+  <sc-if value="{{isHomemaker}}" hint-placeholder-val="{{ false }}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+      <circle cx="330" cy="120" r="110" fill="{{b}}" opacity="0.07"></circle>
+      <path d="M58 720 L195 606 L332 720 V844 M58 720 V844 M168 844 V770 H222 V844" stroke="{{a}}" stroke-width="2" opacity="0.22" stroke-linejoin="round"></path>
+      <path d="M330 150 C 360 110, 392 130, 378 168 C 356 182, 332 172, 330 150 Z M300 210 C 300 170, 330 160, 344 176 C 336 206, 318 214, 300 210 Z M330 150 L300 210" stroke="{{a}}" stroke-width="1.6" opacity="0.4"></path>
+      <path d="M44 300 C 44 286, 62 282, 68 296 C 74 282, 92 286, 92 300 C 92 318, 68 330, 68 330 C 68 330, 44 318, 44 300 Z" stroke="{{b}}" stroke-width="1.8" opacity="0.35"></path>
+      <path d="M0 470 C 80 430, 140 520, 220 480 S 340 440, 390 470" stroke="{{a}}" stroke-width="1.4" opacity="0.2"></path>
+    </svg>
+  </sc-if>
+  <sc-if value="{{isStudent}}" hint-placeholder-val="{{ false }}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+      <ellipse cx="304" cy="150" rx="82" ry="28" transform="rotate(30 304 150)" stroke="{{a}}" stroke-width="1.5" opacity="0.45"></ellipse>
+      <ellipse cx="304" cy="150" rx="82" ry="28" transform="rotate(-30 304 150)" stroke="{{b}}" stroke-width="1.5" opacity="0.45"></ellipse>
+      <ellipse cx="304" cy="150" rx="82" ry="28" transform="rotate(90 304 150)" stroke="{{a}}" stroke-width="1.5" opacity="0.3"></ellipse>
+      <circle cx="304" cy="150" r="8" fill="{{b}}" opacity="0.6"></circle>
+      <path d="M0 540 H390 M0 568 H390 M0 596 H390 M0 624 H390 M0 652 H390 M0 680 H390 M0 708 H390 M0 736 H390 M0 764 H390 M0 792 H390 M0 820 H390" stroke="{{a}}" opacity="0.08"></path>
+      <path d="M40 520 V844" stroke="#F87171" opacity="0.18"></path>
+      <text x="36" y="470" font-family="Caveat, cursive" font-size="34" fill="{{a}}" opacity="0.22">E = mc²</text>
+    </svg>
+  </sc-if>
+  <sc-if value="{{isBusiness}}" hint-placeholder-val="{{ false }}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+      <path d="M0 720 L60 680 L112 700 L170 616 L232 640 L290 536 L346 560 L390 480 V844 H0 Z" fill="{{a}}" opacity="0.08"></path>
+      <path d="M0 720 L60 680 L112 700 L170 616 L232 640 L290 536 L346 560 L390 480" stroke="{{a}}" stroke-width="2" opacity="0.5" stroke-linejoin="round"></path>
+      <path d="M260 70 V130 M290 50 V120 M320 80 V150 M350 40 V100" stroke="{{b}}" stroke-width="1.5" opacity="0.4"></path>
+      <rect x="254" y="86" width="12" height="28" fill="{{b}}" opacity="0.35"></rect><rect x="284" y="62" width="12" height="40" fill="{{b}}" opacity="0.35"></rect><rect x="314" y="96" width="12" height="36" fill="{{a}}" opacity="0.35"></rect><rect x="344" y="52" width="12" height="32" fill="{{b}}" opacity="0.35"></rect>
+      <path d="M0 400 H390 M0 300 H390" stroke="{{a}}" opacity="0.06"></path>
+    </svg>
+  </sc-if>
+  <sc-if value="{{isTeacher}}" hint-placeholder-val="{{ false }}">
+    <svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" fill="none" style="position: absolute; inset: 0">
+      <text x="200" y="110" font-family="Caveat, cursive" font-size="32" fill="{{b}}" opacity="0.28">a² + b² = c²</text>
+      <text x="30" y="300" font-family="Caveat, cursive" font-size="28" fill="{{a}}" opacity="0.2">A B C</text>
+      <text x="250" y="480" font-family="Caveat, cursive" font-size="28" fill="{{b}}" opacity="0.2">π ≈ 3.14</text>
+      <circle cx="320" cy="740" r="70" stroke="{{a}}" stroke-width="1.5" opacity="0.3"></circle>
+      <ellipse cx="320" cy="740" rx="30" ry="70" stroke="{{a}}" stroke-width="1.2" opacity="0.25"></ellipse>
+      <path d="M250 740 H390 M262 705 H378 M262 775 H378" stroke="{{a}}" stroke-width="1.2" opacity="0.25"></path>
+      <path d="M12 520 V844 M12 540 h10 M12 560 h6 M12 580 h10 M12 600 h6 M12 620 h10 M12 640 h6 M12 660 h10 M12 680 h6 M12 700 h10" stroke="{{b}}" stroke-width="1.5" opacity="0.25"></path>
+    </svg>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"profession":{"editor":"enum","options":["Doctor","Engineer","Homemaker","Student","Business","Teacher"],"default":"Doctor"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {
+      Doctor: { a: '#2DD4BF', b: '#38BDF8', base: '#04111A' },
+      Engineer: { a: '#60A5FA', b: '#A78BFA', base: '#060A1A' },
+      Homemaker: { a: '#FB7185', b: '#FBBF24', base: '#14090F' },
+      Student: { a: '#A78BFA', b: '#22D3EE', base: '#0B0718' },
+      Business: { a: '#FBBF24', b: '#34D399', base: '#0F0C05' },
+      Teacher: { a: '#4ADE80', b: '#FDE68A', base: '#05130B' }
+    };
+    const k = P[this.props.profession] ? this.props.profession : 'Doctor';
+    const p = P[k];
+    return {
+      a: p.a, b: p.b,
+      glow: 'background: radial-gradient(120% 55% at 85% -5%, ' + p.a + '40 0%, transparent 60%), radial-gradient(90% 45% at -10% 105%, ' + p.b + '2E 0%, transparent 60%), ' + p.base,
+      isDoctor: k === 'Doctor', isEngineer: k === 'Engineer', isHomemaker: k === 'Homemaker',
+      isStudent: k === 'Student', isBusiness: k === 'Business', isTeacher: k === 'Teacher'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profession themes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1240px; height: 844px; box-sizing: border-box; background: #F5F6F8; font-family: Inter, sans-serif; color: #14181F; padding: 48px 56px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+    <div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.1">One app, a theme for every profession</h1>
+      <p style="margin: 8px 0 0; font-size: 16px; color: #5B6472; max-width: 720px">At sign-up the user picks a profession. Colour, home card and extra tools change to match — health, scan, assets and chat stay the same for everyone. Free, always.</p>
+    </div>
+    <div style="font-size: 13px; color: #5B6472; text-align: right; white-space: nowrap">Change any time in<br><b style="color: #14181F">Settings › Profession</b></div>
+  </div>
+
+  <div style="flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+    <sc-for list="{{themes}}" as="t" hint-placeholder-count="6">
+      <div style="background: #fff; border: 1px solid #E9ECF0; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column">
+        <div style="background: {{t.accent}}; color: #fff; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">{{t.name}}</span><span style="font-size: 11px; font-family: monospace; background: rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 999px">{{t.accent}}</span></div>
+          <span style="font-size: 12px; opacity: 0.9">{{t.widget}}</span>
+        </div>
+        <div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 11px; font-weight: 700; color: #5B6472; text-transform: uppercase; letter-spacing: 0.05em">Extra tools</span>
+          <sc-for list="{{t.tools}}" as="tool" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{t.accent}}; flex-shrink: 0"></span>{{tool}}</div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { themes: [
+      { name: 'Doctor', accent: '#0F766E', widget: "Home card: today's patients & next video call", tools: ['Patient list & visit notes', 'In-app video consultation', 'Write & share prescriptions'] },
+      { name: 'Engineer', accent: '#1D4ED8', widget: 'Home card: tasks & site visits due', tools: ['Projects & task checklist', 'Site photos with notes', 'Tool & equipment register'] },
+      { name: 'Student', accent: '#7C3AED', widget: "Home card: today's classes & next test", tools: ['Timetable & exam dates', 'Scan notes into text', 'Fee & assignment reminders'] },
+      { name: 'Business', accent: '#C2410C', widget: 'Home card: follow-ups & meetings', tools: ['Client contacts & follow-ups', 'Simple income / expense log', 'Invoice & receipt scanning'] },
+      { name: 'Teacher', accent: '#15803D', widget: 'Home card: classes & attendance', tools: ['Class attendance', 'Student results & notes', 'Parent chat groups'] },
+      { name: 'Homemaker', accent: '#BE185D', widget: "Home card: family's day at a glance", tools: ['Family health & medicines', 'Grocery & household budget', 'School & bill due dates'] }
+    ] };
+  }
+}
+</script>
+</body>
+</html>

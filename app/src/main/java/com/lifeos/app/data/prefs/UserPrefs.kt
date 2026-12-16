@@ -1,0 +1,36 @@
+package com.lifeos.app.data.prefs
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.lifeos.app.core.theme.Profession
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.dataStore by preferencesDataStore("user_prefs")
+
+data class UserProfile(val name: String, val profession: Profession, val onboarded: Boolean)
+
+class UserPrefs(private val context: Context) {
+    private val nameKey = stringPreferencesKey("name")
+    private val professionKey = stringPreferencesKey("profession")
+    private val onboardedKey = booleanPreferencesKey("onboarded")
+
+    val profile: Flow<UserProfile> = context.dataStore.data.map {
+        UserProfile(
+            name = it[nameKey] ?: "",
+            profession = Profession.fromKey(it[professionKey]),
+            onboarded = it[onboardedKey] ?: false,
+        )
+    }
+
+    suspend fun save(name: String, profession: Profession) {
+        context.dataStore.edit {
+            it[nameKey] = name
+            it[professionKey] = profession.name
+            it[onboardedKey] = true
+        }
+    }
+}

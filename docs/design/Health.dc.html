@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Health and medicines</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Sora:wght@500;600;700&amp;family=Caveat:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: Inter, sans-serif; color: #F1F5F9; background: #070B14">
+  <div style="position: absolute; inset: 0"><dc-import name="Bg" profession="{{profession}}" hint-size="390px,844px"></dc-import></div>
+  <div style="position: relative; padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: Sora, sans-serif; font-size: 26px; letter-spacing: -0.02em">Health</h1>
+      <button style="height: 40px; padding: 0 14px; border-radius: 14px; border: 1px solid rgba(248,113,113,0.6); background: rgba(248,113,113,0.16); color: #FCA5A5; font-weight: 700; font-size: 13px">SOS · Emergency card</button>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <sc-for list="{{people}}" as="p" hint-placeholder-count="4">
+        <button onClick="{{p.pick}}" style="{{p.style}}">{{p.name}}</button>
+      </sc-for>
+    </div>
+
+    <div style="border-radius: 24px; padding: 14px; background: rgba(8,12,20,0.72); border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(18px); display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 6px">
+        <svg aria-hidden="true" width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="23" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6"></circle><circle cx="28" cy="28" r="23" fill="none" stroke="{{a}}" stroke-width="6" stroke-linecap="round" stroke-dasharray="{{dash}}" transform="rotate(-90 28 28)"></circle><text x="28" y="33" text-anchor="middle" font-family="Sora, sans-serif" font-size="14" font-weight="700" fill="#F1F5F9">{{doneCount}}/3</text></svg>
+        <div style="flex: 1"><div style="font-family: Sora, sans-serif; font-size: 16px; font-weight: 600">{{who}}'s medicines</div><div style="font-size: 12px; color: #A3B0C2">Next dose 2:00 PM · alert with sound &amp; voice</div></div>
+      </div>
+      <sc-for list="{{meds}}" as="m" hint-placeholder-count="3">
+        <div style="display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.08)">
+          <div style="width: 58px; font-size: 12px; font-weight: 700; color: {{a}}">{{m.time}}</div>
+          <div style="flex: 1"><div style="font-size: 14px; font-weight: 600">{{m.name}}</div><div style="font-size: 12px; color: #A3B0C2">{{m.how}}</div></div>
+          <button onClick="{{m.toggle}}" aria-label="Mark as taken" style="{{m.btnStyle}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></button>
+        </div>
+      </sc-for>
+      <div style="border-radius: 14px; padding: 10px 12px; background: {{tint}}; font-size: 12px; line-height: 17px; color: #E2E8F0"><b style="color: {{a}}">How to take:</b> with water, right after lunch. 9 left · refill 20 Dec.</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div style="padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12)"><div style="font-size: 11px; color: #A3B0C2">Sugar</div><div style="font-family: Sora, sans-serif; font-size: 18px; font-weight: 700">7.1%</div><div style="font-size: 11px; color: #4ADE80">▼ from 7.8</div></div>
+      <div style="padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12)"><div style="font-size: 11px; color: #A3B0C2">BP avg</div><div style="font-family: Sora, sans-serif; font-size: 18px; font-weight: 700">128/82</div><div style="font-size: 11px; color: #FCD34D">30 days</div></div>
+      <div style="padding: 12px; border-radius: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12)"><div style="font-size: 11px; color: #A3B0C2">Weight</div><div style="font-family: Sora, sans-serif; font-size: 18px; font-weight: 700">68 kg</div><div style="font-size: 11px; color: #A3B0C2">steady</div></div>
+    </div>
+
+    <a href="Scan.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12)">
+      <span style="width: 40px; height: 40px; border-radius: 12px; background: {{tint}}; color: {{a}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg></span>
+      <span style="flex: 1"><span style="display: block; font-size: 14px; font-weight: 600">Medical record · 24 files</span><span style="display: block; font-size: 12px; color: #A3B0C2">Prescriptions, reports &amp; X-rays, date-wise</span></span>
+      <span style="font-size: 12px; font-weight: 700; color: {{a}}">+ Scan</span>
+    </a>
+
+    <a href="ChatThread.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; {{apptStyle}}">
+      <span style="flex: 1"><span style="display: block; font-size: 12px; color: #071018; opacity: 0.8">Next appointment</span><span style="display: block; font-size: 15px; font-weight: 700; color: #071018">Dr. Kamran · Thu 18 Dec, 6:00 PM</span></span>
+      <span style="font-size: 13px; font-weight: 700; color: #071018">Chat ›</span>
+    </a>
+  </div>
+
+  <div style="position: absolute; left: 0; bottom: 0"><dc-import name="Nav" active="Health" accent="{{a}}" accent2="{{b}}" hint-size="390px,96px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"profession":{"editor":"enum","options":["Doctor","Engineer","Homemaker","Student","Business","Teacher"],"default":"Homemaker"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { who: 'Ammi', taken: { 0: true } }; }
+  renderVals() {
+    const C = { Doctor: ['#2DD4BF', '#38BDF8'], Engineer: ['#60A5FA', '#A78BFA'], Homemaker: ['#FB7185', '#FBBF24'], Student: ['#A78BFA', '#22D3EE'], Business: ['#FBBF24', '#34D399'], Teacher: ['#4ADE80', '#FDE68A'] };
+    const profession = C[this.props.profession] ? this.props.profession : 'Homemaker';
+    const [a, b] = C[profession];
+    const who = this.state.who;
+    const taken = this.state.taken;
+    const base = [
+      { time: '8:00 AM', name: 'Amlodipine 5mg', how: '1 tablet · before breakfast' },
+      { time: '2:00 PM', name: 'Metformin 500mg', how: '1 tablet · after lunch' },
+      { time: '10:00 PM', name: 'Atorvastatin 10mg', how: '1 tablet · at bedtime' }
+    ];
+    const doneCount = base.filter((_, i) => taken[i]).length;
+    const circ = 2 * Math.PI * 23;
+    return {
+      profession, a, b, who, doneCount,
+      tint: a + '1F',
+      dash: (circ * doneCount / 3).toFixed(1) + ' ' + circ.toFixed(1),
+      apptStyle: 'background: linear-gradient(135deg, ' + a + ', ' + b + ')',
+      people: ['Me', 'Ammi', 'Abbu', 'Sara'].map((n) => ({ name: n, pick: () => this.setState({ who: n }), style: 'height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; backdrop-filter: blur(12px); ' + (n === who ? 'background: ' + a + '; color: #071018; border: 1px solid ' + a : 'background: rgba(255,255,255,0.06); color: #E2E8F0; border: 1px solid rgba(255,255,255,0.16)') })),
+      meds: base.map((m, i) => ({ ...m, toggle: () => this.setState({ taken: { ...taken, [i]: !taken[i] } }), btnStyle: 'width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; ' + (taken[i] ? 'background: ' + a + '; color: #071018; border: 0; box-shadow: 0 0 16px ' + a + '80' : 'background: transparent; color: #8C98AB; border: 2px solid rgba(255,255,255,0.22)') }))
+    };
+  }
+}
+</script>
+</body>
+</html>
