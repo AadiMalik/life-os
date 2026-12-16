@@ -1,5 +1,11 @@
 package com.lifeos.app.core.ui
 
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
+import androidx.annotation.StringRes
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,11 +36,11 @@ import androidx.compose.ui.unit.sp
 import com.lifeos.app.core.theme.LifeColors
 import com.lifeos.app.core.theme.Profession
 
-enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Home("home", "Home", LifeIcons.Home),
-    Health("health", "Health", LifeIcons.Heart),
-    Chat("chat", "Chat", LifeIcons.Chat),
-    Things("things", "Things", LifeIcons.Things),
+enum class Tab(val route: String, @StringRes val label: Int, val icon: ImageVector) {
+    Home("home", R.string.tab_home, LifeIcons.Home),
+    Health("health", R.string.tab_health, LifeIcons.Heart),
+    Chat("chat", R.string.tab_chat, LifeIcons.Chat),
+    Things("things", R.string.tab_things, LifeIcons.Things),
 }
 
 /** Floating glass bar. The glowing AI orb in the middle is the app's main button. */
@@ -54,10 +60,11 @@ fun BottomBar(profession: Profession, current: String?, onTab: (String) -> Unit,
             TabItem(Tab.Chat, current, profession, onTab)
             TabItem(Tab.Things, current, profession, onTab)
         }
+        val assistantLabel = stringResource(R.string.ai_assistant)
         GlowOrb(
             profession, 66.dp,
             Modifier.align(Alignment.TopCenter).offset(y = (-26).dp)
-                .semantics { contentDescription = "AI assistant" }
+                .semantics { contentDescription = assistantLabel }
                 .clickable(onClick = onAssistant),
         ) {
             Icon(LifeIcons.Sparkle, contentDescription = null, tint = LifeColors.OnAccent, modifier = Modifier.size(28.dp))
@@ -74,6 +81,6 @@ private fun TabItem(tab: Tab, current: String?, profession: Profession, onTab: (
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
-        Text(tab.label, color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(tab.label), color = color, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }

@@ -15,9 +15,9 @@ class TodayPlanTest {
     }
 
     @Test fun namesShowOnlyWhenFamilyMedicinesAreMixedIn() {
-        assertEquals("Medicine", TodayPlan.fromDoses(listOf(dose("A", "08:00"))).single().detail)
+        assertNull(TodayPlan.fromDoses(listOf(dose("A", "08:00"))).single().who)
         val mixed = TodayPlan.fromDoses(listOf(dose("A", "08:00"), dose("B", "09:00", member = "Ammi", self = false)))
-        assertEquals(listOf("Medicine · You", "Medicine · Ammi"), mixed.map { it.detail })
+        assertEquals(listOf(PlanItem.Who(null), PlanItem.Who("Ammi")), mixed.map { it.who })
     }
 
     @Test fun nextSkipsTakenAndMissedDoses() {

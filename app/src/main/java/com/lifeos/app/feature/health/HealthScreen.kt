@@ -1,5 +1,11 @@
 package com.lifeos.app.feature.health
 
+import com.lifeos.app.core.theme.TimeText
+
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -63,9 +69,9 @@ fun HealthScreen(container: AppContainer) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Health", color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.tab_health), color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text(
-                "SOS · Emergency card", color = Color(0xFFFCA5A5), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                stringResource(R.string.sos), color = Color(0xFFFCA5A5), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(LifeColors.Danger.copy(alpha = 0.16f))
                     .border(1.dp, LifeColors.Danger.copy(alpha = 0.6f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
             )
@@ -76,21 +82,22 @@ fun HealthScreen(container: AppContainer) {
                 val sel = m.id == state.selected?.id
                 Chip(m.name, sel) { vm.select(m.id) }
             }
-            Chip("+ Add", false) { showAddMember = true }
+            Chip(stringResource(R.string.add_chip), false) { showAddMember = true }
         }
 
         GlassCard(strong = true, radius = 24.dp) {
             Text(
-                "${state.selected?.name ?: "My"} medicines · ${state.takenCount}/${state.doses.size} taken",
+                state.selected?.name?.let { stringResource(R.string.meds_title, it, state.takenCount, state.doses.size) }
+                    ?: stringResource(R.string.meds_title_mine, state.takenCount, state.doses.size),
                 color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp,
             )
             Spacer(Modifier.height(6.dp))
             if (state.doses.isEmpty()) {
-                Text("No medicines yet. Add one, or scan a prescription.", color = LifeColors.TextMuted, fontSize = 13.sp)
+                Text(stringResource(R.string.no_meds), color = LifeColors.TextMuted, fontSize = 13.sp)
             }
             state.doses.forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(MedicineSchedule.format(row.time), color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(66.dp))
+                    Text(MedicineSchedule.format(row.time), style = TimeText, color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(66.dp))
                     Column(Modifier.weight(1f)) {
                         Text("${row.medicine.name} ${row.medicine.dose}", color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (row.medicine.instructions.isNotBlank()) Text(row.medicine.instructions, color = LifeColors.TextMuted, fontSize = 12.sp)
@@ -101,16 +108,16 @@ fun HealthScreen(container: AppContainer) {
                             .border(2.dp, if (row.taken) p.accent else LifeColors.GlassBorder, CircleShape)
                             .clickable { vm.toggle(row) },
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Rounded.Check, contentDescription = "Mark as taken", tint = if (row.taken) LifeColors.OnAccent else LifeColors.TextFaint) }
+                    ) { Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.mark_as_taken), tint = if (row.taken) LifeColors.OnAccent else LifeColors.TextFaint) }
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("+ Add medicine", color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clickable { showAddMed = true }.padding(vertical = 8.dp))
+            Text(stringResource(R.string.add_medicine_link), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clickable { showAddMed = true }.padding(vertical = 8.dp))
         }
 
         GlassCard {
-            SectionLabel("Medical record")
-            Text("Prescriptions, reports and X-rays, saved date-wise. Scan to add.", color = LifeColors.TextMuted, fontSize = 13.sp)
+            SectionLabel(stringResource(R.string.medical_record))
+            Text(stringResource(R.string.medical_record_body), color = LifeColors.TextMuted, fontSize = 13.sp)
         }
         Spacer(Modifier.height(110.dp))
     }
@@ -145,18 +152,18 @@ private fun AddMedicineDialog(onDismiss: () -> Unit, onSave: (String, String, St
     var stock by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add medicine") },
+        title = { Text(stringResource(R.string.add_medicine)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(dose, { dose = it }, label = { Text("Dose, e.g. 500mg") }, singleLine = true)
-                OutlinedTextField(how, { how = it }, label = { Text("How to take") })
-                OutlinedTextField(times, { times = it }, label = { Text("Times (HH:mm, comma separated)") }, singleLine = true)
-                OutlinedTextField(stock, { stock = it.filter(Char::isDigit) }, label = { Text("Tablets left (optional)") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true)
+                OutlinedTextField(dose, { dose = it }, label = { Text(stringResource(R.string.field_dose)) }, singleLine = true)
+                OutlinedTextField(how, { how = it }, label = { Text(stringResource(R.string.field_how)) })
+                OutlinedTextField(times, { times = it }, label = { Text(stringResource(R.string.field_times)) }, singleLine = true)
+                OutlinedTextField(stock, { stock = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.field_stock)) }, singleLine = true)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name, dose, how, times, stock.toIntOrNull()) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onSave(name, dose, how, times, stock.toIntOrNull()) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -166,14 +173,14 @@ private fun AddMemberDialog(onDismiss: () -> Unit, onSave: (String, String) -> U
     var relation by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add family member") },
+        title = { Text(stringResource(R.string.add_member)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true)
-                OutlinedTextField(relation, { relation = it }, label = { Text("Relation, e.g. Ammi") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true)
+                OutlinedTextField(relation, { relation = it }, label = { Text(stringResource(R.string.field_relation)) }, singleLine = true)
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name, relation) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onSave(name, relation) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

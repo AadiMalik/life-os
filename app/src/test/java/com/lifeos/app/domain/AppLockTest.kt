@@ -16,6 +16,13 @@ class AppLockTest {
             .forEach { (pin, confirm) -> assertNotNull("$pin should fail", PinRules.problem(pin, confirm)) }
     }
 
+    @Test fun eachWeakPinGetsItsReason() {
+        assertEquals(PinProblem.Length, PinRules.problem("12", "12"))
+        assertEquals(PinProblem.Repeated, PinRules.problem("7777", "7777"))
+        assertEquals(PinProblem.Run, PinRules.problem("3456", "3456"))
+        assertEquals(PinProblem.Mismatch, PinRules.problem("2580", "2581"))
+    }
+
     @Test fun hashMatchesOnlyTheSamePin() {
         val salt = PinHash.newSalt()
         val h = PinHash.hash("2580", salt)

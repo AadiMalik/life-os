@@ -1,5 +1,9 @@
 package com.lifeos.app.core.theme
 
+import com.lifeos.app.R
+
+import androidx.annotation.StringRes
+
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 
@@ -8,49 +12,49 @@ import androidx.compose.ui.graphics.compositeOver
  * Health, scan, things and chat stay the same for everyone.
  */
 enum class Profession(
-    val label: String,
+    @StringRes val label: Int,
     val accent: Color,
     val accent2: Color,
     val base: Color,
-    val hint: String,
-    val homeCardTitle: String,
-    val homeCardAction: String,
+    @StringRes val hint: Int,
+    @StringRes val homeCardTitle: Int,
+    @StringRes val homeCardAction: Int,
 ) {
     Doctor(
-        label = "Doctor",
+        label = R.string.prof_doctor,
         accent = Color(0xFF2DD4BF), accent2 = Color(0xFF38BDF8), base = Color(0xFF04111A),
-        hint = "Patients & consults",
-        homeCardTitle = "Today's patients", homeCardAction = "Start call",
+        hint = R.string.prof_doctor_hint,
+        homeCardTitle = R.string.prof_doctor_card, homeCardAction = R.string.prof_doctor_action,
     ),
     Engineer(
-        label = "Software Engineer",
+        label = R.string.prof_engineer,
         accent = Color(0xFF60A5FA), accent2 = Color(0xFFA78BFA), base = Color(0xFF060A1A),
-        hint = "Tasks, code & calls",
-        homeCardTitle = "Sprint today", homeCardAction = "Open tasks",
+        hint = R.string.prof_engineer_hint,
+        homeCardTitle = R.string.prof_engineer_card, homeCardAction = R.string.prof_engineer_action,
     ),
     Homemaker(
-        label = "Homemaker",
+        label = R.string.prof_homemaker,
         accent = Color(0xFFFB7185), accent2 = Color(0xFFFBBF24), base = Color(0xFF14090F),
-        hint = "Family, home & budget",
-        homeCardTitle = "Family today", homeCardAction = "Details",
+        hint = R.string.prof_homemaker_hint,
+        homeCardTitle = R.string.prof_homemaker_card, homeCardAction = R.string.prof_homemaker_action,
     ),
     Student(
-        label = "Student",
+        label = R.string.prof_student,
         accent = Color(0xFFA78BFA), accent2 = Color(0xFF22D3EE), base = Color(0xFF0B0718),
-        hint = "Classes & exams",
-        homeCardTitle = "Today's classes", homeCardAction = "Timetable",
+        hint = R.string.prof_student_hint,
+        homeCardTitle = R.string.prof_student_card, homeCardAction = R.string.prof_student_action,
     ),
     Business(
-        label = "Business",
+        label = R.string.prof_business,
         accent = Color(0xFFFBBF24), accent2 = Color(0xFF34D399), base = Color(0xFF0F0C05),
-        hint = "Clients & sales",
-        homeCardTitle = "Business today", homeCardAction = "Open",
+        hint = R.string.prof_business_hint,
+        homeCardTitle = R.string.prof_business_card, homeCardAction = R.string.prof_business_action,
     ),
     Teacher(
-        label = "Teacher",
+        label = R.string.prof_teacher,
         accent = Color(0xFF4ADE80), accent2 = Color(0xFFFDE68A), base = Color(0xFF05130B),
-        hint = "Classes & students",
-        homeCardTitle = "Classes today", homeCardAction = "Attendance",
+        hint = R.string.prof_teacher_hint,
+        homeCardTitle = R.string.prof_teacher_card, homeCardAction = R.string.prof_teacher_action,
     );
 
     companion object {

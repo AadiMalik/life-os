@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** none in progress
-- **Status:** idle — start the next unticked item in `docs/BACKLOG.md`
+- **Task:** Phase 1 — "Other" profession with a neutral theme
+- **Status:** in progress (session 2)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

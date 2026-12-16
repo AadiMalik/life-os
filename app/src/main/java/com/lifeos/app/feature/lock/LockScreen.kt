@@ -1,5 +1,15 @@
 package com.lifeos.app.feature.lock
 
+import androidx.compose.ui.unit.LayoutDirection
+
+import androidx.compose.ui.platform.LocalLayoutDirection
+
+import androidx.compose.runtime.CompositionLocalProvider
+
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,7 +65,7 @@ fun LockScreen(
 ) {
     val p = LocalProfession.current
     var pin by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var wrong by remember { mutableStateOf(false) }
     var wait by remember { mutableLongStateOf(waitRemaining()) }
 
     LaunchedEffect(Unit) { onBiometric?.invoke() }
@@ -66,12 +76,12 @@ fun LockScreen(
     fun type(d: Char) {
         if (wait > 0 || pin.length >= pinLength) return
         pin += d
-        error = null
+        wrong = false
         if (pin.length == pinLength) {
             if (check(pin)) onUnlocked()
             else {
                 wait = waitRemaining()
-                error = "Wrong PIN"
+                wrong = true
             }
             pin = ""
         }
@@ -86,18 +96,19 @@ fun LockScreen(
             Icon(LifeIcons.Lock, contentDescription = null, tint = LifeColors.OnAccent, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(20.dp))
-        Text("Life OS is locked", color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+        Text(stringResource(R.string.locked), color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.sp)
         Spacer(Modifier.height(6.dp))
         Text(
             when {
-                wait > 0 -> "Too many tries. Wait ${(wait + 999) / 1000} s"
-                error != null -> error!!
-                else -> "Enter your PIN"
+                wait > 0 -> stringResource(R.string.too_many_tries, ((wait + 999) / 1000).toInt())
+                wrong -> stringResource(R.string.wrong_pin)
+                else -> stringResource(R.string.enter_pin)
             },
-            color = if (wait > 0 || error != null) LifeColors.Warning else LifeColors.TextMuted, fontSize = 14.sp, textAlign = TextAlign.Center,
+            color = if (wait > 0 || wrong) LifeColors.Warning else LifeColors.TextMuted, fontSize = 14.sp, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(22.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.semantics { contentDescription = "${pin.length} of $pinLength digits" }) {
+        val progress = stringResource(R.string.pin_progress, pin.length, pinLength)
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.semantics { contentDescription = progress }) {
             repeat(pinLength) { i ->
                 Box(
                     Modifier.size(14.dp).clip(CircleShape)
@@ -107,19 +118,28 @@ fun LockScreen(
             }
         }
         Spacer(Modifier.weight(1f))
+        // A keypad keeps 1 2 3 from the left in every language, like the phone's own dialer.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Keypad(pin, onType = ::type, onDelete = { pin = pin.dropLast(1) }, onBiometric = onBiometric) }
+    }
+}
+
+@Composable
+private fun Keypad(pin: String, onType: (Char) -> Unit, onDelete: () -> Unit, onBiometric: (() -> Unit)?) {
+    val p = LocalProfession.current
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val keys = listOf("123", "456", "789")
         keys.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { row.forEach { d -> Key(d.toString()) { type(d) } } }
+            Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) { row.forEach { d -> Key(d.toString()) { onType(d) } } }
             Spacer(Modifier.height(16.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBiometric != null) {
-                KeyBox("Use fingerprint", onClick = onBiometric) {
+                KeyBox(stringResource(R.string.use_fingerprint), onClick = onBiometric) {
                     Icon(LifeIcons.Fingerprint, contentDescription = null, tint = p.accent, modifier = Modifier.size(28.dp))
                 }
             } else Spacer(Modifier.size(74.dp))
-            Key("0") { type('0') }
-            KeyBox("Delete", onClick = { pin = pin.dropLast(1) }) {
+            Key("0") { onType('0') }
+            KeyBox(stringResource(R.string.delete_digit), onClick = onDelete) {
                 Text("⌫", color = LifeColors.Text, fontSize = 22.sp)
             }
         }

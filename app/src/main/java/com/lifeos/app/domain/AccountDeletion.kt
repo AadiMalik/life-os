@@ -5,7 +5,9 @@ sealed interface DeleteAccountResult {
     data object Deleted : DeleteAccountResult
     /** Firebase only deletes an account after a recent sign-in; the user must sign in again. */
     data object NeedsRecentSignIn : DeleteAccountResult
-    data class Failed(val message: String) : DeleteAccountResult
+    /** [stage] says what failed; [detail] is the technical reason, if any. */
+    data class Failed(val stage: Stage, val detail: String?) : DeleteAccountResult
+    enum class Stage { ServerData, Account }
 }
 
 /** Result of deleting the sign-in account itself. */
@@ -25,10 +27,10 @@ class AccountDeleter(
 ) {
     suspend fun delete(alsoErasePhone: Boolean): DeleteAccountResult {
         deleteServerData().exceptionOrNull()?.let {
-            return DeleteAccountResult.Failed("Could not delete your data on the server: ${it.message ?: "no connection"}. Nothing was deleted; try again when online.")
+            return DeleteAccountResult.Failed(DeleteAccountResult.Stage.ServerData, it.message)
         }
         val outcome = deleteUser().getOrElse {
-            return DeleteAccountResult.Failed("Could not delete the account: ${it.message ?: "unknown error"}")
+            return DeleteAccountResult.Failed(DeleteAccountResult.Stage.Account, it.message)
         }
         if (outcome == UserDeleteOutcome.NeedsRecentSignIn) return DeleteAccountResult.NeedsRecentSignIn
         if (alsoErasePhone) eraseThisPhone()

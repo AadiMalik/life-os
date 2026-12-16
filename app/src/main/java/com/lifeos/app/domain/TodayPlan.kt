@@ -7,13 +7,17 @@ import java.time.LocalTime
 data class PlanItem(
     val time: LocalTime,
     val title: String,
-    val detail: String,
+    /** Whose item it is, shown only when the family's items are mixed in; null = nobody named. */
+    val who: Who?,
     val kind: Kind,
     val done: Boolean,
     /** Lets the screen act on the item (for a dose: medicine id). */
     val refId: Long = 0,
 ) {
     enum class Kind { Dose, Bill, Appointment, Reminder }
+
+    /** [name] is null for the user themself ("You"). */
+    data class Who(val name: String?)
 }
 
 /** A scheduled dose today, as read from the database. */
@@ -36,11 +40,10 @@ object TodayPlan {
     fun fromDoses(doses: List<DoseEntry>): List<PlanItem> {
         val showNames = doses.any { !it.memberIsSelf }
         return doses.map { d ->
-            val who = if (showNames) " · ${if (d.memberIsSelf) "You" else d.memberName}" else ""
             PlanItem(
                 time = d.time,
                 title = listOf(d.medicine, d.dose).filter { it.isNotBlank() }.joinToString(" "),
-                detail = "Medicine$who",
+                who = if (showNames) PlanItem.Who(if (d.memberIsSelf) null else d.memberName) else null,
                 kind = PlanItem.Kind.Dose,
                 done = d.taken,
                 refId = d.medicineId,

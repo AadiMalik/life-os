@@ -1,5 +1,9 @@
 package com.lifeos.app.feature.onboarding
 
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.ui.Alignment
 import com.lifeos.app.core.ui.LifeIcons
 import androidx.compose.material3.Icon
@@ -62,14 +66,14 @@ fun ProfileScreen(container: AppContainer) {
             Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(22.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SectionLabel("Create your profile")
-            Text("What do you do?", color = LifeColors.Text, fontFamily = Sora, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            SectionLabel(stringResource(R.string.create_profile))
+            Text(stringResource(R.string.what_do_you_do), color = LifeColors.Text, fontFamily = Sora, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(
-                "Your app's look and tools change to match your work. Switch any time.",
+                stringResource(R.string.onboarding_body),
                 color = LifeColors.TextMuted, fontSize = 14.sp,
             )
             GlassCard {
-                SectionLabel("Your name")
+                SectionLabel(stringResource(R.string.your_name))
                 BasicTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
                     textStyle = FieldText.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
@@ -99,7 +103,7 @@ fun ProfileScreen(container: AppContainer) {
                 contentAlignment = androidx.compose.ui.Alignment.Center,
             ) {
                 Text(
-                    if (enabled) "Continue as ${profession.label}" else "Enter your name",
+                    if (enabled) stringResource(R.string.continue_as, stringResource(profession.label)) else stringResource(R.string.enter_your_name),
                     color = LifeColors.OnAccent, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                 )
             }
@@ -124,7 +128,7 @@ internal fun ProfessionTile(p: Profession, selected: Boolean, modifier: Modifier
         ) {
             Icon(LifeIcons.forProfession(p), contentDescription = null, tint = p.accent, modifier = Modifier.size(20.dp))
         }
-        Text(p.label, color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-        Text(p.hint, color = LifeColors.TextMuted, fontSize = 11.sp)
+        Text(stringResource(p.label), color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(stringResource(p.hint), color = LifeColors.TextMuted, fontSize = 11.sp)
     }
 }

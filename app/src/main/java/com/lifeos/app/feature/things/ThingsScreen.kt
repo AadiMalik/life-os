@@ -1,5 +1,11 @@
 package com.lifeos.app.feature.things
 
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
+import androidx.annotation.StringRes
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,32 +24,32 @@ import com.lifeos.app.core.ui.SectionLabel
 
 @Composable
 fun ThingsScreen() = ComingSoon(
-    "My things",
+    R.string.my_things,
     listOf(
-        "Assets" to "Car, house, gold, electronics — with documents and warranty.",
-        "Bills" to "Electricity, gas, internet — due-date alerts.",
-        "Documents" to "CNIC, passport, licence, insurance — expiry alerts.",
+        R.string.assets to R.string.assets_body,
+        R.string.bills to R.string.bills_body,
+        R.string.documents to R.string.documents_body,
     ),
 )
 
 @Composable
 fun ScanScreen() = ComingSoon(
-    "Smart scan",
+    R.string.smart_scan,
     listOf(
-        "Bills" to "Reads amount, reference and due date.",
-        "Prescriptions" to "Reads medicines; you confirm before anything is saved.",
-        "Documents" to "Reads numbers and expiry dates, in Urdu and English.",
+        R.string.bills to R.string.scan_bills,
+        R.string.prescriptions to R.string.scan_prescriptions,
+        R.string.documents to R.string.scan_documents,
     ),
 )
 
 @Composable
-private fun ComingSoon(title: String, items: List<Pair<String, String>>) {
+private fun ComingSoon(@StringRes title: Int, items: List<Pair<Int, Int>>) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(title, color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(title), color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         items.forEach { (h, d) ->
             GlassCard {
-                SectionLabel(h)
-                Text(d, color = LifeColors.TextMuted, fontSize = 13.sp)
+                SectionLabel(stringResource(h))
+                Text(stringResource(d), color = LifeColors.TextMuted, fontSize = 13.sp)
             }
         }
     }

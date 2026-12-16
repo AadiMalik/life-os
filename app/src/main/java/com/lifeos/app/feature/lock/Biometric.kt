@@ -1,5 +1,7 @@
 package com.lifeos.app.feature.lock
 
+import com.lifeos.app.R
+
 import android.content.Context
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -21,9 +23,9 @@ object Biometric {
         )
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle("Unlock Life OS")
-                .setSubtitle("Use your fingerprint or face")
-                .setNegativeButtonText("Use PIN")
+                .setTitle(activity.getString(R.string.bio_title))
+                .setSubtitle(activity.getString(R.string.bio_subtitle))
+                .setNegativeButtonText(activity.getString(R.string.bio_use_pin))
                 .setAllowedAuthenticators(BIOMETRIC_WEAK)
                 .build(),
         )

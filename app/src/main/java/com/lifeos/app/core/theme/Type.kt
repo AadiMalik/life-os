@@ -1,5 +1,7 @@
 package com.lifeos.app.core.theme
 
+import androidx.compose.ui.text.style.TextDirection
+
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -21,6 +23,9 @@ val Sora = FontFamily(
     Font(R.font.sora_bold, FontWeight.Bold),
     Font(R.font.sora_extrabold, FontWeight.ExtraBold),
 )
+
+/** Clock times ("2:00 PM") always read left to right, also in Urdu. */
+val TimeText = TextStyle(fontFamily = Inter, textDirection = TextDirection.Ltr)
 
 /** Text fields do not read the theme's text style, so they start from this. */
 val FieldText = TextStyle(fontFamily = Inter, color = LifeColors.Text)

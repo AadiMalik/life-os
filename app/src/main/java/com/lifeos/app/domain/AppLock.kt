@@ -6,17 +6,19 @@ import java.util.Base64
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+enum class PinProblem { Length, Repeated, Run, Mismatch }
+
 /** Rules for the app-lock PIN. */
 object PinRules {
     const val MIN = 4
     const val MAX = 6
 
-    /** A message for the user, or null when the new PIN is fine. */
-    fun problem(pin: String, confirm: String): String? = when {
-        pin.length !in MIN..MAX || !pin.all(Char::isDigit) -> "Use $MIN to $MAX digits"
-        pin.toSet().size == 1 -> "Too easy to guess — don't repeat one digit"
-        isRun(pin) -> "Too easy to guess — avoid 1234 or 4321"
-        pin != confirm -> "The two PINs don't match"
+    /** What is wrong with the new PIN, or null when it is fine. */
+    fun problem(pin: String, confirm: String): PinProblem? = when {
+        pin.length !in MIN..MAX || !pin.all(Char::isDigit) -> PinProblem.Length
+        pin.toSet().size == 1 -> PinProblem.Repeated
+        isRun(pin) -> PinProblem.Run
+        pin != confirm -> PinProblem.Mismatch
         else -> null
     }
 

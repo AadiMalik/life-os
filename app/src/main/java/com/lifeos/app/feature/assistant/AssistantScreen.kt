@@ -1,5 +1,13 @@
 package com.lifeos.app.feature.assistant
 
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
+import androidx.compose.ui.platform.LocalContext
+
+import android.content.res.Resources
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,6 +58,7 @@ import com.lifeos.app.domain.AssistantIntent
 import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.MedicineSchedule
 
+/** Example commands; kept in English/Roman Urdu because that is what the parser understands. */
 private val suggestions = listOf("Who called me?", "Read my messages", "Medicine at 2 PM", "Bills this month", "Call Ammi")
 
 /** Offline assistant. Commands are understood on the phone; voice input arrives in a later phase. */
@@ -58,12 +67,13 @@ fun AssistantScreen(onClose: () -> Unit) {
     val p = LocalProfession.current
     var input by remember { mutableStateOf("") }
     var asked by remember { mutableStateOf<String?>(null) }
-    var answer by remember { mutableStateOf("Ask me anything — in English or Roman Urdu.") }
+    val res = LocalContext.current.resources
+    var answer by remember { mutableStateOf(res.getString(R.string.assistant_intro)) }
 
     fun submit(text: String) {
         if (text.isBlank()) return
         asked = text
-        answer = reply(AssistantIntentParser.parse(text))
+        answer = reply(AssistantIntentParser.parse(text), res)
         input = ""
     }
 
@@ -73,11 +83,11 @@ fun AssistantScreen(onClose: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Rounded.Close, contentDescription = "Close assistant", tint = LifeColors.Text,
+                Icons.Rounded.Close, contentDescription = stringResource(R.string.close_assistant), tint = LifeColors.Text,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClose).padding(10.dp),
             )
-            Text("Life AI", color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
-            Text("On-device · offline", color = LifeColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.life_ai), color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            Text(stringResource(R.string.on_device), color = LifeColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { GlowOrb(p, 112.dp) }
@@ -110,25 +120,25 @@ fun AssistantScreen(onClose: () -> Unit) {
                 textStyle = FieldText.copy(fontSize = 15.sp), cursorBrush = SolidColor(p.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit(input) }),
-                decorationBox = { inner -> if (input.isEmpty()) Text("Type a command…", color = LifeColors.TextFaint, fontSize = 15.sp); inner() },
+                decorationBox = { inner -> if (input.isEmpty()) Text(stringResource(R.string.type_command), color = LifeColors.TextFaint, fontSize = 15.sp); inner() },
             )
             Spacer(Modifier.padding(4.dp))
             Box(
                 Modifier.padding(4.dp).clip(RoundedCornerShape(20.dp)).background(p.accent).clickable { submit(input) }.padding(10.dp),
-            ) { Icon(Icons.Rounded.Send, contentDescription = "Send", tint = LifeColors.OnAccent) }
+            ) { Icon(Icons.Rounded.Send, contentDescription = stringResource(R.string.send), tint = LifeColors.OnAccent) }
         }
     }
 }
 
 /** Replies until the real data sources (calls, messages, bills) are wired in. */
-internal fun reply(intent: AssistantIntent): String = when (intent) {
-    AssistantIntent.WhoCalled -> "Call history needs phone permission. Turn it on in Settings and I'll read out missed calls."
-    AssistantIntent.ReadMessages -> "Message reading needs notification access. Turn it on in Settings and I'll read new messages aloud."
-    is AssistantIntent.CallContact -> "Calling ${intent.name}${if (intent.video) " on video" else ""} in the app."
-    is AssistantIntent.MedicineReminder -> intent.time?.let { "OK — a medicine reminder for ${MedicineSchedule.format(it)}. Which medicine?" }
-        ?: "Which time should I remind you?"
-    AssistantIntent.BillsDue -> "No bills saved yet. Scan a bill and I'll track its due date."
-    AssistantIntent.OpenScan -> "Opening the scanner."
-    AssistantIntent.LastReport -> "No reports saved yet. Scan a report to keep it in your record."
-    is AssistantIntent.Unknown -> "Sorry, I didn't get that yet. Try one of the suggestions."
+internal fun reply(intent: AssistantIntent, res: Resources): String = when (intent) {
+    AssistantIntent.WhoCalled -> res.getString(R.string.reply_who_called)
+    AssistantIntent.ReadMessages -> res.getString(R.string.reply_messages)
+    is AssistantIntent.CallContact -> res.getString(if (intent.video) R.string.reply_video_call else R.string.reply_call, intent.name)
+    is AssistantIntent.MedicineReminder -> intent.time?.let { res.getString(R.string.reply_reminder_at, MedicineSchedule.format(it)) }
+        ?: res.getString(R.string.reply_reminder_when)
+    AssistantIntent.BillsDue -> res.getString(R.string.reply_bills)
+    AssistantIntent.OpenScan -> res.getString(R.string.reply_scan)
+    AssistantIntent.LastReport -> res.getString(R.string.reply_report)
+    is AssistantIntent.Unknown -> res.getString(R.string.reply_unknown)
 }

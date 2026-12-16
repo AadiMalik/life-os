@@ -1,5 +1,12 @@
 package com.lifeos.app.feature.account
 
+import androidx.annotation.StringRes
+import com.lifeos.app.domain.AuthProblem
+
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.app.Activity
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -71,6 +78,7 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
     val p = LocalProfession.current
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current as? Activity
+    val res = LocalContext.current.resources
 
     var signUp by remember { mutableStateOf(true) }
     var name by remember { mutableStateOf("") }
@@ -86,7 +94,7 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
         scope.launch {
             val r = block()
             busy = false
-            message = r.fold({ ok }, { it.message ?: "Something went wrong" })
+            message = r.fold({ ok }, { it.message ?: res.getString(R.string.something_wrong) })
         }
     }
 
@@ -96,17 +104,17 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = LifeColors.Text,
+                Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back), tint = LifeColors.Text,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onBack).padding(10.dp),
             )
-            Text("Account", color = LifeColors.Text, fontFamily = Sora, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+            Text(stringResource(R.string.account), color = LifeColors.Text, fontFamily = Sora, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
         }
 
         if (!auth.isConfigured) {
             GlassCard {
-                SectionLabel("Not set up yet")
+                SectionLabel(stringResource(R.string.not_set_up))
                 Text(
-                    "Sign-in turns on when the app's Firebase settings are added (see docs/SETUP-FIREBASE.md). Everything else works without an account.",
+                    stringResource(R.string.not_set_up_body),
                     color = LifeColors.TextMuted, fontSize = 13.sp,
                 )
             }
@@ -115,15 +123,15 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
         val u = user
         if (u != null) {
             GlassCard(strong = true) {
-                SectionLabel("Signed in")
-                Text(u.name ?: "No name", color = LifeColors.Text, fontFamily = Sora, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                SectionLabel(stringResource(R.string.signed_in))
+                Text(u.name ?: stringResource(R.string.no_name), color = LifeColors.Text, fontFamily = Sora, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(u.email ?: "", color = LifeColors.TextMuted, fontSize = 13.sp)
-                if (!u.emailVerified) Text("Check your inbox to verify your email.", color = LifeColors.Warning, fontSize = 12.sp)
+                if (!u.emailVerified) Text(stringResource(R.string.verify_email), color = LifeColors.Warning, fontSize = 12.sp)
             }
             message?.let { Text(it, color = LifeColors.Warning, fontSize = 13.sp) }
-            ActionButton("Sign out", filled = false) { auth.signOut() }
+            ActionButton(stringResource(R.string.sign_out), filled = false) { auth.signOut() }
             Text(
-                "Delete account", color = LifeColors.Danger, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                stringResource(R.string.delete_account), color = LifeColors.Danger, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp))
                     .clickable { confirmDelete = true }.padding(horizontal = 14.dp, vertical = 10.dp),
             )
@@ -137,9 +145,11 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
                             val r = container.accountDeleter.delete(erasePhone)
                             busy = false; confirmDelete = false
                             message = when (r) {
-                                DeleteAccountResult.Deleted -> "Your account was deleted."
-                                DeleteAccountResult.NeedsRecentSignIn -> "For your safety, sign in again, then delete the account."
-                                is DeleteAccountResult.Failed -> r.message
+                                DeleteAccountResult.Deleted -> res.getString(R.string.account_deleted)
+                                DeleteAccountResult.NeedsRecentSignIn -> res.getString(R.string.sign_in_again)
+                                is DeleteAccountResult.Failed -> res.getString(
+                                    if (r.stage == DeleteAccountResult.Stage.ServerData) R.string.delete_failed_server else R.string.delete_failed_account,
+                                )
                             }
                             if (r == DeleteAccountResult.NeedsRecentSignIn) signUp = false
                         }
@@ -148,34 +158,34 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeTab("Sign up", signUp, Modifier.weight(1f)) { signUp = true; message = null }
-                ModeTab("Sign in", !signUp, Modifier.weight(1f)) { signUp = false; message = null }
+                ModeTab(stringResource(R.string.sign_up), signUp, Modifier.weight(1f)) { signUp = true; message = null }
+                ModeTab(stringResource(R.string.sign_in), !signUp, Modifier.weight(1f)) { signUp = false; message = null }
             }
-            if (signUp) Field("Name", name) { name = it }
-            Field("Email", email, KeyboardType.Email) { email = it }
-            Field("Password", password, KeyboardType.Password, secret = true) { password = it }
-            if (signUp) Field("Confirm password", confirm, KeyboardType.Password, secret = true) { confirm = it }
+            if (signUp) Field(stringResource(R.string.field_name), name) { name = it }
+            Field(stringResource(R.string.field_email), email, KeyboardType.Email) { email = it }
+            Field(stringResource(R.string.field_password), password, KeyboardType.Password, secret = true) { password = it }
+            if (signUp) Field(stringResource(R.string.field_confirm), confirm, KeyboardType.Password, secret = true) { confirm = it }
 
             message?.let { Text(it, color = LifeColors.Warning, fontSize = 13.sp) }
 
-            ActionButton(if (busy) "Please wait…" else if (signUp) "Create account" else "Sign in", enabled = !busy && auth.isConfigured) {
+            ActionButton(stringResource(if (busy) R.string.please_wait else if (signUp) R.string.create_account else R.string.sign_in), enabled = !busy && auth.isConfigured) {
                 val problem = if (signUp) AuthValidation.signUpProblem(name, email, password, confirm) else AuthValidation.signInProblem(email, password)
-                if (problem != null) { message = problem; return@ActionButton }
-                if (signUp) run({ auth.signUp(name, email, password) }, "Account created. We sent you a verification email.")
-                else run({ auth.signIn(email, password) }, "Signed in.")
+                if (problem != null) { message = res.getString(problem.message()); return@ActionButton }
+                if (signUp) run({ auth.signUp(name, email, password) }, res.getString(R.string.account_created))
+                else run({ auth.signIn(email, password) }, res.getString(R.string.signed_in_ok))
             }
             if (!signUp) {
                 Text(
-                    "Forgot password?", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    stringResource(R.string.forgot_password), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable {
-                        if (!AuthValidation.isValidEmail(email)) message = "Enter your email first"
-                        else run({ auth.sendPasswordReset(email) }, "Password reset email sent.")
+                        if (!AuthValidation.isValidEmail(email)) message = res.getString(R.string.enter_email_first)
+                        else run({ auth.sendPasswordReset(email) }, res.getString(R.string.reset_sent))
                     }.padding(vertical = 6.dp),
                 )
             }
-            Text("or", color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-            ActionButton("Continue with Google", filled = false, enabled = !busy && auth.isConfigured && activity != null) {
-                activity?.let { a -> run({ auth.signInWithGoogle(a) }, "Signed in with Google.") }
+            Text(stringResource(R.string.or), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            ActionButton(stringResource(R.string.continue_google), filled = false, enabled = !busy && auth.isConfigured && activity != null) {
+                activity?.let { a -> run({ auth.signInWithGoogle(a) }, res.getString(R.string.signed_in_google)) }
             }
         }
     }
@@ -232,11 +242,11 @@ internal fun DeleteAccountDialog(busy: Boolean, onCancel: () -> Unit, onDelete: 
     AlertDialog(
         onDismissRequest = { if (!busy) onCancel() },
         containerColor = Color(0xFF111723),
-        title = { Text("Delete your account?", color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.delete_title), color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "This deletes your Life OS account and everything on our server: chats, photos, voice notes and backups. It cannot be undone.",
+                    stringResource(R.string.delete_body),
                     color = LifeColors.TextMuted, fontSize = 14.sp,
                 )
                 Row(
@@ -247,17 +257,29 @@ internal fun DeleteAccountDialog(busy: Boolean, onCancel: () -> Unit, onDelete: 
                         checked = erasePhone, onCheckedChange = { erasePhone = it },
                         colors = CheckboxDefaults.colors(checkedColor = LifeColors.Danger, uncheckedColor = LifeColors.TextMuted),
                     )
-                    Text("Also erase everything on this phone (health records, medicines, settings)", color = LifeColors.Text, fontSize = 13.sp)
+                    Text(stringResource(R.string.erase_phone), color = LifeColors.Text, fontSize = 13.sp)
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = { onDelete(erasePhone) }, enabled = !busy) {
-                Text(if (busy) "Deleting…" else "Delete", color = LifeColors.Danger, fontWeight = FontWeight.Bold)
+                Text(stringResource(if (busy) R.string.deleting else R.string.delete), color = LifeColors.Danger, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel, enabled = !busy) { Text("Cancel", color = LifeColors.Text) }
+            TextButton(onClick = onCancel, enabled = !busy) { Text(stringResource(R.string.cancel), color = LifeColors.Text) }
         },
     )
+}
+
+/** The message to show for an input problem. */
+@StringRes
+private fun AuthProblem.message(): Int = when (this) {
+    AuthProblem.NoName -> R.string.enter_your_name
+    AuthProblem.BadEmail -> R.string.auth_bad_email
+    AuthProblem.PasswordTooShort -> R.string.auth_pw_short
+    AuthProblem.PasswordNoLetter -> R.string.auth_pw_letter
+    AuthProblem.PasswordNoNumber -> R.string.auth_pw_number
+    AuthProblem.PasswordsDiffer -> R.string.auth_pw_differ
+    AuthProblem.NoPassword -> R.string.auth_no_password
 }

@@ -29,7 +29,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Today timeline on Home (medicines now; bills and reminders join later)
 - [x] App lock (PIN / fingerprint, BiometricPrompt)
 - [x] Encrypt the database with SQLCipher; key in Android Keystore (needs a check on a real phone, see PROGRESS)
-- [ ] Urdu translations (strings.xml) and RTL check
+- [x] Urdu translations (strings.xml) and RTL check
 - [ ] "Other profession" with a neutral theme
 
 ## Phase 2 — Health

@@ -1,5 +1,9 @@
 package com.lifeos.app.feature.account
 
+import com.lifeos.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,23 +60,23 @@ fun WelcomeScreen(profile: UserProfile, onCreateAccount: () -> Unit, onLater: ()
         }
         Spacer(Modifier.height(4.dp))
         Text(
-            "You're all set, ${profile.name}",
+            stringResource(R.string.welcome_title, profile.name),
             color = LifeColors.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 26.sp, textAlign = TextAlign.Center,
         )
         Text(
-            "Life OS works fully on this phone, no account needed. A free account adds:",
+            stringResource(R.string.welcome_body),
             color = LifeColors.TextMuted, fontSize = 14.sp, textAlign = TextAlign.Center,
         )
         GlassCard {
-            Benefit(LifeIcons.Chat, "Chat with family", "Text, photos, video and voice notes with people who use Life OS.", p.accent)
+            Benefit(LifeIcons.Chat, stringResource(R.string.benefit_chat), stringResource(R.string.benefit_chat_body), p.accent)
             Spacer(Modifier.height(14.dp))
-            Benefit(LifeIcons.Records, "Backup", "Save a copy to your own Google Drive.", p.accent)
+            Benefit(LifeIcons.Records, stringResource(R.string.benefit_backup), stringResource(R.string.benefit_backup_body), p.accent)
             Spacer(Modifier.height(14.dp))
-            Benefit(LifeIcons.Family, "Family care", "Let a family member know when a dose is missed.", p.accent)
+            Benefit(LifeIcons.Family, stringResource(R.string.benefit_care), stringResource(R.string.benefit_care_body), p.accent)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(LifeColors.Success))
-            Text("Your health records stay on this phone.", color = LifeColors.TextMuted, fontSize = 12.sp)
+            Text(stringResource(R.string.records_stay), color = LifeColors.TextMuted, fontSize = 12.sp)
         }
         Spacer(Modifier.height(8.dp))
         Box(
@@ -80,12 +84,12 @@ fun WelcomeScreen(profile: UserProfile, onCreateAccount: () -> Unit, onLater: ()
                 .background(Brush.linearGradient(listOf(p.accent, p.accent2)))
                 .clickable(onClick = onCreateAccount),
             contentAlignment = Alignment.Center,
-        ) { Text("Create free account", color = LifeColors.OnAccent, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+        ) { Text(stringResource(R.string.create_free_account), color = LifeColors.OnAccent, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
         Text(
-            "Maybe later", color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+            stringResource(R.string.maybe_later), color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
             modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onLater).padding(horizontal = 18.dp, vertical = 12.dp),
         )
-        SectionLabel("You can sign up any time in Settings")
+        SectionLabel(stringResource(R.string.signup_anytime))
     }
 }
 

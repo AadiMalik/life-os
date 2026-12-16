@@ -173,6 +173,27 @@ class ScreensScreenshotTest {
         }
     }
 
+    // Urdu: right-to-left layout and Urdu text.
+    @Test @Config(qualifiers = "+ur") fun homeTodayUrdu() = shoot("ur_home_today") {
+        val doses = listOf(
+            DoseEntry(1, "Metformin", "500 mg", "Ayesha", true, LocalTime.of(8, 0), taken = true),
+            DoseEntry(2, "Amlodipine", "5 mg", "امی", false, LocalTime.of(10, 0), taken = false),
+            DoseEntry(3, "Vitamin D", "1 tab", "Ayesha", true, LocalTime.of(14, 0), taken = false),
+        )
+        val state = TodayState(TodayPlan.fromDoses(doses), now = LocalTime.of(13, 20))
+        Frame(Profession.Homemaker, Tab.Home) { HomeScreen(profile(Profession.Homemaker).copy(name = "عائشہ"), onNavigate = {}, today = state) }
+    }
+
+    @Test @Config(qualifiers = "+ur") fun settingsUrdu() = shoot("ur_settings") {
+        Frame(Profession.Teacher) { SettingsScreen(container, profile(Profession.Teacher), onBack = {}, onAccount = {}) }
+    }
+
+    @Test @Config(qualifiers = "+ur") fun onboardingUrdu() = shoot("ur_onboarding") { Frame(Profession.Doctor) { ProfileScreen(container) } }
+
+    @Test @Config(qualifiers = "+ur") fun lockUrdu() = shoot("ur_lock") {
+        Frame(Profession.Student) { LockScreen(pinLength = 4, check = { false }, waitRemaining = { 0 }, onUnlocked = {}, onBiometric = {}) }
+    }
+
     /** Elder mode: the same Home with bigger text. */
     @Test fun homeElder() = shoot("home_elder") {
         ElderScale(enabled = true) { Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}) } }
