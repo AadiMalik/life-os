@@ -47,4 +47,5 @@
 - CI fix: Robolectric jars now come from Google's Maven mirror and are cached (two runs had failed downloading them).
 - Urdu: every screen's text moved to `res/values/strings.xml` (~196 strings) with an Urdu copy in `values-ur`. Profession labels are string resources. Validation and PIN errors are enums mapped to strings in the UI. Urdu turns the layout right-to-left; clock times (`TimeText`) and the PIN keypad stay left-to-right. Assistant example commands stay English/Roman Urdu because the parser understands those. Screenshots: `ur_home_today`, `ur_settings`, `ur_onboarding`, `ur_lock`. A native speaker should review the wording.
 - "Other" profession: calm slate/indigo theme, soft rings motif, sparkle icon, home card "Your day". Screenshot `home_other`.
-- Next: Phase 2 health items.
+- Health: tap a medicine to edit it (times now must all be valid, e.g. "8, 20.30" is fine, "25:00" is refused with a message) or stop it. Stopped medicines keep their history and are listed with "Start again". Each family member has a details card (blood group, allergies, conditions, emergency phone) and an edit dialog; blood group and phone are normalised (`domain/HealthForms.kt`, `HealthFormsTest`). No schema change: the columns already existed.
+- Next: exact alarms with Taken / Snooze.

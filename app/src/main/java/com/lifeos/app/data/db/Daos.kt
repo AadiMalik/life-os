@@ -27,6 +27,12 @@ interface MedicineDao {
     @Query("SELECT * FROM medicines WHERE memberId = :memberId AND active = 1 ORDER BY name")
     fun observeForMember(memberId: Long): Flow<List<Medicine>>
 
+    @Query("SELECT * FROM medicines WHERE memberId = :memberId AND active = 0 ORDER BY name")
+    fun observeStoppedForMember(memberId: Long): Flow<List<Medicine>>
+
+    @Query("UPDATE medicines SET active = :active WHERE id = :id")
+    suspend fun setActive(id: Long, active: Boolean)
+
     @Query("SELECT * FROM medicines WHERE active = 1")
     suspend fun allActive(): List<Medicine>
 

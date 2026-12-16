@@ -29,8 +29,8 @@ Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), 
 |---|---|---|---|---|
 | ![](docs/screenshots/home_doctor.png) | ![](docs/screenshots/home_engineer.png) | ![](docs/screenshots/home_homemaker.png) | ![](docs/screenshots/health.png) | ![](docs/screenshots/assistant.png) |
 
-| Home · Student | Home · Business | Home · Teacher | Profile | Settings |
-|---|---|---|---|---|
+| Home · Student | Home · Business | Home · Teacher | Home · Other | Profile | Settings |
+|---|---|---|---|---|---|
 | ![](docs/screenshots/home_student.png) | ![](docs/screenshots/home_business.png) | ![](docs/screenshots/home_teacher.png) | ![](docs/screenshots/home_other.png) | ![](docs/screenshots/onboarding.png) | ![](docs/screenshots/settings.png) |
 
 App icon and splash: ![](docs/screenshots/app_icon.png)

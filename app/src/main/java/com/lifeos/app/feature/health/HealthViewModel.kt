@@ -6,7 +6,9 @@ import com.lifeos.app.AppContainer
 import com.lifeos.app.data.db.DoseLog
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.domain.MedicineForm
 import com.lifeos.app.domain.MedicineSchedule
+import com.lifeos.app.domain.MemberForm
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,6 +27,7 @@ data class HealthState(
     val members: List<FamilyMember> = emptyList(),
     val selectedId: Long? = null,
     val doses: List<DoseRow> = emptyList(),
+    val stopped: List<Medicine> = emptyList(),
 ) {
     val selected: FamilyMember? get() = members.firstOrNull { it.id == selectedId } ?: members.firstOrNull()
     val takenCount: Int get() = doses.count { it.taken }
@@ -45,8 +48,10 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
         else combine(meds.observeForMember(m.id), meds.observeLogsForDate(today)) { medicines, logs -> buildRows(medicines, logs) }
     }
 
-    val state: StateFlow<HealthState> = combine(members, selectedId, doses) { list, id, rows ->
-        HealthState(list, id, rows)
+    private val stopped = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else meds.observeStoppedForMember(m.id) }
+
+    val state: StateFlow<HealthState> = combine(members, selectedId, doses, stopped) { list, id, rows, off ->
+        HealthState(list, id, rows, off)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HealthState())
 
     fun select(id: Long) { selectedId.value = id }
@@ -57,15 +62,32 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
         else meds.logDose(DoseLog(medicineId = row.medicine.id, date = today, time = time, takenAtMillis = System.currentTimeMillis()))
     }
 
-    fun addMedicine(name: String, dose: String, instructions: String, times: String, stock: Int?) = viewModelScope.launch {
-        val member = state.value.selected ?: return@launch
-        if (name.isBlank() || MedicineSchedule.parseTimes(times).isEmpty()) return@launch
-        meds.insert(Medicine(memberId = member.id, name = name.trim(), dose = dose.trim(), instructions = instructions.trim(), times = times, stock = stock))
+    /** Adds a medicine when [editing] is null, otherwise saves changes to it. The form has already been checked. */
+    fun saveMedicine(editing: Medicine?, name: String, dose: String, instructions: String, times: String, stock: Int?) = viewModelScope.launch {
+        if (MedicineForm.check(name, times) != null) return@launch
+        val clean = MedicineForm.normalizeTimes(times)
+        if (editing == null) {
+            val member = state.value.selected ?: return@launch
+            meds.insert(Medicine(memberId = member.id, name = name.trim(), dose = dose.trim(), instructions = instructions.trim(), times = clean, stock = stock))
+        } else {
+            meds.update(editing.copy(name = name.trim(), dose = dose.trim(), instructions = instructions.trim(), times = clean, stock = stock))
+        }
     }
 
-    fun addMember(name: String, relation: String) = viewModelScope.launch {
-        if (name.isBlank()) return@launch
-        selectedId.value = family.insert(FamilyMember(name = name.trim(), relation = relation.trim()))
+    /** Stopping keeps the medicine and its history; it can be started again. */
+    fun setActive(medicine: Medicine, active: Boolean) = viewModelScope.launch { meds.setActive(medicine.id, active) }
+
+    /** Adds a member when [editing] is null, otherwise saves the details. */
+    fun saveMember(editing: FamilyMember?, name: String, relation: String, bloodGroup: String, allergies: String, conditions: String, phone: String) = viewModelScope.launch {
+        if (MemberForm.check(name, bloodGroup, phone) != null) return@launch
+        val blood = MemberForm.normalizeBloodGroup(bloodGroup)?.ifEmpty { null }
+        val tel = MemberForm.normalizePhone(phone)?.ifEmpty { null }
+        val base = editing ?: FamilyMember(name = "", relation = "")
+        val m = base.copy(
+            name = name.trim(), relation = relation.trim(), bloodGroup = blood,
+            allergies = allergies.trim().ifEmpty { null }, conditions = conditions.trim().ifEmpty { null }, emergencyPhone = tel,
+        )
+        if (editing == null) selectedId.value = family.insert(m) else family.update(m)
     }
 
     companion object {

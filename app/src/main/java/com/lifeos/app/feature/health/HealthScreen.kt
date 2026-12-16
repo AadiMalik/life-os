@@ -55,6 +55,15 @@ import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.SectionLabel
 import com.lifeos.app.domain.MedicineSchedule
+import com.lifeos.app.domain.MedicineForm
+import com.lifeos.app.domain.MemberForm
+import com.lifeos.app.domain.FormProblem
+import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.db.FamilyMember
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.style.TextDirection
 
 @Composable
 fun HealthScreen(container: AppContainer) {
@@ -63,6 +72,8 @@ fun HealthScreen(container: AppContainer) {
     val p = LocalProfession.current
     var showAddMed by remember { mutableStateOf(false) }
     var showAddMember by remember { mutableStateOf(false) }
+    var editingMed by remember { mutableStateOf<Medicine?>(null) }
+    var editingMember by remember { mutableStateOf<FamilyMember?>(null) }
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -98,7 +109,7 @@ fun HealthScreen(container: AppContainer) {
             state.doses.forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(MedicineSchedule.format(row.time), style = TimeText, color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(66.dp))
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.edit_medicine)) { editingMed = row.medicine }) {
                         Text("${row.medicine.name} ${row.medicine.dose}", color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (row.medicine.instructions.isNotBlank()) Text(row.medicine.instructions, color = LifeColors.TextMuted, fontSize = 12.sp)
                     }
@@ -115,6 +126,23 @@ fun HealthScreen(container: AppContainer) {
             Text(stringResource(R.string.add_medicine_link), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clickable { showAddMed = true }.padding(vertical = 8.dp))
         }
 
+        if (state.stopped.isNotEmpty()) {
+            GlassCard {
+                SectionLabel(stringResource(R.string.stopped_meds))
+                state.stopped.forEach { m ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${m.name} ${m.dose}".trim(), color = LifeColors.TextMuted, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.start_again), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                            modifier = Modifier.clickable { vm.setActive(m, true) }.padding(8.dp),
+                        )
+                    }
+                }
+            }
+        }
+
+        state.selected?.let { m -> MemberCard(m) { editingMember = m } }
+
         GlassCard {
             SectionLabel(stringResource(R.string.medical_record))
             Text(stringResource(R.string.medical_record_body), color = LifeColors.TextMuted, fontSize = 13.sp)
@@ -122,13 +150,59 @@ fun HealthScreen(container: AppContainer) {
         Spacer(Modifier.height(110.dp))
     }
 
-    if (showAddMed) AddMedicineDialog(onDismiss = { showAddMed = false }) { n, d, i, t, s ->
-        vm.addMedicine(n, d, i, t, s); showAddMed = false
+    if (showAddMed || editingMed != null) {
+        val med = editingMed
+        val close = { showAddMed = false; editingMed = null }
+        MedicineDialog(
+            initial = med, onDismiss = close,
+            onStop = med?.let { { vm.setActive(it, false); close() } },
+        ) { n, d, i, t, s -> vm.saveMedicine(med, n, d, i, t, s); close() }
     }
-    if (showAddMember) AddMemberDialog(onDismiss = { showAddMember = false }) { n, r ->
-        vm.addMember(n, r); showAddMember = false
+    if (showAddMember || editingMember != null) {
+        val member = editingMember
+        val close = { showAddMember = false; editingMember = null }
+        MemberDialog(initial = member, onDismiss = close) { n, r, b, a, c, ph -> vm.saveMember(member, n, r, b, a, c, ph); close() }
     }
 }
+
+@Composable
+private fun MemberCard(m: FamilyMember, onEdit: () -> Unit) {
+    val p = LocalProfession.current
+    GlassCard {
+        SectionLabel(stringResource(R.string.member_about, m.name))
+        val none = stringResource(R.string.not_added)
+        listOf(
+            R.string.blood_group to m.bloodGroup,
+            R.string.allergies to m.allergies,
+            R.string.conditions to m.conditions,
+            R.string.emergency_phone to m.emergencyPhone,
+        ).forEach { (label, value) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(stringResource(label), color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(
+                    value ?: none, color = if (value != null) LifeColors.Text else LifeColors.TextFaint, fontSize = 13.sp,
+                    fontWeight = if (value != null) FontWeight.SemiBold else FontWeight.Normal,
+                    style = if (label == R.string.emergency_phone || label == R.string.blood_group) LocalTextStyle.current.copy(textDirection = TextDirection.Ltr) else LocalTextStyle.current,
+                )
+            }
+        }
+        Text(
+            stringResource(R.string.edit_details), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            modifier = Modifier.clickable(onClick = onEdit).padding(vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
+private fun FormProblem.message(): String = stringResource(
+    when (this) {
+        FormProblem.NameMissing -> R.string.err_name
+        FormProblem.NoTimes -> R.string.err_no_times
+        FormProblem.BadTime -> R.string.err_bad_time
+        FormProblem.BadBloodGroup -> R.string.err_blood
+        FormProblem.BadPhone -> R.string.err_phone
+    },
+)
 
 @Composable
 private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
@@ -144,43 +218,76 @@ private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AddMedicineDialog(onDismiss: () -> Unit, onSave: (String, String, String, String, Int?) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var dose by remember { mutableStateOf("") }
-    var how by remember { mutableStateOf("") }
-    var times by remember { mutableStateOf("08:00, 20:00") }
-    var stock by remember { mutableStateOf("") }
+private fun MedicineDialog(
+    initial: Medicine?,
+    onDismiss: () -> Unit,
+    onStop: (() -> Unit)?,
+    onSave: (String, String, String, String, Int?) -> Unit,
+) {
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var dose by remember { mutableStateOf(initial?.dose ?: "") }
+    var how by remember { mutableStateOf(initial?.instructions ?: "") }
+    var times by remember { mutableStateOf(initial?.times?.replace(",", ", ") ?: "08:00, 20:00") }
+    var stock by remember { mutableStateOf(initial?.stock?.toString() ?: "") }
+    var problem by remember { mutableStateOf<FormProblem?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.add_medicine)) },
+        title = { Text(stringResource(if (initial == null) R.string.add_medicine else R.string.edit_medicine)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true)
                 OutlinedTextField(dose, { dose = it }, label = { Text(stringResource(R.string.field_dose)) }, singleLine = true)
                 OutlinedTextField(how, { how = it }, label = { Text(stringResource(R.string.field_how)) })
                 OutlinedTextField(times, { times = it }, label = { Text(stringResource(R.string.field_times)) }, singleLine = true)
                 OutlinedTextField(stock, { stock = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.field_stock)) }, singleLine = true)
+                problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
+                if (onStop != null) {
+                    TextButton(onClick = onStop) { Text(stringResource(R.string.stop_medicine), color = LifeColors.Danger) }
+                }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name, dose, how, times, stock.toIntOrNull()) }) { Text(stringResource(R.string.save)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                problem = MedicineForm.check(name, times)
+                if (problem == null) onSave(name, dose, how, times, stock.toIntOrNull())
+            }) { Text(stringResource(R.string.save)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
 @Composable
-private fun AddMemberDialog(onDismiss: () -> Unit, onSave: (String, String) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var relation by remember { mutableStateOf("") }
+private fun MemberDialog(initial: FamilyMember?, onDismiss: () -> Unit, onSave: (String, String, String, String, String, String) -> Unit) {
+    var name by remember { mutableStateOf(initial?.name ?: "") }
+    var relation by remember { mutableStateOf(initial?.relation ?: "") }
+    var blood by remember { mutableStateOf(initial?.bloodGroup ?: "") }
+    var allergies by remember { mutableStateOf(initial?.allergies ?: "") }
+    var conditions by remember { mutableStateOf(initial?.conditions ?: "") }
+    var phone by remember { mutableStateOf(initial?.emergencyPhone ?: "") }
+    var problem by remember { mutableStateOf<FormProblem?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.add_member)) },
+        title = { Text(stringResource(if (initial == null) R.string.add_member else R.string.edit_member)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.field_name)) }, singleLine = true)
                 OutlinedTextField(relation, { relation = it }, label = { Text(stringResource(R.string.field_relation)) }, singleLine = true)
+                OutlinedTextField(blood, { blood = it }, label = { Text(stringResource(R.string.field_blood)) }, singleLine = true)
+                OutlinedTextField(allergies, { allergies = it }, label = { Text(stringResource(R.string.field_allergies)) })
+                OutlinedTextField(conditions, { conditions = it }, label = { Text(stringResource(R.string.field_conditions)) })
+                OutlinedTextField(
+                    phone, { phone = it }, label = { Text(stringResource(R.string.field_phone)) }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                )
+                problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name, relation) }) { Text(stringResource(R.string.save)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                problem = MemberForm.check(name, blood, phone)
+                if (problem == null) onSave(name, relation, blood, allergies, conditions, phone)
+            }) { Text(stringResource(R.string.save)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

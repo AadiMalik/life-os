@@ -35,7 +35,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 ## Phase 2 — Health
 - [x] Family members (add, select)
 - [x] Medicines: add, daily times, mark taken per day
-- [ ] Edit / stop medicines; member details (blood group, allergies, conditions, emergency phone)
+- [x] Edit / stop medicines; member details (blood group, allergies, conditions, emergency phone)
 - [ ] Exact alarms for each dose with notification actions (Taken / Snooze); reschedule after reboot
 - [ ] Spoken reminder ("Ammi, Metformin lene ka waqt hai") via TextToSpeech
 - [ ] Stock count decreases when taken; refill reminder (`MedicineSchedule.needsRefill`)

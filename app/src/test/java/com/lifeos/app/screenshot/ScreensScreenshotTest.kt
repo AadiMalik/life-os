@@ -128,10 +128,11 @@ class ScreensScreenshotTest {
     fun health() {
         runBlocking {
             val db = container.database
-            val self = db.familyDao().insert(FamilyMember(name = "Ayesha", relation = "Self", isSelf = true))
+            val self = db.familyDao().insert(FamilyMember(name = "Ayesha", relation = "Self", isSelf = true, bloodGroup = "B+", allergies = "Penicillin", emergencyPhone = "+923001234567"))
             db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
             db.medicineDao().insert(Medicine(memberId = self, name = "Metformin", dose = "500 mg", instructions = "After breakfast", times = "08:00,20:00", stock = 20))
             db.medicineDao().insert(Medicine(memberId = self, name = "Vitamin D", dose = "1 tab", instructions = "With lunch", times = "13:00"))
+            db.medicineDao().insert(Medicine(memberId = self, name = "Amoxicillin", dose = "250 mg", instructions = "", times = "09:00", active = false))
         }
         shoot("health", waitFor = "Metformin") { Frame(Profession.Doctor, Tab.Health) { HealthScreen(container) } }
     }
