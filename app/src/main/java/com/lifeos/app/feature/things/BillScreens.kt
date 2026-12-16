@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -148,7 +149,7 @@ fun BillRow(b: Bill, onClick: () -> Unit) {
     val status = Bills.status(b.due(), b.paidDate != null, today)
     val sub = when (status) {
         BillStatus.Paid -> stringResource(R.string.paid_on, LocalDate.parse(b.paidDate).format(shortDay))
-        BillStatus.Overdue -> stringResource(R.string.bill_overdue_days, Bills.daysBetween(b.due(), today))
+        BillStatus.Overdue -> Bills.daysBetween(b.due(), today).toInt().let { pluralStringResource(R.plurals.bill_overdue_days, it, it) }
         BillStatus.DueToday -> stringResource(R.string.bill_due_today)
         else -> stringResource(R.string.due_on, b.due().format(shortDay))
     }
@@ -237,9 +238,9 @@ fun BillScreen(container: AppContainer, billId: Long, onBack: () -> Unit, onEdit
             Text(
                 when (status) {
                     BillStatus.Paid -> stringResource(R.string.paid_on, ScanDates.format(LocalDate.parse(b.paidDate)))
-                    BillStatus.Overdue -> stringResource(R.string.bill_overdue_days, Bills.daysBetween(b.due(), today))
+                    BillStatus.Overdue -> Bills.daysBetween(b.due(), today).toInt().let { pluralStringResource(R.plurals.bill_overdue_days, it, it) }
                     BillStatus.DueToday -> stringResource(R.string.bill_due_today)
-                    else -> stringResource(R.string.bill_due_in, Bills.daysBetween(today, b.due()), ScanDates.format(b.due()))
+                    else -> Bills.daysBetween(today, b.due()).toInt().let { pluralStringResource(R.plurals.bill_due_in, it, it, ScanDates.format(b.due())) }
                 },
                 color = if (status == BillStatus.Paid) Color(0xFF86EFAC) else if (status == BillStatus.Overdue) Color(0xFFFCA5A5) else Color(0xFFFCD34D), fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
             )

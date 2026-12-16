@@ -44,4 +44,20 @@ class TodayPlanTest {
         val items = TodayPlan.fromDoses(listOf(dose("A", "23:30")))
         assertEquals("A 500 mg", TodayPlan.next(items, LocalTime.of(23, 45))?.title)
     }
+
+    @Test fun billsSitAtNineAndStayOpenUntilPaid() {
+        val today = java.time.LocalDate.of(2026, 12, 16)
+        val items = TodayPlan.build(
+            listOf(dose("A", "08:00", taken = true)), emptyList(),
+            listOf(BillEntry(4, "LESCO", 7450, today.minusDays(2), paid = false), BillEntry(5, "SNGPL", 2180, today, paid = true)), today,
+        )
+        val bill = items.first { it.refId == 4L && it.kind == PlanItem.Kind.Bill }
+        assertEquals(LocalTime.of(9, 0), bill.time)
+        assertEquals("LESCO · Rs 7,450", bill.title)
+        assertEquals(2L, bill.overdueDays)
+        assertNull(bill.who)
+        val evening = LocalTime.of(21, 0)
+        assertEquals(PlanStatus.Next, TodayPlan.status(bill, items, evening))
+        assertEquals(PlanStatus.Done, TodayPlan.status(items.first { it.refId == 5L }, items, evening))
+    }
 }

@@ -1,9 +1,11 @@
 package com.lifeos.app.domain
 
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
-/** One thing on today's timeline. Bills, appointments and reminders join as they are built. */
+/** One thing on today's timeline: a dose, an appointment or a bill. */
 data class PlanItem(
     val time: LocalTime,
     val title: String,
@@ -15,6 +17,8 @@ data class PlanItem(
     val refId: Long = 0,
     /** Extra line, e.g. an appointment's place. */
     val place: String = "",
+    /** For a bill: how many days past its due date (0 = due today). */
+    val overdueDays: Long = 0,
 ) {
     enum class Kind { Dose, Bill, Appointment, Reminder }
 
@@ -44,6 +48,9 @@ data class AppointmentEntry(
     val done: Boolean,
 )
 
+/** A bill due today or earlier and not paid, or one paid today; read from the database. */
+data class BillEntry(val id: Long, val title: String, val amount: Long?, val due: LocalDate, val paid: Boolean)
+
 /** [Past]: an appointment more than an hour after its start (not "missed": it may well have happened). */
 enum class PlanStatus { Done, Missed, Next, Later, Past }
 
@@ -53,8 +60,11 @@ object TodayPlan {
 
     fun fromDoses(doses: List<DoseEntry>): List<PlanItem> = build(doses, emptyList())
 
-    /** Doses and appointments together. Names show when anyone other than the user is in the plan. */
-    fun build(doses: List<DoseEntry>, appointments: List<AppointmentEntry>): List<PlanItem> {
+    /**
+     * Doses, appointments and bills together. Names show when anyone other than the user is in the plan.
+     * Bills sit at their alert time (9:00), with the amount in the title; overdue ones say by how much.
+     */
+    fun build(doses: List<DoseEntry>, appointments: List<AppointmentEntry>, bills: List<BillEntry> = emptyList(), today: LocalDate = LocalDate.now()): List<PlanItem> {
         val showNames = doses.any { !it.memberIsSelf } || appointments.any { !it.memberIsSelf }
         val visits = appointments.map { a ->
             PlanItem(
@@ -73,7 +83,13 @@ object TodayPlan {
                 refId = d.medicineId,
             )
         }
-        return (visits + dosesItems).sortedWith(compareBy({ it.time }, { it.title }))
+        val billItems = bills.map { b ->
+            PlanItem(
+                time = Bills.ALERT_TIME, title = listOfNotNull(b.title, b.amount?.let(Rupees::full)).joinToString(" · "), who = null,
+                kind = PlanItem.Kind.Bill, done = b.paid, refId = b.id, overdueDays = ChronoUnit.DAYS.between(b.due, today).coerceAtLeast(0),
+            )
+        }
+        return (visits + dosesItems + billItems).sortedWith(compareBy({ it.time }, { it.title }))
     }
 
     /** The first open item that is not yet missed or over; null when nothing is left today. */
@@ -84,8 +100,9 @@ object TodayPlan {
     fun isMissed(item: PlanItem, now: LocalTime): Boolean =
         item.kind == PlanItem.Kind.Dose && !item.done && lateBy(item, now) >= MISSED_AFTER_MINUTES
 
+    /** Only appointments are over: a bill stays open until it is paid. */
     fun isOver(item: PlanItem, now: LocalTime): Boolean =
-        item.kind != PlanItem.Kind.Dose && !item.done && lateBy(item, now) >= MISSED_AFTER_MINUTES
+        item.kind == PlanItem.Kind.Appointment && !item.done && lateBy(item, now) >= MISSED_AFTER_MINUTES
 
     private fun lateBy(item: PlanItem, now: LocalTime): Long =
         if (now.isAfter(item.time)) Duration.between(item.time, now).toMinutes() else 0

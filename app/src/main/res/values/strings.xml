@@ -475,9 +475,15 @@
     <string name="err_value">Write the value as a number, e.g. 52 lac or 160000.</string>
     <string name="bill_channel">Bill reminders</string>
     <string name="bill_channel_body">Before and on the due date of unpaid bills.</string>
-    <string name="bill_overdue_days">Overdue by %1$d days</string>
+    <plurals name="bill_overdue_days">
+        <item quantity="one">Overdue by %1$d day</item>
+        <item quantity="other">Overdue by %1$d days</item>
+    </plurals>
     <string name="bill_due_today">Due today</string>
-    <string name="bill_due_in">Due in %1$d days (%2$s)</string>
+    <plurals name="bill_due_in">
+        <item quantity="one">Due in %1$d day (%2$s)</item>
+        <item quantity="other">Due in %1$d days (%2$s)</item>
+    </plurals>
     <string name="mark_paid">Mark paid</string>
     <string name="bills_empty">Add your electricity, gas, internet or school fee bills to get a reminder before the due date. Scanning a bill fills it in.</string>
     <string name="add_bill">+ Add a bill</string>
@@ -529,7 +535,10 @@
     <string name="doc_no_expiry">No expiry</string>
     <string name="doc_expires_month">Expires %1$s</string>
     <string name="doc_expired_month">Expired %1$s</string>
-    <string name="doc_expires_in">Expires in %1$d days (%2$s)</string>
+    <plurals name="doc_expires_in">
+        <item quantity="one">Expires in %1$d day (%2$s)</item>
+        <item quantity="other">Expires in %1$d days (%2$s)</item>
+    </plurals>
     <string name="doc_expires_today">Expires today</string>
     <string name="doc_expired_on">Expired on %1$s</string>
     <string name="doc_renew_hint">Start the renewal early; open Life OS to see its number and photo.</string>
@@ -596,4 +605,5 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
+    <string name="plan_bill">Bill</string>
 </resources>

@@ -345,7 +345,9 @@ class ScreensScreenshotTest {
             DoseEntry(1, "Metformin", "500 mg", "Ayesha", true, LocalTime.of(20, 0), taken = false),
         )
         val visits = listOf(AppointmentEntry(9, "Dr. Saima (sugar check)", "Shifa clinic", "Ammi", false, LocalTime.of(17, 30), done = false))
-        val state = TodayState(TodayPlan.build(doses, visits), now = LocalTime.of(13, 20))
+        val today = java.time.LocalDate.now()
+        val bills = listOf(com.lifeos.app.domain.BillEntry(4, "LESCO", 7450, today.minusDays(1), paid = false))
+        val state = TodayState(TodayPlan.build(doses, visits, bills, today), now = LocalTime.of(13, 20))
         Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}, today = state) }
     }
 

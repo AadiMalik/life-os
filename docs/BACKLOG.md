@@ -25,7 +25,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
 - [x] Delete account and all server data from Settings
 - [x] Home card shows real data: next dose (all family members)
-- [ ] Home card and timeline also show bills and appointments (appointments done; bills once Phase 4 bills exist)
+- [x] Home card and timeline also show bills and appointments
 - [x] Today timeline on Home (medicines now; bills and reminders join later)
 - [x] App lock (PIN / fingerprint, BiometricPrompt)
 - [x] Encrypt the database with SQLCipher; key in Android Keystore (needs a check on a real phone, see PROGRESS)

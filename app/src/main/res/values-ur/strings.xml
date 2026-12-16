@@ -474,9 +474,15 @@
     <string name="err_value">قیمت عدد میں لکھیں، مثلاً 52 lac یا 160000۔</string>
     <string name="bill_channel">بل کی یاد دہانی</string>
     <string name="bill_channel_body">بغیر ادا شدہ بلوں کی آخری تاریخ سے پہلے اور اسی دن۔</string>
-    <string name="bill_overdue_days">%1$d دن سے تاخیر</string>
+    <plurals name="bill_overdue_days">
+        <item quantity="one">%1$d دن سے تاخیر</item>
+        <item quantity="other">%1$d دن سے تاخیر</item>
+    </plurals>
     <string name="bill_due_today">آج آخری تاریخ ہے</string>
-    <string name="bill_due_in">%1$d دن میں (%2$s)</string>
+    <plurals name="bill_due_in">
+        <item quantity="one">%1$d دن میں (%2$s)</item>
+        <item quantity="other">%1$d دن میں (%2$s)</item>
+    </plurals>
     <string name="mark_paid">ادا ہو گیا</string>
     <string name="bills_empty">بجلی، گیس، انٹرنیٹ یا اسکول فیس کے بل شامل کریں تاکہ آخری تاریخ سے پہلے یاد دہانی ملے۔ بل اسکین کرنے سے تفصیل خود بھر جاتی ہے۔</string>
     <string name="add_bill">+ بل شامل کریں</string>
@@ -528,7 +534,10 @@
     <string name="doc_no_expiry">کوئی میعاد نہیں</string>
     <string name="doc_expires_month">میعاد %1$s تک</string>
     <string name="doc_expired_month">میعاد %1$s میں ختم</string>
-    <string name="doc_expires_in">%1$d دن میں میعاد ختم (%2$s)</string>
+    <plurals name="doc_expires_in">
+        <item quantity="one">%1$d دن میں میعاد ختم (%2$s)</item>
+        <item quantity="other">%1$d دن میں میعاد ختم (%2$s)</item>
+    </plurals>
     <string name="doc_expires_today">آج میعاد ختم ہو رہی ہے</string>
     <string name="doc_expired_on">میعاد %1$s کو ختم ہو گئی</string>
     <string name="doc_renew_hint">تجدید جلد شروع کریں؛ نمبر اور تصویر دیکھنے کے لیے Life OS کھولیں۔</string>
@@ -595,4 +604,5 @@
         <item quantity="one">%1$d چیز</item>
         <item quantity="other">%1$d چیزیں</item>
     </plurals>
+    <string name="plan_bill">بل</string>
 </resources>

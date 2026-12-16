@@ -64,7 +64,7 @@ class DocumentReminders(private val context: Context, private val db: () -> Life
             val text = when {
                 days < 0 -> t.getString(R.string.doc_expired_on, ScanDates.format(expiry))
                 days == 0L -> t.getString(R.string.doc_expires_today)
-                else -> t.getString(R.string.doc_expires_in, days, ScanDates.format(expiry))
+                else -> t.resources.getQuantityString(R.plurals.doc_expires_in, days.toInt(), days.toInt(), ScanDates.format(expiry))
             }
             val code = Documents.requestCode(d.id, 1)
             val n = NotificationCompat.Builder(context, CHANNEL)

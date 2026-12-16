@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 
 import com.lifeos.app.R
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import com.lifeos.app.domain.TodayPlan
@@ -185,12 +186,13 @@ fun HomeScreen(
 /** "Medicine · Ammi · Missed": what it is, whose it is (when the family's items are mixed), and its state. */
 @Composable
 private fun detailOf(item: PlanItem, status: PlanStatus? = null): String = buildList {
-    add(stringResource(if (item.kind == PlanItem.Kind.Appointment) R.string.plan_appointment else R.string.plan_medicine))
+    add(stringResource(when (item.kind) { PlanItem.Kind.Appointment -> R.string.plan_appointment; PlanItem.Kind.Bill -> R.string.plan_bill; else -> R.string.plan_medicine }))
     if (item.place.isNotBlank()) add(item.place)
+    if (item.kind == PlanItem.Kind.Bill && !item.done) add(if (item.overdueDays > 0) pluralStringResource(R.plurals.bill_overdue_days, item.overdueDays.toInt(), item.overdueDays.toInt()) else stringResource(R.string.bill_due_today))
     item.who?.let { add(it.name ?: stringResource(R.string.plan_you)) }
     when (status) {
         PlanStatus.Missed -> add(stringResource(R.string.plan_missed))
-        PlanStatus.Done -> add(stringResource(R.string.plan_taken))
+        PlanStatus.Done -> add(stringResource(if (item.kind == PlanItem.Kind.Bill) R.string.paid else R.string.plan_taken))
         else -> {}
     }
 }.joinToString(" · ")
@@ -221,13 +223,13 @@ private fun TimelineRow(item: PlanItem, status: PlanStatus, last: Boolean, onTog
             val detail = detailOf(item, status)
             Text(detail, color = if (status == PlanStatus.Missed) LifeColors.Danger else LifeColors.TextMuted, fontSize = 12.sp)
         }
-        if (item.kind == PlanItem.Kind.Dose) {
-            val toggleLabel = stringResource(if (item.done) R.string.mark_not_taken else R.string.mark_taken, item.title)
+        if (item.kind == PlanItem.Kind.Dose || item.kind == PlanItem.Kind.Bill) {
+            val toggleLabel = if (item.kind == PlanItem.Kind.Bill) stringResource(R.string.mark_paid) else stringResource(if (item.done) R.string.mark_not_taken else R.string.mark_taken, item.title)
             Box(
                 Modifier.size(30.dp).clip(CircleShape)
                     .background(if (item.done) LifeColors.Success.copy(alpha = 0.2f) else p.glass)
                     .border(1.dp, if (item.done) LifeColors.Success else LifeColors.GlassBorder, CircleShape)
-                    .clickable(onClick = onToggle)
+                    .clickable(enabled = !(item.kind == PlanItem.Kind.Bill && item.done), onClick = onToggle)
                     .semantics { contentDescription = toggleLabel },
                 contentAlignment = Alignment.Center,
             ) {

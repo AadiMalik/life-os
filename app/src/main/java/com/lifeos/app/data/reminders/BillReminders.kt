@@ -66,9 +66,9 @@ class BillReminders(private val context: Context, private val db: () -> LifeOsDa
             val today = now.toLocalDate()
             val days = Bills.daysBetween(today, b.due())
             val whenText = when {
-                days < 0 -> t.getString(R.string.bill_overdue_days, -days)
+                days < 0 -> t.resources.getQuantityString(R.plurals.bill_overdue_days, (-days).toInt(), (-days).toInt())
                 days == 0L -> t.getString(R.string.bill_due_today)
-                else -> t.getString(R.string.bill_due_in, days, ScanDates.format(b.due()))
+                else -> t.resources.getQuantityString(R.plurals.bill_due_in, days.toInt(), days.toInt(), ScanDates.format(b.due()))
             }
             val amount = Bills.payable(b.amount, b.amountAfterDue, b.due(), today)
             val code = Bills.requestCode(b.id, 1)

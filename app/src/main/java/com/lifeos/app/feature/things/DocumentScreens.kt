@@ -153,7 +153,7 @@ private fun expiryText(expiry: LocalDate, today: LocalDate): String {
     return when {
         days < 0 -> stringResource(R.string.doc_expired_on, ScanDates.format(expiry))
         days == 0L -> stringResource(R.string.doc_expires_today)
-        else -> stringResource(R.string.doc_expires_in, days, ScanDates.format(expiry))
+        else -> pluralStringResource(R.plurals.doc_expires_in, days.toInt(), days.toInt(), ScanDates.format(expiry))
     }
 }
 

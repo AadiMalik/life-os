@@ -28,7 +28,7 @@ data class TodayState(val items: List<PlanItem> = emptyList(), val now: LocalTim
     val next: PlanItem? get() = TodayPlan.next(items, now)
 }
 
-/** Today's plan for Home: every family member's doses and appointments (bills join in phase 4). */
+/** Today's plan for Home: every family member's doses and appointments and bills due. */
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val meds = container.database.medicineDao()
     private val today get() = LocalDate.now().toString()
@@ -42,13 +42,21 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
         container.database.appointmentDao().observeBetween(start.toInstant().toEpochMilli(), start.plusDays(1).toInstant().toEpochMilli())
     }
     private val members = container.database.familyDao().observeAll()
-    private val plan = combine(members, meds.observeAllActive(), meds.observeLogsForDate(today), todaysVisits) { people, medicines, logs, visits ->
-        TodayPlan.build(doseEntries(people, medicines, logs), appointmentEntries(people, visits))
+    /** Unpaid bills due today or earlier, and bills paid today. */
+    private val todaysBills = combine(
+        container.database.billDao().observeDueBetween("0000-01-01", today),
+        container.database.billDao().observePaidBetween(today, today),
+    ) { open, paid -> billEntries(open + paid.filter { it.dueDate <= today }, LocalDate.parse(today)) }
+
+    private val plan = combine(members, meds.observeAllActive(), meds.observeLogsForDate(today), todaysVisits, todaysBills) { people, medicines, logs, visits, bills ->
+        TodayPlan.build(doseEntries(people, medicines, logs), appointmentEntries(people, visits), bills)
     }
 
     val state: StateFlow<TodayState> = combine(plan, clock) { items, now -> TodayState(items, now) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayState())
 
     fun toggleDose(item: PlanItem) = viewModelScope.launch {
+        // A bill is only marked paid from here; undoing is on the bill's own screen (it may have added next month's bill).
+        if (item.kind == PlanItem.Kind.Bill && !item.done) { container.billReminders.markPaid(item.refId); return@launch }
         if (item.kind != PlanItem.Kind.Dose) return@launch
         val time = item.time.toString()
         val date = LocalDate.parse(today)
@@ -57,6 +65,12 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     companion object {
+        fun billEntries(bills: List<com.lifeos.app.data.db.Bill>, today: LocalDate): List<com.lifeos.app.domain.BillEntry> = bills.map { b ->
+            val due = LocalDate.parse(b.dueDate)
+            val paid = b.paidDate != null
+            com.lifeos.app.domain.BillEntry(b.id, b.title, if (paid) b.paidAmount ?: b.amount else com.lifeos.app.domain.Bills.payable(b.amount, b.amountAfterDue, due, today), due, paid)
+        }
+
         fun appointmentEntries(members: List<FamilyMember>, visits: List<Appointment>): List<AppointmentEntry> {
             val byId = members.associateBy { it.id }
             return visits.map { a ->

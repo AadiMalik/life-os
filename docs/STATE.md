@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 1 leftover — Home card and timeline show bills
+- **Task:** Phase 5 — `server/`: WebSocket relay with Firebase ID tokens, contact matching, E2E encryption
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —
