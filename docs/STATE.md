@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 4 — Assets with photos, documents, value, warranty dates (then bills/documents, which also finish saving scans into Things)
+- **Task:** Phase 4 — Bills with due-date alerts and paid history (also finish saving scanned bills)
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

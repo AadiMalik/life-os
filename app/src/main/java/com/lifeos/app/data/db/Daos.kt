@@ -141,3 +141,53 @@ interface VaccineDao {
     @Query("DELETE FROM vaccine_doses WHERE memberId = :memberId AND code = :code")
     suspend fun remove(memberId: Long, code: String)
 }
+
+@Dao
+interface AssetDao {
+    @Query("SELECT * FROM assets ORDER BY COALESCE(value, 0) DESC, title")
+    fun observeAll(): Flow<List<Asset>>
+
+    @Query("SELECT * FROM assets WHERE id = :id")
+    fun observe(id: Long): Flow<Asset?>
+
+    @Query("SELECT * FROM assets WHERE id = :id")
+    suspend fun get(id: Long): Asset?
+
+    @Insert
+    suspend fun insert(asset: Asset): Long
+
+    @Update
+    suspend fun update(asset: Asset)
+
+    @Query("DELETE FROM assets WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface ThingFileDao {
+    @Query("SELECT * FROM thing_files WHERE ownerType = :type AND ownerId = :id ORDER BY addedAtMillis DESC")
+    fun observeFor(type: String, id: Long): Flow<List<ThingFile>>
+
+    @Query("SELECT * FROM thing_files WHERE ownerType = :type AND ownerId = :id")
+    suspend fun filesFor(type: String, id: Long): List<ThingFile>
+
+    @Query("SELECT ownerId, COUNT(*) AS n FROM thing_files WHERE ownerType = :type GROUP BY ownerId")
+    fun observeCounts(type: String): Flow<List<FileCount>>
+
+    @Query("SELECT * FROM thing_files WHERE id = :id")
+    fun observe(id: Long): Flow<ThingFile?>
+
+    @Query("SELECT * FROM thing_files WHERE id = :id")
+    suspend fun get(id: Long): ThingFile?
+
+    @Insert
+    suspend fun insert(file: ThingFile): Long
+
+    @Query("DELETE FROM thing_files WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM thing_files WHERE ownerType = :type AND ownerId = :id")
+    suspend fun deleteFor(type: String, id: Long)
+}
+
+data class FileCount(val ownerId: Long, val n: Int)

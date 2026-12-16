@@ -105,7 +105,7 @@ fun RecordViewerScreen(container: AppContainer, recordId: Long, onBack: () -> Un
 }
 
 @Composable
-private fun ZoomableImage(bitmap: ImageBitmap, description: String?) {
+fun ZoomableImage(bitmap: ImageBitmap, description: String?) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val state = rememberTransformableState { zoom, pan, _ ->
@@ -120,7 +120,7 @@ private fun ZoomableImage(bitmap: ImageBitmap, description: String?) {
 }
 
 @Composable
-private fun PdfPages(vm: RecordViewerViewModel, pages: Int) {
+fun PdfPages(vm: FileViewerViewModel, pages: Int) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
         LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

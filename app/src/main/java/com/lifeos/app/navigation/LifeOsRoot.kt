@@ -41,6 +41,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lifeos.app.feature.settings.SettingsScreen
 import com.lifeos.app.feature.scan.ScanScreen
 import com.lifeos.app.feature.things.ThingsScreen
+import com.lifeos.app.feature.things.AssetScreen
+import com.lifeos.app.feature.things.AssetEditScreen
+import com.lifeos.app.feature.things.ThingFileScreen
 
 object Routes {
     const val Assistant = "assistant"
@@ -53,6 +56,12 @@ object Routes {
     const val Vitals = "vitals/{memberId}?type={type}"
     const val Vaccines = "vaccines/{memberId}"
     const val Emergency = "emergency/{memberId}"
+    const val Asset = "asset/{assetId}"
+    const val AssetEdit = "asset-edit/{assetId}"
+    const val ThingFile = "thing-file/{fileId}"
+    fun asset(id: Long) = "asset/$id"
+    fun assetEdit(id: Long) = "asset-edit/$id"
+    fun thingFile(id: Long) = "thing-file/$id"
     fun emergency(memberId: Long) = "emergency/$memberId"
     fun vaccines(memberId: Long) = "vaccines/$memberId"
     const val Appointments = "appointments/{memberId}"
@@ -62,7 +71,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -130,7 +139,23 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 RecordViewerScreen(container, e.arguments!!.getLong("recordId"), onBack = { nav.popBackStack() })
             }
             composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
-            composable(Tab.Things.route) { ThingsScreen() }
+            composable(Tab.Things.route) {
+                ThingsScreen(container, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) })
+            }
+            composable(Routes.Asset, arguments = listOf(navArgument("assetId") { type = NavType.LongType })) { e ->
+                val id = e.arguments!!.getLong("assetId")
+                AssetScreen(container, id, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(Routes.assetEdit(id)) }, onOpenFile = { nav.navigate(Routes.thingFile(it)) })
+            }
+            composable(Routes.AssetEdit, arguments = listOf(navArgument("assetId") { type = NavType.LongType })) { e ->
+                val id = e.arguments!!.getLong("assetId")
+                AssetEditScreen(container, id, onBack = { nav.popBackStack() }, onSaved = { saved ->
+                    nav.popBackStack()
+                    if (id == 0L) nav.navigate(Routes.asset(saved))
+                })
+            }
+            composable(Routes.ThingFile, arguments = listOf(navArgument("fileId") { type = NavType.LongType })) { e ->
+                ThingFileScreen(container, e.arguments!!.getLong("fileId"), onBack = { nav.popBackStack() })
+            }
             composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }

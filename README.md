@@ -41,6 +41,10 @@ Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), 
 |---|---|---|---|---|
 | ![](docs/screenshots/scan_camera.png) | ![](docs/screenshots/scan_crop.png) | ![](docs/screenshots/scan_page.png) | ![](docs/screenshots/scan_prescription.png) | ![](docs/screenshots/scan_review.png) |
 
+| Things | Asset | Add asset |
+|---|---|---|
+| ![](docs/screenshots/things.png) | ![](docs/screenshots/asset.png) | ![](docs/screenshots/asset_edit.png) |
+
 App icon and splash: ![](docs/screenshots/app_icon.png)
 
 More in [`docs/screenshots/`](docs/screenshots/).

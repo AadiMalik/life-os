@@ -128,3 +128,35 @@ data class VaccineDose(
     /** ISO date it was given. */
     val givenDate: String,
 )
+
+/** Something the family owns: a car, house, gold, a TV. [value] is in rupees. Added in database version 6. */
+@Entity(tableName = "assets")
+data class Asset(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** A [com.lifeos.app.domain.AssetKind] name. */
+    val kind: String,
+    val title: String,
+    /** Short detail such as a number plate, "10 marla" or "4.5 tola · 22K". */
+    val detail: String = "",
+    val value: Long? = null,
+    /** ISO dates. */
+    val purchaseDate: String? = null,
+    val warrantyUntil: String? = null,
+    val note: String = "",
+    val addedAtMillis: Long,
+)
+
+/**
+ * A photo or document attached to an asset (and later to bills and documents). The file lives,
+ * encrypted like medical records, in private storage. [ownerType] is "asset", "document" or "bill".
+ */
+@Entity(tableName = "thing_files", indices = [Index(value = ["ownerType", "ownerId"])])
+data class ThingFile(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val ownerType: String,
+    val ownerId: Long,
+    val title: String,
+    val fileName: String,
+    val mimeType: String,
+    val addedAtMillis: Long,
+)

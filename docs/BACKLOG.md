@@ -56,7 +56,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [ ] Save into Health / Things and create reminders (Health part done: medicines + medical record; bills and documents are saved from the Things items in phase 4)
 
 ## Phase 4 — Things
-- [ ] Assets with photos, documents, value, warranty dates
+- [x] Assets with photos, documents, value, warranty dates
 - [ ] Bills with due-date alerts and paid history
 - [ ] Documents (CNIC, passport, licence, insurance) with expiry alerts
 - [ ] Expense tracker: scanned bills + manual income / expenses, monthly summary

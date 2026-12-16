@@ -391,7 +391,29 @@ class ScreensScreenshotTest {
 
     @Test fun chats() = shoot("chats") { Frame(Profession.Business, Tab.Chat) { ChatsScreen(onAccount = {}) } }
 
-    @Test fun things() = shoot("things") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen() } }
+    private fun seedAssets(): Long = runBlocking {
+        val dao = container.database.assetDao()
+        val car = dao.insert(com.lifeos.app.data.db.Asset(kind = "Car", title = "Toyota Corolla 2021", detail = "LEB-21-4471", value = 5_200_000, addedAtMillis = 0))
+        dao.insert(com.lifeos.app.data.db.Asset(kind = "House", title = "House, Johar Town", detail = "10 marla", value = 18_000_000, addedAtMillis = 0))
+        dao.insert(com.lifeos.app.data.db.Asset(kind = "Gold", title = "Gold jewellery", detail = "4.5 tola · 22K", value = 1_250_000, addedAtMillis = 0))
+        dao.insert(com.lifeos.app.data.db.Asset(kind = "Electronics", title = "Samsung TV 55\"", value = 160_000, purchaseDate = "2025-03-01", warrantyUntil = java.time.LocalDate.now().plusDays(20).toString(), addedAtMillis = 0))
+        listOf("Registration book", "Insurance policy").forEach {
+            container.database.thingFileDao().insert(com.lifeos.app.data.db.ThingFile(ownerType = "asset", ownerId = car, title = it, fileName = "x.jpg", mimeType = if (it.startsWith("Ins")) "application/pdf" else "image/jpeg", addedAtMillis = 0))
+        }
+        car
+    }
+
+    @Test fun things() {
+        seedAssets()
+        shoot("things", waitFor = "Corolla") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container) } }
+    }
+
+    @Test fun asset() {
+        val car = seedAssets()
+        shoot("asset", waitFor = "Insurance policy") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetScreen(container, car, onBack = {}, onEdit = {}, onOpenFile = {}) } }
+    }
+
+    @Test fun assetEdit() = shoot("asset_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetEditScreen(container, 0, onBack = {}, onSaved = {}) } }
 
     /** Launcher icon in the common masks, the themed (monochrome) icon, and the splash screen. */
     @Test

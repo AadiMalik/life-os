@@ -100,10 +100,32 @@ sealed interface RecordContent {
     data object Failed : RecordContent
 }
 
-/** Opens one record. PDFs are drawn page by page as they scroll into view, so big files stay light. */
-class RecordViewerViewModel(private val container: AppContainer, private val recordId: Long, private val cacheDir: File) : ViewModel() {
+/** Opens one medical record. */
+class RecordViewerViewModel(private val container: AppContainer, private val recordId: Long, cacheDir: File) :
+    FileViewerViewModel(container, cacheDir, "record-$recordId", {
+        container.database.recordDao().get(recordId)?.let { it.fileName to it.mimeType }
+    }) {
     val record: StateFlow<MedicalRecord?> = container.database.recordDao().observe(recordId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun delete(onDone: () -> Unit) = viewModelScope.launch {
+        val rec = record.value ?: container.database.recordDao().get(recordId) ?: return@launch
+        container.database.recordDao().delete(rec.id)
+        withContext(Dispatchers.IO) { container.recordFiles.delete(rec.fileName) }
+        onDone()
+    }
+}
+
+/**
+ * Shows one stored file (photo or PDF) from the encrypted store. PDFs are drawn page by page as
+ * they scroll into view, so big files stay light. [source] gives the stored name and type.
+ */
+open class FileViewerViewModel(
+    private val container: AppContainer,
+    private val cacheDir: File,
+    private val tag: String,
+    private val source: suspend () -> Pair<String, String>?,
+) : ViewModel() {
     val content = MutableStateFlow<RecordContent>(RecordContent.Loading)
 
     private var pdf: PdfRenderer? = null
@@ -115,9 +137,9 @@ class RecordViewerViewModel(private val container: AppContainer, private val rec
         viewModelScope.launch {
             content.value = withContext(Dispatchers.IO) {
                 runCatching {
-                    val rec = container.database.recordDao().get(recordId) ?: return@runCatching RecordContent.Failed
-                    val bytes = container.recordFiles.read(rec.fileName)
-                    if (MedicalRecords.isPdf(rec.mimeType)) openPdf(bytes) else decodeImage(bytes)
+                    val (name, mime) = source() ?: return@runCatching RecordContent.Failed
+                    val bytes = container.recordFiles.read(name)
+                    if (MedicalRecords.isPdf(mime)) openPdf(bytes) else decodeImage(bytes)
                 }.getOrDefault(RecordContent.Failed)
             }
         }
@@ -135,7 +157,7 @@ class RecordViewerViewModel(private val container: AppContainer, private val rec
 
     /** PdfRenderer needs a real file: the decrypted copy lives in the cache only while the viewer is open. */
     private fun openPdf(bytes: ByteArray): RecordContent {
-        val tmp = File(cacheDir, "record-view-$recordId.pdf").apply { writeBytes(bytes) }
+        val tmp = File(cacheDir, "view-$tag.pdf").apply { writeBytes(bytes) }
         tempFile = tmp
         val fd = ParcelFileDescriptor.open(tmp, ParcelFileDescriptor.MODE_READ_ONLY)
         pdfFd = fd
@@ -155,13 +177,6 @@ class RecordViewerViewModel(private val container: AppContainer, private val rec
                 bmp.asImageBitmap()
             }
         }
-    }
-
-    fun delete(onDone: () -> Unit) = viewModelScope.launch {
-        val rec = record.value ?: container.database.recordDao().get(recordId) ?: return@launch
-        container.database.recordDao().delete(rec.id)
-        withContext(Dispatchers.IO) { container.recordFiles.delete(rec.fileName) }
-        onDone()
     }
 
     override fun onCleared() {
