@@ -36,7 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.AppContainer
+import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.Profession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.SectionLabel
@@ -61,13 +63,13 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
                 Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = LifeColors.Text,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onBack).padding(10.dp),
             )
-            Text("Settings", color = LifeColors.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+            Text("Settings", color = LifeColors.Text, fontFamily = Sora, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
         }
         GlassCard {
             SectionLabel("Your name")
             BasicTextField(
                 value = name, onValueChange = { name = it }, singleLine = true,
-                textStyle = TextStyle(color = LifeColors.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                textStyle = FieldText.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                 cursorBrush = SolidColor(profession.accent),
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             )

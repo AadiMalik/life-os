@@ -8,7 +8,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Android project (Kotlin, Compose, Room, DataStore), Gradle wrapper
 - [x] Product docs: PRD, architecture, backlog, design files in `docs/design/`
 - [x] GitHub Actions: build, unit tests, debug APK artifact
-- [ ] Bundle fonts (Sora for headings, Inter for body) and apply typography
+- [x] Bundle fonts (Sora for headings, Inter for body) and apply typography
 - [ ] Screenshot tests for key screens (Roborazzi or Paparazzi) so the UI can be checked without a device
 - [ ] App icon and splash screen (placeholder until branding)
 

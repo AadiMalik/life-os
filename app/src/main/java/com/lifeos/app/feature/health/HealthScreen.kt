@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.lifeos.app.AppContainer
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.SectionLabel
@@ -61,7 +62,7 @@ fun HealthScreen(container: AppContainer) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Health", color = LifeColors.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("Health", color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text(
                 "SOS · Emergency card", color = Color(0xFFFCA5A5), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(LifeColors.Danger.copy(alpha = 0.16f))

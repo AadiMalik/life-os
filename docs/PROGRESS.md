@@ -22,3 +22,9 @@
 - Fixed debug signing key committed so Google sign-in works on every build.
 - CI now publishes each main build's APK to GitHub Releases.
 - Next: fonts + screenshot tests, app icon, real Home data, dose alarms, SQLCipher.
+
+## 2026-12-16 — session 2
+- Firebase: `app/google-services.json` now has the Android and web OAuth clients; email and Google sign-in are on.
+- CI was failing at `android-actions/setup-android@v3` on every push, so Releases stayed empty. Removed that step (the runner has the SDK) and moved to checkout/setup-java v5.
+- Fonts: bundled Sora (600/700/800) and Inter (400–700) in `res/font` (OFL, licences in `docs/licenses/`). `LifeTypography` in `core/theme/Type.kt`; big bold titles use Sora, text fields use `FieldText`.
+- Next: screenshot tests, then app icon and splash.

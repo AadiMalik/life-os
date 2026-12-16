@@ -35,6 +35,6 @@ fun LifeOsTheme(profession: Profession, content: @Composable () -> Unit) {
         error = LifeColors.Danger,
     )
     CompositionLocalProvider(LocalProfession provides profession) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialTheme(colorScheme = scheme, typography = LifeTypography, content = content)
     }
 }

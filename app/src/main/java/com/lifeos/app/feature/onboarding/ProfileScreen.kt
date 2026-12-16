@@ -34,7 +34,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.AppContainer
+import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.Profession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.ProfessionBackground
@@ -56,7 +58,7 @@ fun ProfileScreen(container: AppContainer) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SectionLabel("Create your profile")
-            Text("What do you do?", color = LifeColors.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text("What do you do?", color = LifeColors.Text, fontFamily = Sora, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(
                 "Your app's look and tools change to match your work. Switch any time.",
                 color = LifeColors.TextMuted, fontSize = 14.sp,
@@ -65,7 +67,7 @@ fun ProfileScreen(container: AppContainer) {
                 SectionLabel("Your name")
                 BasicTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
-                    textStyle = TextStyle(color = LifeColors.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+                    textStyle = FieldText.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                     cursorBrush = SolidColor(profession.accent),
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                 )

@@ -44,7 +44,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.AppContainer
+import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.SectionLabel
@@ -89,7 +91,7 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
                 Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = LifeColors.Text,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onBack).padding(10.dp),
             )
-            Text("Account", color = LifeColors.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
+            Text("Account", color = LifeColors.Text, fontFamily = Sora, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp))
         }
 
         if (!auth.isConfigured) {
@@ -106,7 +108,7 @@ fun AccountScreen(container: AppContainer, onBack: () -> Unit) {
         if (u != null) {
             GlassCard(strong = true) {
                 SectionLabel("Signed in")
-                Text(u.name ?: "No name", color = LifeColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(u.name ?: "No name", color = LifeColors.Text, fontFamily = Sora, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text(u.email ?: "", color = LifeColors.TextMuted, fontSize = 13.sp)
                 if (!u.emailVerified) Text("Check your inbox to verify your email.", color = LifeColors.Warning, fontSize = 12.sp)
             }
@@ -164,7 +166,7 @@ private fun Field(label: String, value: String, type: KeyboardType = KeyboardTyp
         SectionLabel(label)
         BasicTextField(
             value = value, onValueChange = onChange, singleLine = true,
-            textStyle = TextStyle(color = LifeColors.Text, fontSize = 16.sp),
+            textStyle = FieldText.copy(fontSize = 16.sp),
             cursorBrush = SolidColor(p.accent),
             keyboardOptions = KeyboardOptions(keyboardType = type),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,

@@ -39,7 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lifeos.app.core.theme.FieldText
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.GlowOrb
@@ -73,7 +75,7 @@ fun AssistantScreen(onClose: () -> Unit) {
                 Icons.Rounded.Close, contentDescription = "Close assistant", tint = LifeColors.Text,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClose).padding(10.dp),
             )
-            Text("Life AI", color = LifeColors.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            Text("Life AI", color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
             Text("On-device · offline", color = LifeColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -104,7 +106,7 @@ fun AssistantScreen(onClose: () -> Unit) {
         ) {
             BasicTextField(
                 input, { input = it }, singleLine = true, modifier = Modifier.weight(1f),
-                textStyle = TextStyle(color = LifeColors.Text, fontSize = 15.sp), cursorBrush = SolidColor(p.accent),
+                textStyle = FieldText.copy(fontSize = 15.sp), cursorBrush = SolidColor(p.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { submit(input) }),
                 decorationBox = { inner -> if (input.isEmpty()) Text("Type a command…", color = LifeColors.TextFaint, fontSize = 15.sp); inner() },

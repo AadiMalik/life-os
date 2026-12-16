@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.GlowOrb
 import com.lifeos.app.core.ui.SectionLabel
@@ -58,10 +59,10 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
                 Modifier.size(50.dp).clip(CircleShape).background(Brush.linearGradient(listOf(p.accent, p.accent2))).padding(2.dp)
                     .clip(CircleShape).background(p.base),
                 contentAlignment = Alignment.Center,
-            ) { Text(profile.name.take(1).uppercase(), color = LifeColors.Text, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
+            ) { Text(profile.name.take(1).uppercase(), color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 18.sp) }
             Column(Modifier.weight(1f)) {
                 Text(greeting, color = LifeColors.TextMuted, fontSize = 12.sp)
-                Text(profile.name, color = LifeColors.Text, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(profile.name, color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 20.sp)
                 Text(p.label.uppercase(), color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
             }
         }
@@ -86,7 +87,7 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
             SectionLabel(p.homeCardTitle)
             Text(
                 LocalDate.now().format(DateTimeFormatter.ofPattern("EEE, d MMM")),
-                color = p.accent, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                color = p.accent, fontFamily = Sora, fontSize = 30.sp, fontWeight = FontWeight.Bold,
             )
             Text("Your plan for today shows here. Ask the assistant to add something.", color = LifeColors.TextMuted, fontSize = 13.sp)
         }

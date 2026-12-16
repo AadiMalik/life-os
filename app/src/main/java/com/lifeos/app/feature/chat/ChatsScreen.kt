@@ -12,13 +12,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lifeos.app.core.theme.LifeColors
+import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.SectionLabel
 
 @Composable
 fun ChatsScreen(onAccount: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Chats", color = LifeColors.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text("Chats", color = LifeColors.Text, fontFamily = Sora, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         GlassCard {
             SectionLabel("Private by design")
             Text(
