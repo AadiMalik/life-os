@@ -43,7 +43,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
+fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit, accountName: String? = null) {
     val p = profile.profession
     val greeting = when (LocalTime.now().hour) {
         in 5..11 -> "Good morning"
@@ -67,6 +67,12 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
                 Text(greeting, color = LifeColors.TextMuted, fontSize = 12.sp)
                 Text(profile.name, color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 20.sp)
                 Text(p.label.uppercase(), color = p.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                if (accountName != null) {
+                    Row(Modifier.padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(LifeColors.Success))
+                        Text("Signed in · $accountName", color = LifeColors.TextMuted, fontSize = 11.sp, maxLines = 1)
+                    }
+                }
             }
         }
 

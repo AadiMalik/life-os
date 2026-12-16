@@ -37,4 +37,5 @@
 - Icons: `core/ui/LifeIcons.kt` turns the design's line icons (Lucide style) into Compose vectors. Used on profession tiles, quick actions, the bottom bar, and the AI orb (sparkle instead of the star placeholder).
 - Settings: Language (Phone / English / اردو) saved in SharedPreferences via `LanguageStore`, applied in `MainActivity.attachBaseContext` (Urdu also sets RTL); the screen restarts on change. Elder mode (DataStore) scales all text 1.3x via `ElderScale`, capped at 2x; Home quick actions switch to a 2x2 grid for big text. `GlassCard` now fills the width. Tests: `DisplaySettingsTest`, `home_elder` screenshot.
 - Language switch has little visible effect until strings move to `strings.xml` (backlog: Urdu translations).
-- Next: ask to sign up after onboarding, and show the signed-in name on Home.
+- Sign-up prompt: one-time `WelcomeScreen` after onboarding (benefits of a free account; "Create free account" opens Account over Home, "Maybe later" goes Home). Skipped automatically when already signed in. Stored as `signup_asked` in DataStore. Home shows "Signed in · name" under the profession. Screenshots: `welcome`, `home_signed_in`.
+- Next: delete account and all server data from Settings.

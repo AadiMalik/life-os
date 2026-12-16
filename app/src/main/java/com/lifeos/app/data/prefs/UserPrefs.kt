@@ -11,13 +11,21 @@ import kotlinx.coroutines.flow.map
 
 private val Context.dataStore by preferencesDataStore("user_prefs")
 
-data class UserProfile(val name: String, val profession: Profession, val onboarded: Boolean, val elderMode: Boolean = false)
+data class UserProfile(
+    val name: String,
+    val profession: Profession,
+    val onboarded: Boolean,
+    val elderMode: Boolean = false,
+    /** True once the one-time "create a free account?" screen was shown (or skipped). */
+    val signupAsked: Boolean = true,
+)
 
 class UserPrefs(private val context: Context) {
     private val nameKey = stringPreferencesKey("name")
     private val professionKey = stringPreferencesKey("profession")
     private val onboardedKey = booleanPreferencesKey("onboarded")
     private val elderKey = booleanPreferencesKey("elder_mode")
+    private val signupAskedKey = booleanPreferencesKey("signup_asked")
 
     val profile: Flow<UserProfile> = context.dataStore.data.map {
         UserProfile(
@@ -25,6 +33,7 @@ class UserPrefs(private val context: Context) {
             profession = Profession.fromKey(it[professionKey]),
             onboarded = it[onboardedKey] ?: false,
             elderMode = it[elderKey] ?: false,
+            signupAsked = it[signupAskedKey] ?: false,
         )
     }
 
@@ -38,5 +47,9 @@ class UserPrefs(private val context: Context) {
 
     suspend fun setElderMode(enabled: Boolean) {
         context.dataStore.edit { it[elderKey] = enabled }
+    }
+
+    suspend fun markSignupAsked() {
+        context.dataStore.edit { it[signupAskedKey] = true }
     }
 }

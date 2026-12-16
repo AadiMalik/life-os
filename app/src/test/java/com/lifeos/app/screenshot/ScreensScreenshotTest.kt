@@ -41,6 +41,7 @@ import com.lifeos.app.core.ui.Tab
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.prefs.UserProfile
+import com.lifeos.app.feature.account.WelcomeScreen
 import com.lifeos.app.feature.assistant.AssistantScreen
 import com.lifeos.app.feature.chat.ChatsScreen
 import com.lifeos.app.feature.health.HealthScreen
@@ -134,6 +135,14 @@ class ScreensScreenshotTest {
 
     @Test fun settings() = shoot("settings") {
         Frame(Profession.Student) { SettingsScreen(container, profile(Profession.Student), onBack = {}, onAccount = {}) }
+    }
+
+    @Test fun welcome() = shoot("welcome") {
+        Frame(Profession.Teacher) { WelcomeScreen(profile(Profession.Teacher), onCreateAccount = {}, onLater = {}) }
+    }
+
+    @Test fun homeSignedIn() = shoot("home_signed_in") {
+        Frame(Profession.Engineer, Tab.Home) { HomeScreen(profile(Profession.Engineer), onNavigate = {}, accountName = "Ayesha Khan") }
     }
 
     /** Elder mode: the same Home with bigger text. */

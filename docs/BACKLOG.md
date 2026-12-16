@@ -22,7 +22,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Icons (found in screenshots): profession tiles show empty squares; quick-action chips have no icons; the AI orb uses a star placeholder. Draw proper icons per the design
 - [x] Settings: language and elder-mode switches
 - [x] Account screen: email sign-up / sign-in, password reset, Continue with Google (Firebase Auth, switches on with google-services.json)
-- [ ] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
+- [x] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
 - [ ] Delete account and all server data from Settings
 - [ ] Home profession card shows real data (next dose, next bill, next appointment)
 - [ ] Today timeline on Home (medicines, bills, reminders)

@@ -4,6 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lifeos.app.feature.account.WelcomeScreen
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -30,19 +36,39 @@ object Routes {
     const val Scan = "scan"
     const val Settings = "settings"
     const val Account = "account"
+    const val Welcome = "welcome"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
+    val account by container.auth.currentUser.collectAsStateWithLifecycle(initialValue = null)
+    val scope = rememberCoroutineScope()
+    // Decided once: the one-time sign-up question comes first if it was never shown.
+    val start = remember { if (profile.signupAsked) Tab.Home.route else Routes.Welcome }
+    // Already signed in (for example on a reinstall): no need to ask.
+    LaunchedEffect(account) {
+        if (account != null && !profile.signupAsked) container.prefs.markSignupAsked()
+    }
     Box(Modifier.fillMaxSize()) {
         ProfessionBackground(profile.profession)
-        NavHost(nav, startDestination = Tab.Home.route) {
-            composable(Tab.Home.route) { HomeScreen(profile, onNavigate = { nav.go(it) }) }
+        NavHost(nav, startDestination = start) {
+            composable(Routes.Welcome) {
+                val leave = { openAccount: Boolean ->
+                    scope.launch { container.prefs.markSignupAsked() }
+                    nav.navigate(Tab.Home.route) { popUpTo(Routes.Welcome) { inclusive = true } }
+                    if (openAccount) nav.navigate(Routes.Account)
+                }
+                LaunchedEffect(account) { if (account != null) leave(false) }
+                WelcomeScreen(profile, onCreateAccount = { leave(true) }, onLater = { leave(false) })
+            }
+            composable(Tab.Home.route) {
+                HomeScreen(profile, onNavigate = { nav.go(it) }, accountName = account?.let { it.name ?: it.email })
+            }
             composable(Tab.Health.route) { HealthScreen(container) }
             composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
             composable(Tab.Things.route) { ThingsScreen() }
