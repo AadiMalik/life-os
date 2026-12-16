@@ -49,6 +49,11 @@ export class Store {
       );
       CREATE INDEX IF NOT EXISTS messages_to ON messages(to_uid, sent_at);
       CREATE INDEX IF NOT EXISTS messages_age ON messages(sent_at);
+      CREATE TABLE IF NOT EXISTS media (
+        id TEXT PRIMARY KEY, owner_uid TEXT NOT NULL, size INTEGER NOT NULL, created_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS media_age ON media(created_at);
+      CREATE INDEX IF NOT EXISTS media_owner ON media(owner_uid);
     `);
   }
 
@@ -150,6 +155,29 @@ export class Store {
   /** The 7-day rule: deletes every message older than [KEEP_MS], delivered or not. */
   deleteExpired(now: number): number {
     return Number(this.db.prepare('DELETE FROM messages WHERE sent_at < ?').run(now - KEEP_MS).changes);
+  }
+
+  addMedia(id: string, owner: string, size: number, now: number) {
+    this.db.prepare('INSERT INTO media (id, owner_uid, size, created_at) VALUES (?, ?, ?, ?)').run(id, owner, size, now);
+  }
+
+  media(id: string): { id: string; owner: string; size: number; createdAt: number } | undefined {
+    const r = this.db.prepare('SELECT * FROM media WHERE id = ?').get(id) as Record<string, unknown> | undefined;
+    return r && { id: r.id as string, owner: r.owner_uid as string, size: Number(r.size), createdAt: Number(r.created_at) };
+  }
+
+  /** Bytes a user uploaded in the last 7 days (their share of the disk). */
+  mediaBytes(owner: string): number {
+    return Number((this.db.prepare('SELECT COALESCE(SUM(size), 0) AS n FROM media WHERE owner_uid = ?').get(owner) as { n: number }).n);
+  }
+
+  /** Removes media rows older than 7 days and returns their ids, so the files can be deleted. */
+  expireMedia(now: number): string[] {
+    return this.tx(() => {
+      const ids = (this.db.prepare('SELECT id FROM media WHERE created_at < ?').all(now - KEEP_MS) as { id: string }[]).map((r) => r.id);
+      this.db.prepare('DELETE FROM media WHERE created_at < ?').run(now - KEEP_MS);
+      return ids;
+    });
   }
 }
 

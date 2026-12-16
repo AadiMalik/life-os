@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — 7-day deletion job for messages and media; storage lifecycle rule
+- **Task:** Phase 5 — server delete-account endpoint; replace `NoServerYet` in the app
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

@@ -80,9 +80,33 @@ test('bad sockets: no hello, bad token, unknown recipient', async () => {
   a.close();
 });
 
-test('the 7-day sweep deletes old messages', async () => {
+test('media: upload encrypted bytes, download them, size limit', async () => {
+  const auth = { authorization: `Bearer ${await r.token('amir')}` };
+  const bytes = Buffer.from(Array.from({ length: 5000 }, (_, i) => i % 256));
+  const up = await fetch(r.base + '/v1/media', { method: 'POST', headers: { ...auth, 'content-type': 'application/octet-stream' }, body: bytes });
+  const { id, size } = await up.json() as { id: string; size: number };
+  assert.equal(size, 5000);
+  const down = await fetch(`${r.base}/v1/media/${id}`, { headers: { authorization: `Bearer ${await r.token('bano')}` } });
+  assert.deepEqual(Buffer.from(await down.arrayBuffer()), bytes);
+  assert.equal((await fetch(`${r.base}/v1/media/${id}`)).status, 401);
+  const big = await fetch(r.base + '/v1/media', { method: 'POST', headers: { ...auth, 'content-length': String(26 * 1024 * 1024) }, body: Buffer.alloc(10) }).catch(() => null);
+  assert.ok(big === null || big.status === 413);
+  assert.equal((await fetch(r.base + '/v1/media', { method: 'POST', headers: auth, body: Buffer.alloc(0) })).status, 400);
+});
+
+test('the 7-day sweep deletes old messages and files', async () => {
   r.app.store.enqueue('amir', 'bano', 'old', b64('old'), r.clock.t);
+  const auth = { authorization: `Bearer ${await r.token('amir')}` };
+  const { id } = await (await fetch(r.base + '/v1/media', { method: 'POST', headers: auth, body: Buffer.from('enc') })).json() as { id: string };
+  const { readdirSync, writeFileSync, utimesSync } = await import('node:fs');
+  const stray = `${r.media.dir}/stray-upload`;
+  writeFileSync(stray, 'x');
+  utimesSync(stray, new Date(0), new Date(0));
   r.clock.t += 8 * 24 * 3600 * 1000;
-  assert.ok(r.app.cleanup() >= 1);
+  const swept = r.app.cleanup();
+  assert.ok(swept.messages >= 1 && swept.media >= 1);
   assert.equal(r.app.store.pending('bano').length, 0);
+  assert.equal(r.app.store.media(id), undefined);
+  assert.equal(readdirSync(r.media.dir).length, 0);
+  assert.equal((await fetch(`${r.base}/v1/media/${id}`, { headers: auth })).status, 404);
 });

@@ -26,7 +26,7 @@ FIREBASE_PROJECT_ID=chat-box-d33c0 npm start
 ```
 
 Settings (environment variables): `FIREBASE_PROJECT_ID` (required), `PORT` (8080),
-`DB_PATH` (`data/life-os.db`). Put it behind HTTPS (a reverse proxy such as Caddy) in production.
+`DB_PATH` (`data/life-os.db`), `MEDIA_DIR` (`data/media`). Put it behind HTTPS (a reverse proxy such as Caddy) in production.
 
 ## API
 
@@ -42,6 +42,8 @@ keys and message bodies are base64.
 | `POST /v1/keys/one-time` `{oneTimePreKeys}` | Adds one-time prekeys (up to 100 a call, 200 kept) |
 | `GET /v1/keys/:uid` | Another user's key bundle; each one-time prekey is handed out once |
 | `GET /v1/users/:uid` | `{uid, name}` |
+| `POST /v1/media` (raw encrypted bytes) | `{id, size, expiresAt}`; up to 25 MB a file, 1 GB per user at a time |
+| `GET /v1/media/:id` | The encrypted bytes (any signed-in user with the id; the key travels inside the message) |
 | `POST /v1/contacts/match` `{emailHashes: [sha256 hex]}` | `{matches: [{emailHash, uid, name}]}`, up to 1000 hashes, 20 calls an hour |
 
 ### WebSocket `/v1/ws`
@@ -57,3 +59,20 @@ keys and message bodies are base64.
    Close codes: 4001 no hello, 4003 sign-in not valid.
 
 Limits: message body 96 KB (photos and files go through media upload), 120 messages a minute.
+
+## The 7-day rule
+
+Every hour (and at start) the server deletes:
+
+- messages older than 7 days, delivered or not (delivered ones are already gone: the
+  recipient's ack deletes them at once);
+- media files older than 7 days, and any file left without a record (an upload cut off
+  half-way) after a day.
+
+Media live on the server's own disk, so this sweep *is* the storage lifecycle rule. If you
+later move media to object storage (S3, Cloudflare R2, Backblaze B2), also add a bucket
+lifecycle rule as a second safety net, e.g. for S3 / R2:
+
+```json
+{ "Rules": [{ "ID": "delete-after-7-days", "Status": "Enabled", "Filter": { "Prefix": "" }, "Expiration": { "Days": 7 } }] }
+```

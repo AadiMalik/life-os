@@ -2,13 +2,22 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { WebSocketServer, WebSocket, type RawData } from 'ws';
 import { bearer, type Identity, type Verifier } from './auth.ts';
 import { RateLimit } from './limits.ts';
-import { Store, type Envelope, type OneTimeKey } from './store.ts';
+import { MediaFiles } from './media.ts';
+import { DAY_MS, Store, type Envelope, type OneTimeKey } from './store.ts';
+import { randomUUID } from 'node:crypto';
 import { BODY_LEN, isB64, isClientId, isHash, isKeyId, isUid, KEY_LEN, SIG_LEN } from './validate.ts';
 
-export type AppOptions = { store: Store; verify: Verifier; now?: () => number; log?: (msg: string) => void };
+export type AppOptions = { store: Store; verify: Verifier; media: MediaFiles; now?: () => number; log?: (msg: string) => void };
+
+/** One encrypted photo, video, voice note or file. */
+export const MAX_MEDIA = 25 * 1024 * 1024;
+/** What one user may have stored at a time (everything goes after 7 days). */
+export const MEDIA_QUOTA = 1024 * 1024 * 1024;
+
+export type Swept = { messages: number; media: number };
 
 /** The whole service: JSON over HTTPS for keys, contacts and profile; one WebSocket per phone for messages. */
-export type App = { server: Server; store: Store; cleanup: () => number; close: () => Promise<void> };
+export type App = { server: Server; store: Store; cleanup: () => Swept; close: () => Promise<void> };
 
 class HttpError extends Error {
   readonly status: number;
@@ -17,9 +26,11 @@ class HttpError extends Error {
 
 const MAX_JSON = 256 * 1024;
 const HELLO_TIMEOUT_MS = 10_000;
+/** Written straight to the response (a media download). */
+const STREAMED = Symbol('streamed');
 
 export function createApp(opts: AppOptions): App {
-  const { store, verify } = opts;
+  const { store, verify, media } = opts;
   const now = opts.now ?? Date.now;
   const log = opts.log ?? (() => {});
   /** Open sockets per user (a user may have the app open on more than one phone). */
@@ -27,6 +38,7 @@ export function createApp(opts: AppOptions): App {
   const sendLimit = new RateLimit(120, 60_000);
   const matchLimit = new RateLimit(20, 60 * 60_000);
   const bundleLimit = new RateLimit(60, 60 * 60_000);
+  const uploadLimit = new RateLimit(300, 60 * 60_000);
 
   async function identity(req: IncomingMessage): Promise<Identity> {
     const token = bearer(req.headers.authorization);
@@ -111,6 +123,26 @@ export function createApp(opts: AppOptions): App {
       if (!u) throw new HttpError(404, 'no such user');
       return { uid: u.uid, name: u.name };
     }
+    if (path === '/v1/media' && method === 'POST') {
+      const declared = Number(req.headers['content-length'] ?? 0);
+      if (declared > MAX_MEDIA) throw new HttpError(413, 'up to 25 MB a file');
+      if (!uploadLimit.take(me.uid, now())) throw new HttpError(429, 'slow down');
+      if (store.mediaBytes(me.uid) + declared > MEDIA_QUOTA) throw new HttpError(413, 'storage full for now; files are deleted after 7 days');
+      const id = randomUUID();
+      const size = await media.save(id, req, MAX_MEDIA);
+      if (size < 0) { req.destroy(); throw new HttpError(413, 'up to 25 MB a file'); }
+      if (size === 0) { media.remove(id); throw new HttpError(400, 'empty file'); }
+      store.addMedia(id, me.uid, size, now());
+      return { id, size, expiresAt: now() + 7 * DAY_MS };
+    }
+    const mediaMatch = /^\/v1\/media\/([0-9a-f-]{36})$/.exec(path);
+    if (mediaMatch && method === 'GET') {
+      const m = store.media(mediaMatch[1]);
+      if (!m) throw new HttpError(404, 'gone (files are kept 7 days)');
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-length': m.size, 'cache-control': 'no-store' });
+      media.open(m.id).on('error', () => res.destroy()).pipe(res);
+      return STREAMED;
+    }
     if (path === '/v1/contacts/match' && method === 'POST') {
       const b = await json(req);
       const hashes = b.emailHashes;
@@ -123,9 +155,9 @@ export function createApp(opts: AppOptions): App {
 
   const server = createServer((req, res) => {
     route(req, res).then(
-      (body) => send(res, 200, body),
+      (body) => { if (body !== STREAMED) send(res, 200, body); },
       (e: unknown) => {
-        if (e instanceof HttpError) send(res, e.status, { error: e.message });
+        if (e instanceof HttpError) { if (!res.headersSent && !res.destroyed) send(res, e.status, { error: e.message }); }
         else { log(`error ${req.method} ${req.url}: ${(e as Error)?.stack ?? e}`); send(res, 500, { error: 'server error' }); }
       },
     );
@@ -194,7 +226,13 @@ export function createApp(opts: AppOptions): App {
   return {
     server,
     store,
-    cleanup: () => store.deleteExpired(now()),
+    cleanup: () => {
+      const messages = store.deleteExpired(now());
+      const gone = store.expireMedia(now());
+      for (const id of gone) media.remove(id);
+      media.removeStray((id) => store.media(id) !== undefined, now() - DAY_MS);
+      return { messages, media: gone.length };
+    },
     close: () => new Promise<void>((resolve) => {
       for (const ws of wss.clients) ws.terminate();
       wss.close();
