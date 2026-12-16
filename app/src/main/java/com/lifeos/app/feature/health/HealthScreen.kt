@@ -60,6 +60,11 @@ import com.lifeos.app.domain.MemberForm
 import com.lifeos.app.domain.FormProblem
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.data.db.Vital
+import com.lifeos.app.domain.VitalType
+import com.lifeos.app.domain.Vitals
+import com.lifeos.app.feature.vitals.at
+import com.lifeos.app.feature.vitals.label
 import com.lifeos.app.core.ui.LifeIcons
 import com.lifeos.app.feature.records.dayLabel
 import androidx.compose.ui.platform.LocalConfiguration
@@ -75,7 +80,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.style.TextDirection
 
 @Composable
-fun HealthScreen(container: AppContainer, onOpenRecords: (Long) -> Unit = {}) {
+fun HealthScreen(container: AppContainer, onOpenRecords: (Long) -> Unit = {}, onOpenVitals: (Long) -> Unit = {}) {
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
     val p = LocalProfession.current
@@ -155,6 +160,7 @@ fun HealthScreen(container: AppContainer, onOpenRecords: (Long) -> Unit = {}) {
 
         state.selected?.let { m -> MemberCard(m) { editingMember = m } }
 
+        state.selected?.let { m -> VitalsCard(state.vitals) { onOpenVitals(m.id) } }
         state.selected?.let { m -> RecordsCard(state.records) { onOpenRecords(m.id) } }
         Spacer(Modifier.height(110.dp))
     }
@@ -340,5 +346,37 @@ private fun RecordsCard(records: List<MedicalRecord>, onOpen: () -> Unit) {
             }
             Text(stringResource(R.string.see_all), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
         }
+    }
+}
+
+/** Latest sugar, blood pressure and weight; the card opens the charts. */
+@Composable
+private fun VitalsCard(vitals: List<Vital>, onOpen: () -> Unit) {
+    val p = LocalProfession.current
+    val locale = LocalConfiguration.current.locales[0]
+    GlassCard(onClick = onOpen) {
+        SectionLabel(stringResource(R.string.vitals))
+        if (vitals.isEmpty()) {
+            Text(stringResource(R.string.vitals_empty), color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        } else {
+            val fmt = remember(locale) { java.time.format.DateTimeFormatter.ofPattern("d MMM", locale) }
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                VitalType.entries.forEach { t ->
+                    val latest = vitals.firstOrNull { it.type == t.name }
+                    Column(Modifier.weight(1f)) {
+                        Text(t.label(), color = LifeColors.TextMuted, fontSize = 12.sp)
+                        Text(
+                            latest?.let { Vitals.format(t, it.value, it.value2) } ?: "—",
+                            style = TimeText, color = LifeColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            latest?.let { "${t.unit} · ${it.at().format(fmt)}" } ?: t.unit,
+                            color = LifeColors.TextFaint, fontSize = 11.sp, maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.vitals_open), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
     }
 }

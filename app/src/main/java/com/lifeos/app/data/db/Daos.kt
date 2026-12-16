@@ -89,3 +89,15 @@ interface RecordDao {
     @Query("DELETE FROM medical_records WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+@Dao
+interface VitalDao {
+    @Query("SELECT * FROM vitals WHERE memberId = :memberId ORDER BY takenAtMillis DESC")
+    fun observeForMember(memberId: Long): Flow<List<Vital>>
+
+    @Insert
+    suspend fun insert(vital: Vital): Long
+
+    @Query("DELETE FROM vitals WHERE id = :id")
+    suspend fun delete(id: Long)
+}

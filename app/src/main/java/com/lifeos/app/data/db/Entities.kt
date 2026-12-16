@@ -75,3 +75,22 @@ data class MedicalRecord(
     val note: String = "",
     val addedAtMillis: Long,
 )
+
+/** One reading: blood sugar, blood pressure (value = systolic, value2 = diastolic) or weight. */
+@Entity(
+    tableName = "vitals",
+    foreignKeys = [ForeignKey(FamilyMember::class, ["id"], ["memberId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index(value = ["memberId", "type", "takenAtMillis"])],
+)
+data class Vital(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val memberId: Long,
+    /** A [com.lifeos.app.domain.VitalType] name. */
+    val type: String,
+    val value: Double,
+    val value2: Double? = null,
+    /** For sugar: a [com.lifeos.app.domain.SugarTiming] name. */
+    val timing: String? = null,
+    val takenAtMillis: Long,
+    val note: String = "",
+)

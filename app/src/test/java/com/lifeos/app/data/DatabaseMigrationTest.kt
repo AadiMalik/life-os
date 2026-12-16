@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.lifeos.app.data.db.LifeOsDatabase
 import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.data.db.Vital
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -44,7 +45,7 @@ class DatabaseMigrationTest {
         }
     }
 
-    @Test fun version1To2KeepsData() {
+    @Test fun version1OpensAsLatestAndKeepsData() {
         createVersion1()
         val db = Room.databaseBuilder(context, LifeOsDatabase::class.java, name).allowMainThreadQueries().build()
         runBlocking {
@@ -53,8 +54,9 @@ class DatabaseMigrationTest {
             // The new table works.
             db.recordDao().insert(MedicalRecord(memberId = 1, title = "CBC", kind = "Report", date = "2026-12-10", fileName = "a.png", mimeType = "image/png", addedAtMillis = 0))
             assertEquals(1, db.recordDao().get(1)!!.memberId)
+            db.vitalDao().insert(Vital(memberId = 1, type = "Sugar", value = 132.0, takenAtMillis = 0))
         }
-        assertEquals(2, db.openHelper.readableDatabase.version)
+        assertEquals(3, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

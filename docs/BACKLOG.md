@@ -41,7 +41,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Stock count decreases when taken; refill reminder (`MedicineSchedule.needsRefill`)
 - [ ] Caregiver mode: notify chosen family member's phone when a dose is missed (needs chat backend)
 - [x] Medical record: attach images/PDFs to a member, date-wise list, viewer
-- [ ] Vitals log (sugar, BP, weight) with trend chart
+- [x] Vitals log (sugar, BP, weight) with trend chart
 - [ ] Appointments with reminders
 - [ ] Children: vaccination schedule (Pakistan EPI) and growth record
 - [ ] Emergency card screen + lock-screen notification; SOS sends SMS with location to chosen contacts

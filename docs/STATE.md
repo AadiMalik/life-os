@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 2 — Vitals log (sugar, BP, weight) with trend chart
+- **Task:** Phase 2 — Appointments with reminders
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

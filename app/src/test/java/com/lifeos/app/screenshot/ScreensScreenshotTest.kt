@@ -40,6 +40,10 @@ import com.lifeos.app.core.ui.ProfessionBackground
 import com.lifeos.app.core.ui.Tab
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.data.db.Vital
+import com.lifeos.app.domain.VitalType
+import com.lifeos.app.feature.vitals.VitalsScreen
+import java.time.LocalDateTime
 import com.lifeos.app.feature.records.RecordViewerScreen
 import com.lifeos.app.feature.records.RecordsScreen
 import android.graphics.Bitmap
@@ -177,6 +181,30 @@ class ScreensScreenshotTest {
     @Test fun recordViewer() {
         val (_, cbc) = seedRecords()
         shoot("record_viewer", waitFor = "Blood test") { Frame(Profession.Homemaker) { RecordViewerScreen(container, cbc, onBack = {}) } }
+    }
+
+    private fun seedVitals(): Long = runBlocking {
+        val db = container.database
+        val abbu = db.familyDao().insert(FamilyMember(name = "Abbu", relation = "Father"))
+        val now = LocalDateTime.now()
+        val zone = java.time.ZoneId.systemDefault()
+        fun at(daysAgo: Long, h: Int) = now.minusDays(daysAgo).withHour(h).withMinute(10).atZone(zone).toInstant().toEpochMilli()
+        val sugar = listOf(148, 141, 152, 139, 135, 144, 131, 128, 137, 126, 133, 124, 129, 121, 126)
+        sugar.forEachIndexed { i, v -> db.vitalDao().insert(Vital(memberId = abbu, type = "Sugar", value = v.toDouble(), timing = "Fasting", takenAtMillis = at(28L - i * 2, 7))) }
+        val bp = listOf(142 to 92, 138 to 90, 140 to 88, 134 to 86, 136 to 88, 131 to 84, 128 to 83, 130 to 82, 126 to 80, 127 to 81)
+        bp.forEachIndexed { i, (s, d) -> db.vitalDao().insert(Vital(memberId = abbu, type = "BloodPressure", value = s.toDouble(), value2 = d.toDouble(), takenAtMillis = at(27L - i * 3, 20))) }
+        listOf(78.4, 78.0, 77.6, 77.1).forEachIndexed { i, w -> db.vitalDao().insert(Vital(memberId = abbu, type = "Weight", value = w, takenAtMillis = at(21L - i * 7, 8))) }
+        abbu
+    }
+
+    @Test fun vitalsSugar() {
+        val abbu = seedVitals()
+        shoot("vitals_sugar", waitFor = "Average") { Frame(Profession.Doctor) { VitalsScreen(container, abbu, onBack = {}) } }
+    }
+
+    @Test fun vitalsBloodPressure() {
+        val abbu = seedVitals()
+        shoot("vitals_bp", waitFor = "Average") { Frame(Profession.Business) { VitalsScreen(container, abbu, onBack = {}, initialType = VitalType.BloodPressure) } }
     }
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }
