@@ -1,0 +1,32 @@
+# One small VPS: the chat server behind Caddy, which gets and renews the HTTPS certificate.
+# Copy .env.example to .env, fill it in, then: docker compose up -d --build
+services:
+  server:
+    build: .
+    restart: unless-stopped
+    environment:
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?set FIREBASE_PROJECT_ID in .env}
+    volumes:
+      - lifeos-data:/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - server
+
+volumes:
+  lifeos-data:
+  caddy-data:
+  caddy-config:

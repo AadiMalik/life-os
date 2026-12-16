@@ -72,7 +72,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [ ] Backup / restore to the user's Google Drive
 - [ ] Invite contacts who are not on Life OS
 - [ ] Optional "Open in WhatsApp / Meet" buttons (plain intents, no integration)
-- [ ] Deployment guide for the server (one VPS, Docker Compose)
+- [x] Deployment guide for the server (one VPS, Docker Compose)
 
 ## Phase 6 — Calls
 - [ ] WebRTC voice and video calls, signalling over the chat server

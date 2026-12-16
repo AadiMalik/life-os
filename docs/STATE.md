@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — deployment guide for the server (one VPS, Docker Compose)
+- **Task:** Phase 5 — App: chat list, threads, text, photos, video, voice notes, files, groups
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —
@@ -30,3 +30,6 @@ Update it when you start a task, after each meaningful step, and before you end.
   the phone, wait for the notification, press Taken, then open Health and see it ticked.
 - Please check on a phone: Health > "Share medical history (PDF)" and open the PDF.
 - Please check on a phone: Home > Scan, photograph a bill on a table, see the corners found.
+- When you want chat: put the chat server online with `docs/DEPLOY-SERVER.md` (free on Oracle
+  Cloud + DuckDNS), then add the GitHub Actions variable `LIFEOS_CHAT_SERVER` with its https
+  address. Until then the app works fully offline and chat shows that it is not connected.

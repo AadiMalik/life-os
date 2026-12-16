@@ -1,0 +1,8 @@
+# HTTPS for the chat server; WebSockets (/v1/ws) pass through as they are.
+{$DOMAIN} {
+	encode gzip
+	request_body /v1/media {
+		max_size 26MB
+	}
+	reverse_proxy server:8080
+}

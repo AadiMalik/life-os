@@ -46,6 +46,9 @@ jobs:
       - name: Unit tests, screenshots and debug APK
         # recordRoborazziDebug runs every unit test and saves the screen pictures.
         run: ./gradlew --no-daemon recordRoborazziDebug assembleDebug
+        env:
+          # The chat server's address (docs/DEPLOY-SERVER.md); empty until it is set.
+          LIFEOS_CHAT_SERVER: ${{ vars.LIFEOS_CHAT_SERVER }}
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots
