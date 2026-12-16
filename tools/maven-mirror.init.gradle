@@ -1,0 +1,24 @@
+// Use Google's copy of Maven Central when Maven Central itself refuses this machine
+// (HTTP 429 "Too Many Requests" from repo.maven.apache.org / repo1.maven.org).
+// Usage: ./gradlew --init-script tools/maven-mirror.init.gradle <tasks>
+// CI does not need it.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories { maven { url mirror } }
+    settings.dependencyResolutionManagement.repositories { maven { url mirror } }
+}
+
+settingsEvaluated { settings ->
+    [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repos ->
+        def m = repos.find { it instanceof MavenArtifactRepository && it.url.toString() == mirror }
+        if (m != null) { repos.remove(m); repos.add(0, m) }
+    }
+}
+
+allprojects {
+    tasks.withType(Test).configureEach {
+        // Robolectric downloads Android jars itself at test time.
+        systemProperty 'robolectric.dependency.repo.url', mirror
+    }
+}

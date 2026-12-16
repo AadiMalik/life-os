@@ -9,7 +9,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Product docs: PRD, architecture, backlog, design files in `docs/design/`
 - [x] GitHub Actions: build, unit tests, debug APK artifact
 - [x] Bundle fonts (Sora for headings, Inter for body) and apply typography
-- [ ] Screenshot tests for key screens (Roborazzi or Paparazzi) so the UI can be checked without a device
+- [x] Screenshot tests for key screens (Roborazzi or Paparazzi) so the UI can be checked without a device
 - [ ] App icon and splash screen (placeholder until branding)
 
 ## Phase 1 — Profile, themes, home
@@ -18,6 +18,8 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Bottom bar with glowing AI orb as the main button
 - [x] Home: greeting, AI card, profession card, quick actions, offline note
 - [x] Settings screen: change name and profession (opens from the Home avatar)
+- [ ] Readability (found in screenshots): background lines and shapes show through text cards (Doctor ECG line, Business candles on Chats). Make glass cards more solid or blur behind them; keep motifs away from text
+- [ ] Icons (found in screenshots): profession tiles show empty squares; quick-action chips have no icons; the AI orb uses a star placeholder. Draw proper icons per the design
 - [ ] Settings: language and elder-mode switches
 - [x] Account screen: email sign-up / sign-in, password reset, Continue with Google (Firebase Auth, switches on with google-services.json)
 - [ ] Ask to sign up after onboarding (skippable), and show the signed-in name on Home

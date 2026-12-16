@@ -27,4 +27,8 @@
 - Firebase: `app/google-services.json` now has the Android and web OAuth clients; email and Google sign-in are on.
 - CI was failing at `android-actions/setup-android@v3` on every push, so Releases stayed empty. Removed that step (the runner has the SDK) and moved to checkout/setup-java v5.
 - Fonts: bundled Sora (600/700/800) and Inter (400–700) in `res/font` (OFL, licences in `docs/licenses/`). `LifeTypography` in `core/theme/Type.kt`; big bold titles use Sora, text fields use `FieldText`.
-- Next: screenshot tests, then app icon and splash.
+- Screenshot tests: Robolectric 4.14.1 + Roborazzi 1.44.0. `ScreensScreenshotTest` draws Home for all 6 professions plus Health (with sample medicines), Assistant, Profile, Settings, Chats, Things and Scan. Pictures (half size) are in `docs/screenshots/` and shown in the README; CI records them on every build and uploads them as the `screenshots` artifact. 38 unit tests pass.
+- Account screen has no screenshot yet (it needs Firebase); add one when it gets a fake auth.
+- Maven Central blocked this cloud machine with HTTP 429; `tools/maven-mirror.init.gradle` switches local builds to Google's mirror (see CLAUDE.md).
+- Found in the screenshots and added to the backlog: background shapes show through text cards; missing icons on profession tiles, quick actions and the AI orb.
+- Next: app icon and splash screen.

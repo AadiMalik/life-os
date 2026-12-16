@@ -20,3 +20,17 @@ Requires JDK 17+ and the Android SDK (platform 35).
 
 The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 Every push also builds it on GitHub Actions; download it from the run's artifacts.
+
+## Screenshots
+
+Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), so they always match the code.
+
+| Home · Doctor | Home · Engineer | Home · Homemaker | Health | Life AI |
+|---|---|---|---|---|
+| ![](docs/screenshots/home_doctor.png) | ![](docs/screenshots/home_engineer.png) | ![](docs/screenshots/home_homemaker.png) | ![](docs/screenshots/health.png) | ![](docs/screenshots/assistant.png) |
+
+| Home · Student | Home · Business | Home · Teacher | Profile | Settings |
+|---|---|---|---|---|
+| ![](docs/screenshots/home_student.png) | ![](docs/screenshots/home_business.png) | ![](docs/screenshots/home_teacher.png) | ![](docs/screenshots/onboarding.png) | ![](docs/screenshots/settings.png) |
+
+More in [`docs/screenshots/`](docs/screenshots/).

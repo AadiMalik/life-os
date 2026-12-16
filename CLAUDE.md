@@ -32,6 +32,18 @@ The SDK lives at `/opt/android-sdk` (installed by the environment's setup
 script). `local.properties` must contain `sdk.dir=/opt/android-sdk`; it is git-ignored,
 so create it if missing.
 
+## Screenshot tests
+
+`app/src/test/.../screenshot/ScreensScreenshotTest.kt` draws the key screens with
+Robolectric + Roborazzi (no phone needed). `testDebugUnitTest` checks they draw;
+`./gradlew --no-daemon recordRoborazziDebug` saves PNGs to `docs/screenshots/`.
+After changing a screen, re-record, look at the pictures, and commit them.
+Add a test there for every new screen.
+
+If Maven Central answers HTTP 429 (it sometimes blocks cloud machines), add
+`--init-script tools/maven-mirror.init.gradle` to the Gradle command: it uses
+Google's copy of Maven Central for Gradle and for Robolectric's own downloads.
+
 ## Sign-in
 
 Firebase Auth (email/password + Google). It switches on only when

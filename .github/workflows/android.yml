@@ -22,8 +22,13 @@ jobs:
       - name: Point Gradle at the runner's Android SDK
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - uses: gradle/actions/setup-gradle@v4
-      - name: Unit tests and debug APK
-        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - name: Unit tests, screenshots and debug APK
+        # recordRoborazziDebug runs every unit test and saves the screen pictures.
+        run: ./gradlew --no-daemon recordRoborazziDebug assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots/*.png
       - name: Name the APK
         run: cp app/build/outputs/apk/debug/app-debug.apk life-os-build-${{ github.run_number }}.apk
       - uses: actions/upload-artifact@v4

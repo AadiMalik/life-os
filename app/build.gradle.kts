@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.roborazzi)
 }
 
 // Firebase (sign-in) is switched on once the owner adds app/google-services.json.
@@ -50,6 +51,15 @@ android {
     buildFeatures {
         compose = true
     }
+    testOptions {
+        // Robolectric needs the app's resources (fonts, strings) to draw screens in unit tests.
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+// Screenshot tests: `./gradlew recordRoborazziDebug` draws every key screen into docs/screenshots/.
+roborazzi {
+    outputDir.set(rootProject.file("docs/screenshots"))
 }
 
 ksp {
@@ -84,4 +94,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }
