@@ -39,5 +39,8 @@ class DoseAlarmPlanTest {
         assertTrue(c > 0)
         assertNotEquals(c, DoseAlarmPlan.snoozeCode(c))
         assertTrue(DoseAlarmPlan.snoozeCode(0) < 0)
+        val lowestSnooze = DoseAlarmPlan.snoozeCode(DoseAlarmPlan.requestCode(999_999, LocalTime.of(23, 59)))
+        assertTrue(DoseAlarmPlan.refillCode(1) < lowestSnooze)
+        assertTrue(DoseAlarmPlan.refillCode(499_999_999) < lowestSnooze)
     }
 }

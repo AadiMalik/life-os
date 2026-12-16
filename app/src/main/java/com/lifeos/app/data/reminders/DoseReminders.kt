@@ -19,6 +19,9 @@ import com.lifeos.app.MainActivity
 import com.lifeos.app.R
 import com.lifeos.app.data.db.DoseLog
 import com.lifeos.app.data.db.LifeOsDatabase
+import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.domain.RefillAlert
+import androidx.room.withTransaction
 import com.lifeos.app.domain.AlarmSlot
 import com.lifeos.app.domain.DoseAlarmPlan
 import com.lifeos.app.domain.MedicineSchedule
@@ -122,9 +125,60 @@ class DoseReminders(
     private fun localized(locale: Locale): Context =
         context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
 
-    suspend fun markTaken(medicineId: Long, time: LocalTime, date: LocalDate) {
-        db().medicineDao().logDose(DoseLog(medicineId = medicineId, date = date.toString(), time = time.toString(), takenAtMillis = System.currentTimeMillis()))
+    /**
+     * Saves a dose as taken (from the app or the notification), uses one tablet, clears the
+     * reminder, and warns when the medicine is running low. Taking the same dose twice does nothing.
+     */
+    suspend fun takeDose(medicineId: Long, time: LocalTime, date: LocalDate) {
+        val database = db()
+        val dao = database.medicineDao()
+        var alert: Pair<Medicine, RefillAlert>? = null
+        database.withTransaction {
+            val before = dao.get(medicineId)
+            val added = dao.logDose(DoseLog(medicineId = medicineId, date = date.toString(), time = time.toString(), takenAtMillis = System.currentTimeMillis()))
+            if (added == -1L) return@withTransaction
+            dao.useOne(medicineId)
+            val after = dao.get(medicineId) ?: return@withTransaction
+            MedicineSchedule.refillAlert(before?.stock, after.stock, MedicineSchedule.parseTimes(after.times).size)?.let { alert = after to it }
+        }
         dismiss(medicineId, time)
+        alert?.let { (med, kind) -> notifyRefill(med, kind) }
+    }
+
+    /** Un-ticks a dose taken by mistake and puts its tablet back. */
+    suspend fun untakeDose(medicineId: Long, time: LocalTime, date: LocalDate) {
+        val database = db()
+        database.withTransaction {
+            if (database.medicineDao().unlogDose(medicineId, date.toString(), time.toString()) > 0) database.medicineDao().putBackOne(medicineId)
+        }
+    }
+
+    private suspend fun notifyRefill(med: Medicine, kind: RefillAlert) {
+        if (!canNotify()) return
+        val who = db().familyDao().get(med.memberId)?.name ?: ""
+        val left = med.stock ?: 0
+        val days = MedicineSchedule.daysOfStockLeft(left, MedicineSchedule.parseTimes(med.times).size) ?: 0
+        val (title, body) = when (kind) {
+            RefillAlert.Low -> text.getString(R.string.refill_low_title, med.name) to text.getString(R.string.refill_low_body, who, left, days)
+            RefillAlert.Out -> text.getString(R.string.refill_out_title, med.name) to text.getString(R.string.refill_out_body, who)
+        }
+        val code = DoseAlarmPlan.refillCode(med.id)
+        val n = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_dose)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context, code, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+            .build()
+        @Suppress("MissingPermission") // checked by canNotify()
+        notifications.notify(code, n)
     }
 
     fun snooze(medicineId: Long, time: LocalTime, date: LocalDate, now: LocalDateTime = LocalDateTime.now()) {

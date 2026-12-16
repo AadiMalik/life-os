@@ -50,4 +50,18 @@ class MedicineScheduleTest {
         assertEquals("12:05 AM", MedicineSchedule.format(LocalTime.of(0, 5)))
         assertEquals("12:00 PM", MedicineSchedule.format(LocalTime.NOON))
     }
+
+    @Test fun refillWarnsOnceWhenStockGetsLow() {
+        // Two doses a day, warn at 3 whole days left = 7 tablets or fewer.
+        assertEquals(null, MedicineSchedule.refillAlert(9, 8, 2))
+        assertEquals(RefillAlert.Low, MedicineSchedule.refillAlert(8, 7, 2))
+        assertEquals(null, MedicineSchedule.refillAlert(7, 6, 2))
+        assertEquals(RefillAlert.Out, MedicineSchedule.refillAlert(1, 0, 2))
+    }
+
+    @Test fun noRefillAlertWithoutStockOrWhenStockGoesUp() {
+        assertEquals(null, MedicineSchedule.refillAlert(null, null, 2))
+        assertEquals(null, MedicineSchedule.refillAlert(5, 6, 2))
+        assertEquals(null, MedicineSchedule.refillAlert(0, 0, 2))
+    }
 }

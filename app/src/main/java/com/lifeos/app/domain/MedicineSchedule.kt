@@ -33,8 +33,22 @@ object MedicineSchedule {
         return days <= warnDays
     }
 
+    /**
+     * Whether taking a dose that moved stock from [before] to [after] should warn the user.
+     * Warns once when stock first drops to [warnDays] days or less, and again when it runs out,
+     * so the user is not nagged after every dose.
+     */
+    fun refillAlert(before: Int?, after: Int?, dosesPerDay: Int, warnDays: Int = 3): RefillAlert? {
+        if (before == null || after == null || after >= before) return null
+        if (after == 0) return RefillAlert.Out
+        val wasLow = needsRefill(before, dosesPerDay, warnDays)
+        return if (!wasLow && needsRefill(after, dosesPerDay, warnDays)) RefillAlert.Low else null
+    }
+
     fun format(time: LocalTime): String {
         val h = time.hour % 12
         return "%d:%02d %s".format(if (h == 0) 12 else h, time.minute, if (time.hour < 12) "AM" else "PM")
     }
 }
+
+enum class RefillAlert { Low, Out }

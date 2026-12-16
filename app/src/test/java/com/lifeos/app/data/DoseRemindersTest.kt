@@ -71,14 +71,14 @@ class DoseRemindersTest {
     @Test fun takenSavesTheDoseAndClearsTheNotification() = runBlocking {
         val t = LocalTime.of(8, 0)
         reminders.ring(medId, t, today)
-        reminders.markTaken(medId, t, today)
+        reminders.takeDose(medId, t, today)
         assertEquals(0, notes.allNotifications.size)
         assertEquals(listOf("08:00"), db.medicineDao().logsForDate(today.toString()).map { it.time })
     }
 
     @Test fun noNotificationForADoseAlreadyTakenOrStopped() = runBlocking {
         val t = LocalTime.of(20, 0)
-        reminders.markTaken(medId, t, today)
+        reminders.takeDose(medId, t, today)
         reminders.ring(medId, t, today)
         db.medicineDao().setActive(medId, false)
         reminders.ring(medId, LocalTime.of(8, 0), today)
@@ -103,5 +103,25 @@ class DoseRemindersTest {
         reminders.speakAloud = true
         reminders.ring(medId, LocalTime.of(20, 0), today)
         assertEquals(listOf("Ammi, it's time for Metformin."), spoken)
+    }
+
+    @Test fun takingAndUntakingChangesStock() = runBlocking {
+        val id = db.medicineDao().insert(Medicine(memberId = 1, name = "Aspirin", dose = "75 mg", instructions = "", times = "08:00", stock = 10))
+        val t = LocalTime.of(8, 0)
+        reminders.takeDose(id, t, today)
+        reminders.takeDose(id, t, today) // a second tap on the same dose uses nothing
+        assertEquals(9, db.medicineDao().get(id)!!.stock)
+        reminders.untakeDose(id, t, today)
+        assertEquals(10, db.medicineDao().get(id)!!.stock)
+    }
+
+    @Test fun warnsWhenRunningLowAndWhenOut() = runBlocking {
+        val id = db.medicineDao().insert(Medicine(memberId = 1, name = "Aspirin", dose = "75 mg", instructions = "", times = "08:00", stock = 4))
+        reminders.takeDose(id, LocalTime.of(8, 0), today)
+        assertEquals("Aspirin is running low", notes.allNotifications.single().extras.getString("android.title"))
+        assertEquals("Ammi: 3 left, about 3 days. Refill soon.", notes.allNotifications.single().extras.getCharSequence("android.text").toString())
+        db.medicineDao().update(db.medicineDao().get(id)!!.copy(stock = 1))
+        reminders.takeDose(id, LocalTime.of(8, 0), today.plusDays(1))
+        assertEquals("Aspirin has run out", notes.allNotifications.single().extras.getString("android.title"))
     }
 }

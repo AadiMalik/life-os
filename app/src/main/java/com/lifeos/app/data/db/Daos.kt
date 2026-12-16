@@ -61,5 +61,13 @@ interface MedicineDao {
     suspend fun logDose(log: DoseLog): Long
 
     @Query("DELETE FROM dose_logs WHERE medicineId = :medicineId AND date = :date AND time = :time")
-    suspend fun unlogDose(medicineId: Long, date: String, time: String)
+    suspend fun unlogDose(medicineId: Long, date: String, time: String): Int
+
+    /** One tablet used. Unknown stock (null) and empty stock stay as they are. */
+    @Query("UPDATE medicines SET stock = stock - 1 WHERE id = :id AND stock > 0")
+    suspend fun useOne(id: Long)
+
+    /** A dose was un-ticked, so its tablet goes back. */
+    @Query("UPDATE medicines SET stock = stock + 1 WHERE id = :id AND stock IS NOT NULL")
+    suspend fun putBackOne(id: Long)
 }

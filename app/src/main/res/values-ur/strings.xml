@@ -237,4 +237,11 @@
     <string name="spoken_dose_plain">%1$s لینے کا وقت ہے۔</string>
     <string name="reminders_speak">یاد دہانی بول کر سنائیں</string>
     <string name="reminders_speak_hint">فون کی آواز استعمال ہوتی ہے۔ اردو آواز نہ ہو تو انگریزی میں بولے گا۔</string>
+    <string name="refill_low_title">%1$s کم رہ گئی ہے</string>
+    <string name="refill_low_body">%1$s: %2$d باقی، تقریباً %3$d دن۔ جلد منگوا لیں۔</string>
+    <string name="refill_out_title">%1$s ختم ہو گئی ہے</string>
+    <string name="refill_out_body">%1$s کے پاس یہ دوا ختم ہو گئی ہے۔ جاری رکھنے کے لیے نئی منگوائیں۔</string>
+    <string name="stock_left">%1$d باقی</string>
+    <string name="refill_soon">جلد منگوائیں · %1$d باقی</string>
+    <string name="out_of_stock">ختم ہو گئی</string>
 </resources>

@@ -41,11 +41,9 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun toggleDose(item: PlanItem) = viewModelScope.launch {
         if (item.kind != PlanItem.Kind.Dose) return@launch
         val time = item.time.toString()
-        if (item.done) meds.unlogDose(item.refId, today, time)
-        else {
-            meds.logDose(DoseLog(medicineId = item.refId, date = today, time = time, takenAtMillis = System.currentTimeMillis()))
-            container.reminders.dismiss(item.refId, item.time)
-        }
+        val date = LocalDate.parse(today)
+        if (item.done) container.reminders.untakeDose(item.refId, item.time, date)
+        else container.reminders.takeDose(item.refId, item.time, date)
     }
 
     companion object {

@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 2 — Stock count decreases when taken; refill reminder
-- **Status:** in progress (session 2)
+- **Task:** Phase 2 — Medical record: attach images/PDFs to a member, date-wise list, viewer (caregiver mode waits for the chat server)
+- **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

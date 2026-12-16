@@ -24,7 +24,7 @@ class DoseAlarmReceiver : BroadcastReceiver() {
             try {
                 when (intent.action) {
                     DoseReminders.ACTION_RING -> reminders.ring(id, time, date)
-                    DoseReminders.ACTION_TAKEN -> reminders.markTaken(id, time, date)
+                    DoseReminders.ACTION_TAKEN -> reminders.takeDose(id, time, date)
                     DoseReminders.ACTION_SNOOZE -> reminders.snooze(id, time, date)
                 }
             } finally {

@@ -117,6 +117,7 @@ fun HealthScreen(container: AppContainer) {
                     Column(Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.edit_medicine)) { editingMed = row.medicine }) {
                         Text("${row.medicine.name} ${row.medicine.dose}", color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         if (row.medicine.instructions.isNotBlank()) Text(row.medicine.instructions, color = LifeColors.TextMuted, fontSize = 12.sp)
+                        StockLine(row.medicine)
                     }
                     Box(
                         Modifier.size(44.dp).clip(CircleShape)
@@ -298,4 +299,17 @@ private fun MemberDialog(initial: FamilyMember?, onDismiss: () -> Unit, onSave: 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** "12 left", or a warning once the medicine is running low or out. Nothing when stock is not tracked. */
+@Composable
+private fun StockLine(m: Medicine) {
+    val left = m.stock ?: return
+    val perDay = MedicineSchedule.parseTimes(m.times).size
+    val (label, color) = when {
+        left == 0 -> stringResource(R.string.out_of_stock) to LifeColors.Danger
+        MedicineSchedule.needsRefill(left, perDay) -> stringResource(R.string.refill_soon, left) to LifeColors.Warning
+        else -> stringResource(R.string.stock_left, left) to LifeColors.TextFaint
+    }
+    Text(label, color = color, fontSize = 12.sp, fontWeight = if (color == LifeColors.TextFaint) FontWeight.Normal else FontWeight.SemiBold)
 }

@@ -238,4 +238,11 @@
     <string name="spoken_dose_plain">It\'s time for %1$s.</string>
     <string name="reminders_speak">Say reminders out loud</string>
     <string name="reminders_speak_hint">Uses the phone\'s voice. If there is no Urdu voice, it speaks English.</string>
+    <string name="refill_low_title">%1$s is running low</string>
+    <string name="refill_low_body">%1$s: %2$d left, about %3$d days. Refill soon.</string>
+    <string name="refill_out_title">%1$s has run out</string>
+    <string name="refill_out_body">%1$s has none left. Get a refill to keep taking it.</string>
+    <string name="stock_left">%1$d left</string>
+    <string name="refill_soon">Refill soon · %1$d left</string>
+    <string name="out_of_stock">Out of stock</string>
 </resources>

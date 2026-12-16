@@ -21,6 +21,9 @@ object DoseAlarmPlan {
     fun requestCode(medicineId: Long, time: LocalTime): Int =
         ((medicineId % 1_000_000) * 1440 + time.hour * 60 + time.minute).toInt()
 
+    /** Refill notifications use the lowest ids, below every snooze id. */
+    fun refillCode(medicineId: Long): Int = Int.MIN_VALUE + (medicineId % 500_000_000).toInt()
+
     /** Snoozed alarms use negative ids so they never replace the daily alarm. */
     fun snoozeCode(requestCode: Int): Int = -requestCode - 1
 
