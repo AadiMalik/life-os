@@ -34,4 +34,5 @@
 - App icon: adaptive icon (vector) — glowing orb with a heartbeat line on the night background, plus a monochrome layer for Android 13 themed icons. Placeholder until branding.
 - Splash: androidx core-splashscreen (`Theme.LifeOS.Starting`); it stays up until the saved profile is read, so no blank frame. `docs/screenshots/app_icon.png` shows the icon masks and the splash.
 - Readability: `GlassCard` now uses `Modifier.glassFill` (76% profession base colour + faint white sheen); chips, inputs and buttons use `Profession.glass`. Background motifs no longer cross text.
-- Next: icons (profession tiles, quick actions, AI orb).
+- Icons: `core/ui/LifeIcons.kt` turns the design's line icons (Lucide style) into Compose vectors. Used on profession tiles, quick actions, the bottom bar, and the AI orb (sparkle instead of the star placeholder).
+- Next: Settings language and elder-mode switches.

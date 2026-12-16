@@ -1,5 +1,8 @@
 package com.lifeos.app.feature.onboarding
 
+import androidx.compose.ui.Alignment
+import com.lifeos.app.core.ui.LifeIcons
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -115,7 +118,12 @@ internal fun ProfessionTile(p: Profession, selected: Boolean, modifier: Modifier
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(p.accent.copy(alpha = 0.25f)))
+        Box(
+            Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(p.accent.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(LifeIcons.forProfession(p), contentDescription = null, tint = p.accent, modifier = Modifier.size(20.dp))
+        }
         Text(p.label, color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         Text(p.hint, color = LifeColors.TextMuted, fontSize = 11.sp)
     }

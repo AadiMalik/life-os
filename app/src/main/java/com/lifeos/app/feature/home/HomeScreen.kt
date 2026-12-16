@@ -1,5 +1,7 @@
 package com.lifeos.app.feature.home
 
+import com.lifeos.app.core.ui.LifeIcons
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -95,9 +97,14 @@ fun HomeScreen(profile: UserProfile, onNavigate: (String) -> Unit) {
         SectionLabel("Quick actions")
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf(
-                "Scan" to Routes.Scan, "Health" to Tab.Health.route, "Things" to Tab.Things.route, "Family" to Tab.Chat.route,
-            ).forEach { (label, route) ->
+                Triple("Scan", LifeIcons.Scan, Routes.Scan),
+                Triple("Health", LifeIcons.Heart, Tab.Health.route),
+                Triple("Things", LifeIcons.Wallet, Tab.Things.route),
+                Triple("Family", LifeIcons.Family, Tab.Chat.route),
+            ).forEach { (label, icon, route) ->
                 GlassCard(Modifier.weight(1f), radius = 20.dp, onClick = { onNavigate(route) }) {
+                    Icon(icon, contentDescription = null, tint = p.accent, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(label, color = LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }

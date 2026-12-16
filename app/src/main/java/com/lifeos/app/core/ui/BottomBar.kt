@@ -14,12 +14,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Email
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.List
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,10 +31,10 @@ import com.lifeos.app.core.theme.LifeColors
 import com.lifeos.app.core.theme.Profession
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Home("home", "Home", Icons.Rounded.Home),
-    Health("health", "Health", Icons.Rounded.Favorite),
-    Chat("chat", "Chat", Icons.Rounded.Email),
-    Things("things", "Things", Icons.Rounded.List),
+    Home("home", "Home", LifeIcons.Home),
+    Health("health", "Health", LifeIcons.Heart),
+    Chat("chat", "Chat", LifeIcons.Chat),
+    Things("things", "Things", LifeIcons.Things),
 }
 
 /** Floating glass bar. The glowing AI orb in the middle is the app's main button. */
@@ -66,7 +60,7 @@ fun BottomBar(profession: Profession, current: String?, onTab: (String) -> Unit,
                 .semantics { contentDescription = "AI assistant" }
                 .clickable(onClick = onAssistant),
         ) {
-            Icon(Icons.Rounded.Star, contentDescription = null, tint = LifeColors.OnAccent, modifier = Modifier.size(28.dp))
+            Icon(LifeIcons.Sparkle, contentDescription = null, tint = LifeColors.OnAccent, modifier = Modifier.size(28.dp))
         }
     }
 }
