@@ -31,4 +31,6 @@
 - Account screen has no screenshot yet (it needs Firebase); add one when it gets a fake auth.
 - Maven Central blocked this cloud machine with HTTP 429; `tools/maven-mirror.init.gradle` switches local builds to Google's mirror (see CLAUDE.md).
 - Found in the screenshots and added to the backlog: background shapes show through text cards; missing icons on profession tiles, quick actions and the AI orb.
-- Next: app icon and splash screen.
+- App icon: adaptive icon (vector) — glowing orb with a heartbeat line on the night background, plus a monochrome layer for Android 13 themed icons. Placeholder until branding.
+- Splash: androidx core-splashscreen (`Theme.LifeOS.Starting`); it stays up until the saved profile is read, so no blank frame. `docs/screenshots/app_icon.png` shows the icon masks and the splash.
+- Next: readability fix for text over background shapes, then icons.

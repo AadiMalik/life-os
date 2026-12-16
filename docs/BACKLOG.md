@@ -10,7 +10,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] GitHub Actions: build, unit tests, debug APK artifact
 - [x] Bundle fonts (Sora for headings, Inter for body) and apply typography
 - [x] Screenshot tests for key screens (Roborazzi or Paparazzi) so the UI can be checked without a device
-- [ ] App icon and splash screen (placeholder until branding)
+- [x] App icon and splash screen (placeholder until branding)
 
 ## Phase 1 — Profile, themes, home
 - [x] Profession enum with colours; themed backgrounds for 6 professions

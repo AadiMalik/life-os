@@ -2,6 +2,23 @@ package com.lifeos.app.screenshot
 
 import android.app.Application
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.lifeos.app.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -123,4 +140,35 @@ class ScreensScreenshotTest {
     @Test fun things() = shoot("things") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen() } }
 
     @Test fun scan() = shoot("scan") { Frame(Profession.Doctor) { ScanScreen() } }
+
+    /** Launcher icon in the common masks, the themed (monochrome) icon, and the splash screen. */
+    @Test
+    fun appIcon() = shoot("app_icon") {
+        @Composable
+        fun Icon(shape: Shape, mono: Boolean = false) {
+            Box(Modifier.size(108.dp).clip(shape).background(if (mono) Color(0xFF2B3A4A) else Color.Transparent)) {
+                if (mono) {
+                    Image(painterResource(R.drawable.ic_launcher_monochrome), null, Modifier.fillMaxSize(), colorFilter = ColorFilter.tint(Color(0xFFCFE8FF)))
+                } else {
+                    Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.fillMaxSize())
+                    Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.fillMaxSize())
+                }
+            }
+        }
+        Column(
+            Modifier.fillMaxSize().background(Color(0xFFE9EEF5)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Row(Modifier.padding(top = 32.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Icon(CircleShape)
+                Icon(RoundedCornerShape(30.dp))
+                Icon(CircleShape, mono = true)
+            }
+            // Splash: the same orb on the app's base colour.
+            Box(Modifier.fillMaxWidth().weight(1f).background(Color(0xFF070B14)), contentAlignment = Alignment.Center) {
+                Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size(240.dp))
+            }
+        }
+    }
 }

@@ -5,7 +5,7 @@ Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
 - **Task:** none in progress
-- **Status:** idle — start the next unticked item in `docs/BACKLOG.md` (app icon and splash)
+- **Status:** idle — start the next unticked item in `docs/BACKLOG.md`
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
