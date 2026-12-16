@@ -16,10 +16,10 @@ import java.io.File
  * opens a version-1 database as the latest version.
  */
 @Database(
-    entities = [FamilyMember::class, Medicine::class, DoseLog::class, MedicalRecord::class, Vital::class, Appointment::class, VaccineDose::class, Asset::class, ThingFile::class, Bill::class],
-    version = 7,
+    entities = [FamilyMember::class, Medicine::class, DoseLog::class, MedicalRecord::class, Vital::class, Appointment::class, VaccineDose::class, Asset::class, ThingFile::class, Bill::class, SavedDocument::class],
+    version = 8,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5), AutoMigration(from = 5, to = 6), AutoMigration(from = 6, to = 7), AutoMigration(from = 7, to = 8)],
 )
 abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun familyDao(): FamilyDao
@@ -31,6 +31,7 @@ abstract class LifeOsDatabase : RoomDatabase() {
     abstract fun assetDao(): AssetDao
     abstract fun thingFileDao(): ThingFileDao
     abstract fun billDao(): BillDao
+    abstract fun documentDao(): DocumentDao
 
     companion object {
         const val NAME = "lifeos.db"

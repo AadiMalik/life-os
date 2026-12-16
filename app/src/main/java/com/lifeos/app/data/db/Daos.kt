@@ -225,3 +225,28 @@ interface BillDao {
     @Query("DELETE FROM bills WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+@Dao
+interface DocumentDao {
+    /** Soonest expiry first; documents without an expiry last. */
+    @Query("SELECT * FROM documents ORDER BY expiryDate IS NULL, expiryDate, title")
+    fun observeAll(): Flow<List<SavedDocument>>
+
+    @Query("SELECT * FROM documents WHERE expiryDate IS NOT NULL")
+    suspend fun withExpiry(): List<SavedDocument>
+
+    @Query("SELECT * FROM documents WHERE id = :id")
+    fun observe(id: Long): Flow<SavedDocument?>
+
+    @Query("SELECT * FROM documents WHERE id = :id")
+    suspend fun get(id: Long): SavedDocument?
+
+    @Insert
+    suspend fun insert(doc: SavedDocument): Long
+
+    @Update
+    suspend fun update(doc: SavedDocument)
+
+    @Query("DELETE FROM documents WHERE id = :id")
+    suspend fun delete(id: Long)
+}

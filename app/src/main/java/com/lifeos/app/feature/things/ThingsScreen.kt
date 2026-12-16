@@ -58,7 +58,8 @@ import java.util.Locale
 @Composable
 fun ThingsScreen(
     container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: (Long) -> Unit = {}, onAddAsset: () -> Unit = {},
-    onOpenBill: (Long) -> Unit = {}, onAddBill: () -> Unit = {}, initialTab: ThingsTab? = null,
+    onOpenBill: (Long) -> Unit = {}, onAddBill: () -> Unit = {},
+    onOpenDoc: (Long) -> Unit = {}, onAddDoc: () -> Unit = {}, initialTab: ThingsTab? = null,
 ) {
     val vm: ThingsViewModel = viewModel { ThingsViewModel(container) }
     androidx.compose.runtime.LaunchedEffect(initialTab) { initialTab?.let { vm.tab.value = it } }
@@ -102,7 +103,7 @@ fun ThingsScreen(
                 )
             }
             ThingsTab.Bills -> BillsTab(container, onOpenBill, onAddBill)
-            ThingsTab.Documents -> GlassCard { SectionLabel(stringResource(R.string.documents)); Text(stringResource(R.string.documents_body), color = LifeColors.TextMuted, fontSize = 13.sp) }
+            ThingsTab.Documents -> DocumentsTab(container, onOpenDoc, onAddDoc)
         }
     }
 }

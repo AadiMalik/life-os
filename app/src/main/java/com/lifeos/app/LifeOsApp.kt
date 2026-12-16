@@ -40,6 +40,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val reminders: DoseReminders by lazy { DoseReminders(app) { database } }
     val appointmentReminders: AppointmentReminders by lazy { AppointmentReminders(app) { database } }
     val billReminders: com.lifeos.app.data.reminders.BillReminders by lazy { com.lifeos.app.data.reminders.BillReminders(app) { database } }
+    val documentReminders: com.lifeos.app.data.reminders.DocumentReminders by lazy { com.lifeos.app.data.reminders.DocumentReminders(app) { database } }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
     val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
     val emergencyCard: EmergencyCard by lazy { EmergencyCard(app, emergency) { database } }
@@ -53,6 +54,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
                 reminders.rescheduleAll()
                 appointmentReminders.rescheduleAll()
                 billReminders.rescheduleAll()
+                documentReminders.rescheduleAll()
                 emergency.clear()
                 emergencyCard.refresh()
                 prefs.clear()
@@ -72,6 +74,7 @@ class LifeOsApp : Application() {
         DoseReminders.createChannel(this)
         AppointmentReminders.createChannel(this)
         com.lifeos.app.data.reminders.BillReminders.createChannel(this)
+        com.lifeos.app.data.reminders.DocumentReminders.createChannel(this)
         EmergencyCard.createChannel(this)
     }
 }

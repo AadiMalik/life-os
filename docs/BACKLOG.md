@@ -53,12 +53,12 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Document type detection (bill / prescription / report / document)
 - [x] Field extraction rules: bills (amount, reference, due date), prescriptions (medicines, dose, timing), documents (number, expiry)
 - [x] Review screen: every field editable; nothing saved without confirmation
-- [ ] Save into Health / Things and create reminders (Health part done: medicines + medical record; bills done; documents arrive with the Documents item)
+- [x] Save into Health / Things and create reminders (medicines + medical record, bills, documents)
 
 ## Phase 4 — Things
 - [x] Assets with photos, documents, value, warranty dates
 - [x] Bills with due-date alerts and paid history
-- [ ] Documents (CNIC, passport, licence, insurance) with expiry alerts
+- [x] Documents (CNIC, passport, licence, insurance) with expiry alerts
 - [ ] Expense tracker: scanned bills + manual income / expenses, monthly summary
 - [ ] Total worth summary
 

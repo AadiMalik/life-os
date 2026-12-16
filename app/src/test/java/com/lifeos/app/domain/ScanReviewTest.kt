@@ -48,8 +48,7 @@ class ScanReviewTest {
         assertEquals(listOf(ReviewProblem.DateBad), ScanReview.check(ReviewDraft.Bill("LESCO", "", "7450", "", ""), false))
         assertEquals(listOf(ReviewProblem.TitleMissing, ReviewProblem.NoMember), ScanReview.check(ReviewDraft.Report("", ""), false))
         assertTrue(ScanReview.check(ReviewDraft.Document("CNIC", "", "", "12.03.2031"), false).isEmpty())
-        assertTrue(ScanReview.canSave(ReviewDraft.Report("CBC", "")))
-        assertTrue(ScanReview.canSave(ReviewDraft.Bill("", "", "", "", "")))
-        assertEquals(false, ScanReview.canSave(ReviewDraft.Document("", "", "", "")))
+        assertEquals(listOf(ReviewProblem.TitleMissing), ScanReview.check(ReviewDraft.Document("", "", "", ""), false))
+        assertEquals(listOf(ReviewProblem.DateBad), ScanReview.check(ReviewDraft.Document("CNIC", "", "", "soon"), false))
     }
 }

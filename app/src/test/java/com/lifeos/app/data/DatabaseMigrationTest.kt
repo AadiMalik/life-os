@@ -65,8 +65,10 @@ class DatabaseMigrationTest {
             assertEquals(1, db.thingFileDao().filesFor("asset", car).size)
             db.billDao().insert(com.lifeos.app.data.db.Bill(kind = "Gas", title = "SNGPL", dueDate = "2026-12-22", addedAtMillis = 0))
             assertEquals(1, db.billDao().unpaid().size)
+            db.documentDao().insert(com.lifeos.app.data.db.SavedDocument(kind = "Cnic", title = "CNIC", expiryDate = "2031-08-01", addedAtMillis = 0))
+            assertEquals(1, db.documentDao().withExpiry().size)
         }
-        assertEquals(7, db.openHelper.readableDatabase.version)
+        assertEquals(8, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

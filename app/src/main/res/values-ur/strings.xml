@@ -432,7 +432,6 @@
     <string name="scan_checked_doses">میں نے ہر دوا، خوراک اور وقت نسخے سے ملا لیا ہے</string>
     <string name="scan_medicine_n">دوا %1$d (چھوڑنے کے لیے نشان ہٹائیں)</string>
     <string name="scan_check_warning">محفوظ کرنے سے پہلے دیکھ لیں: ہاتھ کی لکھائی غلط پڑھی جا سکتی ہے۔ آپ کی اجازت کے بغیر کوئی خوراک محفوظ نہیں ہوتی۔</string>
-    <string name="scan_things_soon">دستاویزات "چیزیں" میں دستاویزات کا حصہ تیار ہونے پر محفوظ ہوں گی (اگلی اپڈیٹ)۔ پڑھا گیا مواد آپ ابھی دیکھ سکتے ہیں۔</string>
     <string name="scan_saved_rx_photo">%1$d دوا(ئیں) یاد دہانی کے ساتھ شامل ہو گئیں، اور نسخے کی تصویر طبی ریکارڈ میں ہے۔</string>
     <string name="scan_saved_rx">%1$d دوا(ئیں) یاد دہانی کے ساتھ شامل ہو گئیں۔</string>
     <string name="scan_saved_report">رپورٹ طبی ریکارڈ میں محفوظ ہو گئی۔</string>
@@ -508,4 +507,43 @@
     <string name="repeat_monthly">ہر مہینے آتا ہے</string>
     <string name="scan_bill_note">رقم اور آخری تاریخ دیکھ لیں: اس سے پہلے یاد دہانی ملے گی۔ تصویر بل کے ساتھ رکھی جاتی ہے۔</string>
     <string name="scan_saved_bill">بل "چیزیں" میں محفوظ ہو گیا، آخری تاریخ سے پہلے یاد دہانی کے ساتھ۔</string>
+    <string name="documents_empty">اپنا شناختی کارڈ، پاسپورٹ، ڈرائیونگ لائسنس، گاڑی کی رجسٹریشن اور انشورنس تصویروں کے ساتھ یہاں رکھیں۔ ہر ایک کی میعاد ختم ہونے سے پہلے یاد دہانی ملے گی۔ کارڈ اسکین کرنے سے تفصیل خود بھر جاتی ہے۔</string>
+    <string name="add_document">+ دستاویز شامل کریں</string>
+    <string name="add_document_title">دستاویز شامل کریں</string>
+    <string name="edit_document">دستاویز میں تبدیلی</string>
+    <string name="delete_document">یہ دستاویز حذف کریں</string>
+    <string name="delete_document_q">یہ دستاویز اور اس کی تصویریں حذف کریں؟</string>
+    <string name="doc_cnic">شناختی کارڈ</string>
+    <string name="doc_passport">پاسپورٹ</string>
+    <string name="doc_licence">ڈرائیونگ لائسنس</string>
+    <string name="doc_registration">گاڑی کی رجسٹریشن</string>
+    <string name="doc_insurance">انشورنس</string>
+    <string name="doc_title_hint">عنوان، مثلاً گاڑی کی انشورنس · کرولا</string>
+    <string name="doc_holder_hint">کس کا ہے (اس پر لکھا نام)</string>
+    <string name="doc_issued">جاری ہونے کی تاریخ</string>
+    <string name="doc_expiry_hint">میعاد ختم ہونے کی تاریخ (نہ ہو تو خالی چھوڑیں)</string>
+    <string name="doc_err_order">میعاد کی تاریخ جاری ہونے کی تاریخ کے بعد ہونی چاہیے۔</string>
+    <string name="doc_valid">کارآمد</string>
+    <string name="doc_expired">میعاد ختم</string>
+    <string name="doc_no_expiry">کوئی میعاد نہیں</string>
+    <string name="doc_expires_month">میعاد %1$s تک</string>
+    <string name="doc_expired_month">میعاد %1$s میں ختم</string>
+    <string name="doc_expires_in">%1$d دن میں میعاد ختم (%2$s)</string>
+    <string name="doc_expires_today">آج میعاد ختم ہو رہی ہے</string>
+    <string name="doc_expired_on">میعاد %1$s کو ختم ہو گئی</string>
+    <string name="doc_renew_hint">تجدید جلد شروع کریں؛ نمبر اور تصویر دیکھنے کے لیے Life OS کھولیں۔</string>
+    <string name="doc_renewed_hint">تجدید ہو گئی؟ تبدیلی دبا کر نئی میعاد لکھیں اور نئی تصویر شامل کریں۔</string>
+    <string name="doc_channel">دستاویز کی میعاد</string>
+    <string name="doc_channel_body">شناختی کارڈ، پاسپورٹ، لائسنس یا انشورنس کی میعاد ختم ہونے سے پہلے یاد دہانی۔</string>
+    <string name="open">کھولیں</string>
+    <string name="scan_doc_note">نمبر اور میعاد کی تاریخ چیک کریں: میعاد ختم ہونے سے پہلے یاد دہانی ملے گی۔ تصویر دستاویز کے ساتھ محفوظ رہے گی۔</string>
+    <string name="scan_saved_doc">دستاویز "چیزیں" میں محفوظ ہو گئی، میعاد ختم ہونے سے پہلے یاد دہانی ملے گی۔</string>
+    <plurals name="doc_months">
+        <item quantity="one">%1$d مہینہ</item>
+        <item quantity="other">%1$d مہینے</item>
+    </plurals>
+    <plurals name="doc_days">
+        <item quantity="one">%1$d دن</item>
+        <item quantity="other">%1$d دن</item>
+    </plurals>
 </resources>

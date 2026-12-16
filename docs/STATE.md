@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 4 — Documents (CNIC, passport, licence, insurance) with expiry alerts (also saving scanned documents)
+- **Task:** Phase 4 — Expense tracker: scanned bills + manual income / expenses, monthly summary
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

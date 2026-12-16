@@ -436,6 +436,31 @@ class ScreensScreenshotTest {
         shoot("bill", waitFor = "9,120") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.BillScreen(container, id, onBack = {}, onEdit = {}, onOpenBill = {}, onOpenFile = {}) } }
     }
 
+    private fun seedDocs(): Long = runBlocking {
+        val dao = container.database.documentDao()
+        val today = java.time.LocalDate.now()
+        fun d(kind: String, title: String, number: String, expiry: java.time.LocalDate?, holder: String = "Ayesha Khan") =
+            com.lifeos.app.data.db.SavedDocument(kind = kind, title = title, number = number, holder = holder, expiryDate = expiry?.toString(), addedAtMillis = 0)
+        dao.insert(d("Cnic", "CNIC", "35202-1234567-1", today.plusYears(4).plusMonths(8)).copy(issuedDate = today.minusYears(5).plusMonths(8).toString()))
+        val pass = dao.insert(d("Passport", "Passport", "AB1234567", today.plusDays(88)).copy(issuedDate = today.minusYears(5).plusDays(88).toString(), remindDaysBefore = 90))
+        dao.insert(d("Licence", "Driving licence", "LHR-123456", today.plusYears(2).plusMonths(1)))
+        dao.insert(d("Insurance", "Car insurance · Corolla 2021", "POL-88-2231", today.plusDays(12), holder = ""))
+        dao.insert(d("Other", "Matric certificate", "", null))
+        pass
+    }
+
+    @Test fun thingsDocs() {
+        seedDocs()
+        shoot("things_docs", waitFor = "Matric certificate") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container, initialTab = com.lifeos.app.feature.things.ThingsTab.Documents) } }
+    }
+
+    @Test fun document() {
+        val id = seedDocs()
+        shoot("document", waitFor = "AB1234567") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.DocumentScreen(container, id, onBack = {}, onEdit = {}, onOpenFile = {}) } }
+    }
+
+    @Test fun documentEdit() = shoot("document_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.DocumentEditScreen(container, 0, onBack = {}, onSaved = {}) } }
+
     @Test fun billEdit() = shoot("bill_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.BillEditScreen(container, 0, onBack = {}, onSaved = {}) } }
 
     @Test fun assetEdit() = shoot("asset_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetEditScreen(container, 0, onBack = {}, onSaved = {}) } }

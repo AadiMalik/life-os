@@ -97,10 +97,20 @@ class ScanSaveTest {
         assertTrue(container.database.billDao().unpaid().isEmpty())
     }
 
-    @Test fun documentsWaitForThings() {
-        vm.show(ScanStep.Review(page, DocType.Document, ReviewDraft.Document("CNIC", "35202-1234567-1", "", ""), null))
+    @Test fun documentIsSavedWithItsPhoto() = runBlocking {
+        vm.show(ScanStep.Review(page, DocType.Document, ReviewDraft.Document("Passport", "AB1234567", "Ayesha Khan", "12.03.2031", com.lifeos.app.domain.DocKind.Passport, "13.03.2021"), null))
+        vm.save()
+        waitFor { vm.step.value is ScanStep.Saved }
+        val d = container.database.documentDao().get((vm.step.value as ScanStep.Saved).docId!!)!!
+        assertEquals(listOf("Passport", "Passport", "AB1234567", "Ayesha Khan", "2021-03-13", "2031-03-12"), listOf(d.kind, d.title, d.number, d.holder, d.issuedDate, d.expiryDate))
+        assertEquals(1, container.database.thingFileDao().filesFor("document", d.id).size)
+    }
+
+    @Test fun documentWithExpiryBeforeIssueIsNotSaved() = runBlocking {
+        vm.show(ScanStep.Review(page, DocType.Document, ReviewDraft.Document("CNIC", "35202-1234567-1", "", "01.01.2020", com.lifeos.app.domain.DocKind.Cnic, "01.01.2021"), null))
         vm.save()
         waitFor { false }
         assertTrue(vm.step.value is ScanStep.Review)
+        assertTrue(container.database.documentDao().withExpiry().isEmpty())
     }
 }

@@ -198,7 +198,7 @@ fun ScanContent(
                 ReviewForm(step, members, onEdit, onPickMember, Modifier.fillMaxWidth().weight(1f))
                 Buttons(
                     R.string.back, onBackToPage, if (step.saving) R.string.saving else R.string.confirm_save, onSave,
-                    enabled = !step.saving && step.problems.isEmpty() && com.lifeos.app.domain.ScanReview.canSave(step.draft),
+                    enabled = !step.saving && step.problems.isEmpty(),
                 )
             }
             is ScanStep.Saved -> {
@@ -212,6 +212,7 @@ fun ScanContent(
                             step.type == DocType.Prescription && step.photo -> stringResource(R.string.scan_saved_rx_photo, step.medicines)
                             step.type == DocType.Prescription -> stringResource(R.string.scan_saved_rx, step.medicines)
                             step.type == DocType.Bill -> stringResource(R.string.scan_saved_bill)
+                            step.type == DocType.Document -> stringResource(R.string.scan_saved_doc)
                             else -> stringResource(R.string.scan_saved_report)
                         },
                         color = LifeColors.Text, fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center,

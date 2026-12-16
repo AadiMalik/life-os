@@ -186,3 +186,22 @@ data class Bill(
     val note: String = "",
     val addedAtMillis: Long,
 )
+
+/** CNIC, passport, licence, registration, insurance...: its number, holder and expiry. Files are [ThingFile]s with owner "document". */
+@Entity(tableName = "documents")
+data class SavedDocument(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** A [com.lifeos.app.domain.DocKind] name. */
+    val kind: String,
+    /** e.g. "Passport" or "Car insurance · Corolla 2021". */
+    val title: String,
+    val number: String = "",
+    /** Whose document it is, as written on it. */
+    val holder: String = "",
+    /** ISO dates. */
+    val issuedDate: String? = null,
+    val expiryDate: String? = null,
+    val remindDaysBefore: Int = 30,
+    val note: String = "",
+    val addedAtMillis: Long,
+)

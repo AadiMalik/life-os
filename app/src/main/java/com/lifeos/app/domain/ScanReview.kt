@@ -11,7 +11,7 @@ sealed interface ReviewDraft {
     data class Bill(val company: String, val reference: String, val amount: String, val dueDate: String, val afterDue: String, val kind: BillKind = BillKind.Other, val repeat: Boolean = true) : ReviewDraft
     data class Prescription(val doctor: String, val medicines: List<MedDraft>, val checked: Boolean = false, val keepPhoto: Boolean = true) : ReviewDraft
     data class Report(val title: String, val date: String) : ReviewDraft
-    data class Document(val kind: String, val number: String, val name: String, val expiry: String) : ReviewDraft
+    data class Document(val title: String, val number: String, val name: String, val expiry: String, val kind: DocKind = DocKind.Other, val issued: String = "") : ReviewDraft
 }
 
 enum class ReviewProblem { AmountBad, DateBad, TitleMissing, NoMedicines, MedicineName, MedicineTimes, NotChecked, NoMember }
@@ -29,7 +29,10 @@ object ScanReview {
             },
         )
         is Extracted.Report -> ReviewDraft.Report(e.title.orEmpty(), e.date?.let(ScanDates::format).orEmpty())
-        is Extracted.Document -> ReviewDraft.Document(e.kind.orEmpty(), e.number.orEmpty(), e.name.orEmpty(), e.expiry?.let(ScanDates::format).orEmpty())
+        is Extracted.Document -> ReviewDraft.Document(
+            e.kind.orEmpty(), e.number.orEmpty(), e.name.orEmpty(), e.expiry?.let(ScanDates::format).orEmpty(),
+            DocKind.fromScan(e.kind), e.issued?.let(ScanDates::format).orEmpty(),
+        )
     }
 
     /** "Rs 7,450/-" -> 7450. Blank gives null; anything unreadable gives -1. */
@@ -72,12 +75,12 @@ object ScanReview {
                 if (!memberChosen) add(ReviewProblem.NoMember)
             }
             is ReviewDraft.Document -> {
-                if (d.kind.isBlank()) add(ReviewProblem.TitleMissing)
-                if (parseDate(d.expiry) == LocalDate.MIN) add(ReviewProblem.DateBad)
+                when (Documents.check(d.title, d.issued, d.expiry)) {
+                    Documents.DocProblem.NameMissing -> add(ReviewProblem.TitleMissing)
+                    Documents.DocProblem.BadDate, Documents.DocProblem.ExpiryBeforeIssue -> add(ReviewProblem.DateBad)
+                    null -> {}
+                }
             }
         }
     }
-
-    /** True when this type can be saved in this version (documents arrive with Things > Documents). */
-    fun canSave(d: ReviewDraft) = d !is ReviewDraft.Document
 }

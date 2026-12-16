@@ -22,6 +22,7 @@ import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.Bill
 import com.lifeos.app.data.db.ThingFile
+import com.lifeos.app.data.db.SavedDocument
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -48,7 +49,7 @@ sealed interface ScanStep {
     }
 
     /** Saved: [medicines] added and whether the photo went into the medical record. */
-    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean, val billId: Long? = null) : ScanStep
+    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean, val billId: Long? = null, val docId: Long? = null) : ScanStep
 
     /** The flattened page, saved in the cache; [text] is null while it is being read. */
     data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep {
@@ -145,8 +146,8 @@ class ScanViewModel(private val app: Application, private val container: AppCont
     /** Saves only after every check passed; called from the "Confirm & save" button. */
     fun save() {
         val r = _step.value as? ScanStep.Review ?: return
-        if (r.saving || r.problems.isNotEmpty() || !ScanReview.canSave(r.draft)) return
-        val memberId = r.memberId ?: if (r.draft is ReviewDraft.Bill) 0L else return
+        if (r.saving || r.problems.isNotEmpty()) return
+        val memberId = r.memberId ?: if (r.draft is ReviewDraft.Bill || r.draft is ReviewDraft.Document) 0L else return
         _step.value = r.copy(saving = true)
         viewModelScope.launch {
             val result = runCatching { withContext(Dispatchers.IO) { store(r, memberId) } }.getOrNull()
@@ -198,7 +199,22 @@ class ScanViewModel(private val app: Application, private val container: AppCont
                 }
                 ScanStep.Saved(r.type, 0, true, billId)
             }
-            else -> error("not saved in this version")
+            is ReviewDraft.Document -> {
+                val bytes = ByteArrayOutputStream().also { r.page.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+                val name = container.recordFiles.save(ByteArrayInputStream(bytes), "image/jpeg")
+                val docId = db.withTransaction {
+                    val id = db.documentDao().insert(
+                        SavedDocument(
+                            kind = d.kind.name, title = d.title.trim(), number = d.number.trim(), holder = d.name.trim(),
+                            issuedDate = ScanReview.parseDate(d.issued)?.toString(), expiryDate = ScanReview.parseDate(d.expiry)?.toString(),
+                            addedAtMillis = System.currentTimeMillis(),
+                        ),
+                    )
+                    db.thingFileDao().insert(ThingFile(ownerType = "document", ownerId = id, title = "Document photo", fileName = name, mimeType = "image/jpeg", addedAtMillis = System.currentTimeMillis()))
+                    id
+                }
+                ScanStep.Saved(r.type, 0, true, docId = docId)
+            }
         }
     }
 

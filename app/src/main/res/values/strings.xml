@@ -433,7 +433,6 @@
     <string name="scan_checked_doses">I have checked every medicine, dose and time against the prescription</string>
     <string name="scan_medicine_n">Medicine %1$d (untick to leave it out)</string>
     <string name="scan_check_warning">Check before saving: handwriting can be misread. Medicine doses are never saved without your OK.</string>
-    <string name="scan_things_soon">Documents can be saved once Things > Documents is ready (next update). You can still check what was read.</string>
     <string name="scan_saved_rx_photo">%1$d medicine(s) added with reminders, and the prescription photo is in the medical record.</string>
     <string name="scan_saved_rx">%1$d medicine(s) added with reminders.</string>
     <string name="scan_saved_report">The report is saved in the medical record.</string>
@@ -509,4 +508,43 @@
     <string name="repeat_monthly">Comes every month</string>
     <string name="scan_bill_note">Check the amount and due date: you will get a reminder before it. The photo is kept with the bill.</string>
     <string name="scan_saved_bill">The bill is saved in Things with a reminder before the due date.</string>
+    <string name="documents_empty">Keep your CNIC, passport, driving licence, car registration and insurance here with their photos. You get a reminder before each one expires. Scanning a card fills it in.</string>
+    <string name="add_document">+ Add a document</string>
+    <string name="add_document_title">Add a document</string>
+    <string name="edit_document">Edit document</string>
+    <string name="delete_document">Delete this document</string>
+    <string name="delete_document_q">Delete this document and its photos?</string>
+    <string name="doc_cnic">CNIC</string>
+    <string name="doc_passport">Passport</string>
+    <string name="doc_licence">Driving licence</string>
+    <string name="doc_registration">Vehicle registration</string>
+    <string name="doc_insurance">Insurance</string>
+    <string name="doc_title_hint">Title, e.g. Car insurance · Corolla</string>
+    <string name="doc_holder_hint">Whose (name on it)</string>
+    <string name="doc_issued">Issued on</string>
+    <string name="doc_expiry_hint">Expires on (leave empty if never)</string>
+    <string name="doc_err_order">The expiry date must be after the issue date.</string>
+    <string name="doc_valid">Valid</string>
+    <string name="doc_expired">Expired</string>
+    <string name="doc_no_expiry">No expiry</string>
+    <string name="doc_expires_month">Expires %1$s</string>
+    <string name="doc_expired_month">Expired %1$s</string>
+    <string name="doc_expires_in">Expires in %1$d days (%2$s)</string>
+    <string name="doc_expires_today">Expires today</string>
+    <string name="doc_expired_on">Expired on %1$s</string>
+    <string name="doc_renew_hint">Start the renewal early; open Life OS to see its number and photo.</string>
+    <string name="doc_renewed_hint">Renewed it? Tap Edit and enter the new expiry date; add a photo of the new one.</string>
+    <string name="doc_channel">Document expiry</string>
+    <string name="doc_channel_body">Reminders before your CNIC, passport, licence or insurance expires.</string>
+    <string name="open">Open</string>
+    <string name="scan_doc_note">Check the number and expiry date: you will get a reminder before it expires. The photo is kept with the document.</string>
+    <string name="scan_saved_doc">The document is saved in Things with a reminder before it expires.</string>
+    <plurals name="doc_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="doc_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

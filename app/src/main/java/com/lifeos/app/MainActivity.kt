@@ -52,6 +52,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch { container.database.medicineDao().observeAllActive().collect { container.reminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.appointmentDao().observeOpen().collect { container.appointmentReminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.billDao().observeUnpaid().collect { container.billReminders.rescheduleAll() } }
+        lifecycleScope.launch { container.database.documentDao().observeAll().collect { container.documentReminders.rescheduleAll() } }
         // Keep the lock-screen emergency card up to date with member details, medicines and contacts.
         lifecycleScope.launch {
             combine(container.database.familyDao().observeAll(), container.database.medicineDao().observeAllActive(), container.emergency.contacts) { _, _, _ -> }

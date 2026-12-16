@@ -105,9 +105,21 @@ fun ColumnScope.ReviewForm(
                 Field(R.string.sf_date, d.date, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(date = it)) }
             }
             is ReviewDraft.Document -> {
-                Field(R.string.sf_document, d.kind) { onEdit(d.copy(kind = it)) }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.lifeos.app.domain.DocKind.entries.forEach { k ->
+                        val on = k == d.kind
+                        Text(
+                            stringResource(com.lifeos.app.feature.things.docLabel(k)), color = if (on) Color(0xFF071018) else LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(CircleShape).background(if (on) p.accent else Color(0x0FFFFFFF))
+                                .border(1.dp, if (on) p.accent else LifeColors.GlassBorder, CircleShape).clickable { onEdit(d.copy(kind = k)) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+                Field(R.string.doc_title_hint, d.title, error = ReviewProblem.TitleMissing in step.problems) { onEdit(d.copy(title = it)) }
                 Field(R.string.sf_number, d.number) { onEdit(d.copy(number = it)) }
                 Field(R.string.sf_name, d.name) { onEdit(d.copy(name = it)) }
+                Field(R.string.doc_issued, d.issued, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(issued = it)) }
                 Field(R.string.sf_expiry, d.expiry, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(expiry = it)) }
             }
         }
@@ -115,7 +127,7 @@ fun ColumnScope.ReviewForm(
     Text(
         stringResource(
             when (step.draft) {
-                is ReviewDraft.Document -> R.string.scan_things_soon
+                is ReviewDraft.Document -> R.string.scan_doc_note
                 is ReviewDraft.Bill -> R.string.scan_bill_note
                 else -> R.string.scan_check_warning
             },
