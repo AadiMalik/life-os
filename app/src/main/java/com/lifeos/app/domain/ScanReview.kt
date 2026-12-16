@@ -8,7 +8,7 @@ data class MedDraft(val name: String, val dose: String, val times: String, val i
 
 /** Editable text for every field of a scan. Nothing here is saved until the user confirms. */
 sealed interface ReviewDraft {
-    data class Bill(val company: String, val reference: String, val amount: String, val dueDate: String, val afterDue: String) : ReviewDraft
+    data class Bill(val company: String, val reference: String, val amount: String, val dueDate: String, val afterDue: String, val kind: BillKind = BillKind.Other, val repeat: Boolean = true) : ReviewDraft
     data class Prescription(val doctor: String, val medicines: List<MedDraft>, val checked: Boolean = false, val keepPhoto: Boolean = true) : ReviewDraft
     data class Report(val title: String, val date: String) : ReviewDraft
     data class Document(val kind: String, val number: String, val name: String, val expiry: String) : ReviewDraft
@@ -19,8 +19,8 @@ enum class ReviewProblem { AmountBad, DateBad, TitleMissing, NoMedicines, Medici
 object ScanReview {
     fun draft(e: Extracted): ReviewDraft = when (e) {
         is Extracted.Bill -> ReviewDraft.Bill(
-            listOfNotNull(e.kind, e.company).joinToString(" · "), e.reference.orEmpty(), e.amount?.toString().orEmpty(),
-            e.dueDate?.let(ScanDates::format).orEmpty(), e.amountAfterDue?.toString().orEmpty(),
+            e.company ?: e.kind.orEmpty(), e.reference.orEmpty(), e.amount?.toString().orEmpty(),
+            e.dueDate?.let(ScanDates::format).orEmpty(), e.amountAfterDue?.toString().orEmpty(), BillKind.fromScan(e.kind),
         )
         is Extracted.Prescription -> ReviewDraft.Prescription(
             e.doctor.orEmpty(),
@@ -53,8 +53,10 @@ object ScanReview {
     fun check(d: ReviewDraft, memberChosen: Boolean): List<ReviewProblem> = buildList {
         when (d) {
             is ReviewDraft.Bill -> {
+                if (d.company.isBlank()) add(ReviewProblem.TitleMissing)
                 if (parseAmount(d.amount) == -1L || parseAmount(d.afterDue) == -1L) add(ReviewProblem.AmountBad)
-                if (parseDate(d.dueDate) == LocalDate.MIN) add(ReviewProblem.DateBad)
+                // A bill is only useful with a due date: that is when the reminder rings.
+                if (parseDate(d.dueDate).let { it == null || it == LocalDate.MIN }) add(ReviewProblem.DateBad)
             }
             is ReviewDraft.Prescription -> {
                 val chosen = d.medicines.filter { it.include }
@@ -76,6 +78,6 @@ object ScanReview {
         }
     }
 
-    /** True when this type can be saved in this version (bills and documents arrive with Things). */
-    fun canSave(d: ReviewDraft) = d is ReviewDraft.Prescription || d is ReviewDraft.Report
+    /** True when this type can be saved in this version (documents arrive with Things > Documents). */
+    fun canSave(d: ReviewDraft) = d !is ReviewDraft.Document
 }

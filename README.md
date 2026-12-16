@@ -41,9 +41,9 @@ Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), 
 |---|---|---|---|---|
 | ![](docs/screenshots/scan_camera.png) | ![](docs/screenshots/scan_crop.png) | ![](docs/screenshots/scan_page.png) | ![](docs/screenshots/scan_prescription.png) | ![](docs/screenshots/scan_review.png) |
 
-| Things | Asset | Add asset |
-|---|---|---|
-| ![](docs/screenshots/things.png) | ![](docs/screenshots/asset.png) | ![](docs/screenshots/asset_edit.png) |
+| Things | Asset | Add asset | Bills | Bill | Add bill |
+|---|---|---|---|---|---|
+| ![](docs/screenshots/things.png) | ![](docs/screenshots/asset.png) | ![](docs/screenshots/asset_edit.png) | ![](docs/screenshots/things_bills.png) | ![](docs/screenshots/bill.png) | ![](docs/screenshots/bill_edit.png) |
 
 App icon and splash: ![](docs/screenshots/app_icon.png)
 

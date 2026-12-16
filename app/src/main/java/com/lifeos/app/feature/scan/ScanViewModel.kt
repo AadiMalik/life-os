@@ -20,6 +20,8 @@ import com.lifeos.app.AppContainer
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.db.Bill
+import com.lifeos.app.data.db.ThingFile
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -46,7 +48,7 @@ sealed interface ScanStep {
     }
 
     /** Saved: [medicines] added and whether the photo went into the medical record. */
-    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean) : ScanStep
+    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean, val billId: Long? = null) : ScanStep
 
     /** The flattened page, saved in the cache; [text] is null while it is being read. */
     data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep {
@@ -60,6 +62,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private var lastText: ScanText? = null
+    private var lastFields: com.lifeos.app.domain.Extracted? = null
 
     /** Built on first use so opening the camera does not load the reading models. */
     var reader: TextReader? = null
@@ -126,6 +129,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
         val page = _step.value as? ScanStep.Page ?: return
         val type = page.type ?: return
         val fields = page.fields ?: return
+        lastFields = fields
         _step.value = ScanStep.Review(page.page, type, ScanReview.draft(fields), members.value.singleOrNull()?.id ?: members.value.firstOrNull { it.isSelf }?.id)
     }
 
@@ -142,7 +146,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
     fun save() {
         val r = _step.value as? ScanStep.Review ?: return
         if (r.saving || r.problems.isNotEmpty() || !ScanReview.canSave(r.draft)) return
-        val memberId = r.memberId ?: return
+        val memberId = r.memberId ?: if (r.draft is ReviewDraft.Bill) 0L else return
         _step.value = r.copy(saving = true)
         viewModelScope.launch {
             val result = runCatching { withContext(Dispatchers.IO) { store(r, memberId) } }.getOrNull()
@@ -151,6 +155,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
     }
 
     private suspend fun store(r: ScanStep.Review, memberId: Long): ScanStep.Saved {
+        val month = (lastFields as? com.lifeos.app.domain.Extracted.Bill)?.month
         val db = container.database
         val today = LocalDate.now()
         suspend fun photo(kind: RecordKind, title: String, date: LocalDate) {
@@ -175,6 +180,23 @@ class ScanViewModel(private val app: Application, private val container: AppCont
                 val date = ScanReview.parseDate(d.date)?.takeIf { it != LocalDate.MIN && !it.isAfter(today) } ?: today
                 photo(RecordKind.Report, d.title.trim(), date)
                 ScanStep.Saved(r.type, 0, true)
+            }
+            is ReviewDraft.Bill -> {
+                val bytes = ByteArrayOutputStream().also { r.page.compress(Bitmap.CompressFormat.JPEG, 88, it) }.toByteArray()
+                val name = container.recordFiles.save(ByteArrayInputStream(bytes), "image/jpeg")
+                val billId = db.withTransaction {
+                    val id = db.billDao().insert(
+                        Bill(
+                            kind = d.kind.name, title = d.company.trim(), reference = d.reference.trim(),
+                            amount = ScanReview.parseAmount(d.amount), amountAfterDue = ScanReview.parseAmount(d.afterDue),
+                            dueDate = ScanReview.parseDate(d.dueDate)!!.toString(), month = month?.toString(), repeatMonthly = d.repeat,
+                            addedAtMillis = System.currentTimeMillis(),
+                        ),
+                    )
+                    db.thingFileDao().insert(ThingFile(ownerType = "bill", ownerId = id, title = "Bill photo", fileName = name, mimeType = "image/jpeg", addedAtMillis = System.currentTimeMillis()))
+                    id
+                }
+                ScanStep.Saved(r.type, 0, true, billId)
             }
             else -> error("not saved in this version")
         }

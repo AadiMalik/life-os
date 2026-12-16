@@ -191,3 +191,37 @@ interface ThingFileDao {
 }
 
 data class FileCount(val ownerId: Long, val n: Int)
+
+@Dao
+interface BillDao {
+    @Query("SELECT * FROM bills WHERE paidDate IS NULL ORDER BY dueDate")
+    fun observeUnpaid(): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bills WHERE paidDate IS NULL")
+    suspend fun unpaid(): List<Bill>
+
+    @Query("SELECT * FROM bills WHERE paidDate IS NOT NULL ORDER BY paidDate DESC, id DESC LIMIT :limit")
+    fun observePaid(limit: Int = 50): Flow<List<Bill>>
+
+    /** Earlier bills of the same company and reference, newest first. */
+    @Query("SELECT * FROM bills WHERE title = :title AND reference = :reference AND id != :exceptId ORDER BY dueDate DESC LIMIT 24")
+    fun observeHistory(title: String, reference: String, exceptId: Long): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bills WHERE dueDate BETWEEN :from AND :to AND paidDate IS NULL ORDER BY dueDate")
+    fun observeDueBetween(from: String, to: String): Flow<List<Bill>>
+
+    @Query("SELECT * FROM bills WHERE id = :id")
+    fun observe(id: Long): Flow<Bill?>
+
+    @Query("SELECT * FROM bills WHERE id = :id")
+    suspend fun get(id: Long): Bill?
+
+    @Insert
+    suspend fun insert(bill: Bill): Long
+
+    @Update
+    suspend fun update(bill: Bill)
+
+    @Query("DELETE FROM bills WHERE id = :id")
+    suspend fun delete(id: Long)
+}

@@ -70,11 +70,23 @@ fun ColumnScope.ReviewForm(
         }
         when (d) {
             is ReviewDraft.Bill -> {
-                Field(R.string.sf_bill, d.company) { onEdit(d.copy(company = it)) }
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.lifeos.app.domain.BillKind.entries.forEach { k ->
+                        val on = k == d.kind
+                        Text(
+                            stringResource(com.lifeos.app.feature.things.billLabel(k)), color = if (on) Color(0xFF071018) else LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(CircleShape).background(if (on) p.accent else Color(0x0FFFFFFF))
+                                .border(1.dp, if (on) p.accent else LifeColors.GlassBorder, CircleShape).clickable { onEdit(d.copy(kind = k)) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+                Field(R.string.bill_name_hint, d.company, error = ReviewProblem.TitleMissing in step.problems) { onEdit(d.copy(company = it)) }
                 Field(R.string.sf_reference, d.reference) { onEdit(d.copy(reference = it)) }
                 Field(R.string.sf_amount, d.amount, error = ReviewProblem.AmountBad in step.problems) { onEdit(d.copy(amount = it)) }
                 Field(R.string.sf_due_date, d.dueDate, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(dueDate = it)) }
                 Field(R.string.sf_after_due, d.afterDue) { onEdit(d.copy(afterDue = it)) }
+                Tick(stringResource(R.string.repeat_monthly), d.repeat) { onEdit(d.copy(repeat = it)) }
             }
             is ReviewDraft.Prescription -> {
                 Field(R.string.sf_doctor, d.doctor) { onEdit(d.copy(doctor = it)) }
@@ -101,7 +113,13 @@ fun ColumnScope.ReviewForm(
         }
     }
     Text(
-        stringResource(if (step.draft is ReviewDraft.Bill || step.draft is ReviewDraft.Document) R.string.scan_things_soon else R.string.scan_check_warning),
+        stringResource(
+            when (step.draft) {
+                is ReviewDraft.Document -> R.string.scan_things_soon
+                is ReviewDraft.Bill -> R.string.scan_bill_note
+                else -> R.string.scan_check_warning
+            },
+        ),
         color = Color(0xFFFDE68A), fontSize = 12.sp, lineHeight = 17.sp,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x1FFBBF24))
             .border(1.dp, Color(0x4DFBBF24), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),

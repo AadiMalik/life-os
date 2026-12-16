@@ -63,8 +63,10 @@ class DatabaseMigrationTest {
             val car = db.assetDao().insert(com.lifeos.app.data.db.Asset(kind = "Car", title = "Corolla", value = 5_200_000, addedAtMillis = 0))
             db.thingFileDao().insert(com.lifeos.app.data.db.ThingFile(ownerType = "asset", ownerId = car, title = "Registration", fileName = "b.jpg", mimeType = "image/jpeg", addedAtMillis = 0))
             assertEquals(1, db.thingFileDao().filesFor("asset", car).size)
+            db.billDao().insert(com.lifeos.app.data.db.Bill(kind = "Gas", title = "SNGPL", dueDate = "2026-12-22", addedAtMillis = 0))
+            assertEquals(1, db.billDao().unpaid().size)
         }
-        assertEquals(6, db.openHelper.readableDatabase.version)
+        assertEquals(7, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

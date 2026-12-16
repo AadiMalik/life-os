@@ -160,3 +160,29 @@ data class ThingFile(
     val mimeType: String,
     val addedAtMillis: Long,
 )
+
+/**
+ * A bill to pay. Amounts are rupees. [paidDate] is set when it is paid; paid bills are the
+ * history. With [repeatMonthly], paying it adds next month's bill. Added in database version 7.
+ */
+@Entity(tableName = "bills", indices = [Index("dueDate"), Index("paidDate")])
+data class Bill(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** A [com.lifeos.app.domain.BillKind] name. */
+    val kind: String,
+    /** Company or a name, e.g. "LESCO" or "School fee (Ali)". */
+    val title: String,
+    val reference: String = "",
+    val amount: Long? = null,
+    val amountAfterDue: Long? = null,
+    /** ISO date. */
+    val dueDate: String,
+    /** "2026-12" billing month, if known. */
+    val month: String? = null,
+    val paidDate: String? = null,
+    val paidAmount: Long? = null,
+    val repeatMonthly: Boolean = false,
+    val remindDaysBefore: Int = 2,
+    val note: String = "",
+    val addedAtMillis: Long,
+)

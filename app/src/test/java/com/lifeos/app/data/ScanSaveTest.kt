@@ -77,8 +77,28 @@ class ScanSaveTest {
         assertEquals("CBC" to "2026-12-10", rec.title to rec.date)
     }
 
-    @Test fun billsWaitForThings() {
-        vm.show(ScanStep.Review(page, DocType.Bill, ReviewDraft.Bill("LESCO", "1", "7450", "18 Dec 2026", ""), null))
+    @Test fun billIsSavedWithItsPhoto() = runBlocking {
+        vm.show(ScanStep.Review(page, DocType.Bill, ReviewDraft.Bill("LESCO", "07 11234", "Rs 7,450", "18 Dec 2026", "8195", com.lifeos.app.domain.BillKind.Electricity), null))
+        vm.save()
+        waitFor { vm.step.value is ScanStep.Saved }
+        val saved = vm.step.value as ScanStep.Saved
+        val bill = container.database.billDao().get(saved.billId!!)!!
+        assertEquals(listOf("Electricity", "LESCO", "2026-12-18"), listOf(bill.kind, bill.title, bill.dueDate))
+        assertEquals(7450L to 8195L, bill.amount to bill.amountAfterDue)
+        assertTrue(bill.repeatMonthly)
+        assertEquals(1, container.database.thingFileDao().filesFor("bill", bill.id).size)
+    }
+
+    @Test fun billWithoutDueDateIsNotSaved() = runBlocking {
+        vm.show(ScanStep.Review(page, DocType.Bill, ReviewDraft.Bill("LESCO", "", "7450", "", ""), null))
+        vm.save()
+        waitFor { false }
+        assertTrue(vm.step.value is ScanStep.Review)
+        assertTrue(container.database.billDao().unpaid().isEmpty())
+    }
+
+    @Test fun documentsWaitForThings() {
+        vm.show(ScanStep.Review(page, DocType.Document, ReviewDraft.Document("CNIC", "35202-1234567-1", "", ""), null))
         vm.save()
         waitFor { false }
         assertTrue(vm.step.value is ScanStep.Review)

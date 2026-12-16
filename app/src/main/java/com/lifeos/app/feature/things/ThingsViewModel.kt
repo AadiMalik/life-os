@@ -14,6 +14,7 @@ import com.lifeos.app.domain.MedicalRecords
 import com.lifeos.app.domain.Rupees
 import com.lifeos.app.domain.ScanReview
 import com.lifeos.app.domain.Things
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,27 +42,28 @@ class ThingsViewModel(container: AppContainer) : ViewModel() {
 
 const val OWNER_ASSET = "asset"
 
-/** One asset: its details and attached photos/documents. */
-class AssetViewModel(private val container: AppContainer, private val assetId: Long) : ViewModel() {
+/**
+ * Photos and PDFs attached to an asset, bill or document ([owner] + [ownerId]), stored encrypted
+ * like medical records.
+ */
+class Attachments(private val container: AppContainer, private val owner: String, private val ownerId: Long, private val scope: CoroutineScope) {
     private val files = container.database.thingFileDao()
-    val asset: StateFlow<Asset?> = container.database.assetDao().observe(assetId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-    val attachments: StateFlow<List<ThingFile>> = files.observeFor(OWNER_ASSET, assetId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val list: StateFlow<List<ThingFile>> = files.observeFor(owner, ownerId).stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val problem = MutableStateFlow<Int?>(null)
     val busy = MutableStateFlow(false)
 
-    /** Copies a picked photo or PDF in, encrypted like medical records. */
     fun attach(context: Context, uri: Uri?) {
         uri ?: return
         val mime = context.contentResolver.getType(uri)
         if (!MedicalRecords.isSupported(mime)) { problem.value = com.lifeos.app.R.string.err_unsupported_file; return }
         val display = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
         busy.value = true; problem.value = null
-        viewModelScope.launch {
+        scope.launch {
             try {
                 val name = withContext(Dispatchers.IO) {
                     context.contentResolver.openInputStream(uri)?.use { container.recordFiles.save(it, mime!!) } ?: error("unreadable")
                 }
-                files.insert(ThingFile(ownerType = OWNER_ASSET, ownerId = assetId, title = MedicalRecords.suggestTitle(display), fileName = name, mimeType = mime!!, addedAtMillis = System.currentTimeMillis()))
+                files.insert(ThingFile(ownerType = owner, ownerId = ownerId, title = MedicalRecords.suggestTitle(display), fileName = name, mimeType = mime!!, addedAtMillis = System.currentTimeMillis()))
             } catch (_: FileTooLargeException) {
                 problem.value = com.lifeos.app.R.string.err_file_too_large
             } catch (_: Exception) {
@@ -70,14 +72,21 @@ class AssetViewModel(private val container: AppContainer, private val assetId: L
         }
     }
 
-    /** Deletes the asset, its attachment rows and their files. */
-    fun delete(onDone: () -> Unit) = viewModelScope.launch {
-        val list = files.filesFor(OWNER_ASSET, assetId)
-        files.deleteFor(OWNER_ASSET, assetId)
-        container.database.assetDao().delete(assetId)
+    /** Removes the attached files (rows and stored files), then runs [removeOwner]. */
+    fun deleteAll(removeOwner: suspend () -> Unit) = scope.launch {
+        val list = files.filesFor(owner, ownerId)
+        files.deleteFor(owner, ownerId)
+        removeOwner()
         withContext(Dispatchers.IO) { list.forEach { container.recordFiles.delete(it.fileName) } }
-        onDone()
     }
+}
+
+/** One asset: its details and attached photos/documents. */
+class AssetViewModel(private val container: AppContainer, private val assetId: Long) : ViewModel() {
+    val asset: StateFlow<Asset?> = container.database.assetDao().observe(assetId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val files = Attachments(container, OWNER_ASSET, assetId, viewModelScope)
+
+    fun delete(onDone: () -> Unit) = files.deleteAll { container.database.assetDao().delete(assetId); onDone() }
 }
 
 /** Adds ([assetId] 0) or edits an asset. Fields are text; [save] checks them first. */

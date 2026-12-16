@@ -413,6 +413,31 @@ class ScreensScreenshotTest {
         shoot("asset", waitFor = "Insurance policy") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetScreen(container, car, onBack = {}, onEdit = {}, onOpenFile = {}) } }
     }
 
+    private fun seedBills(): Long = runBlocking {
+        val dao = container.database.billDao()
+        val today = java.time.LocalDate.now()
+        fun b(kind: String, title: String, ref: String, amount: Long, due: java.time.LocalDate, paid: java.time.LocalDate? = null) =
+            com.lifeos.app.data.db.Bill(kind = kind, title = title, reference = ref, amount = amount, dueDate = due.toString(), paidDate = paid?.toString(), paidAmount = paid?.let { amount }, repeatMonthly = true, addedAtMillis = 0)
+        val lesco = dao.insert(b("Electricity", "LESCO", "07 11234 5678900", 7450, today.plusDays(2)).copy(amountAfterDue = 8195, month = today.withDayOfMonth(1).toString().take(7)))
+        dao.insert(b("Gas", "SNGPL", "1234567890", 2180, today.plusDays(6)))
+        dao.insert(b("Internet", "Nayatel", "", 3000, today.minusDays(1)))
+        dao.insert(b("Water", "WASA", "", 950, today.minusDays(9), paid = today.minusDays(11)))
+        dao.insert(b("Electricity", "LESCO", "07 11234 5678900", 9120, today.minusMonths(1).plusDays(2), paid = today.minusMonths(1)))
+        lesco
+    }
+
+    @Test fun thingsBills() {
+        seedBills()
+        shoot("things_bills", waitFor = "SNGPL") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container, initialTab = com.lifeos.app.feature.things.ThingsTab.Bills) } }
+    }
+
+    @Test fun bill() {
+        val id = seedBills()
+        shoot("bill", waitFor = "9,120") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.BillScreen(container, id, onBack = {}, onEdit = {}, onOpenBill = {}, onOpenFile = {}) } }
+    }
+
+    @Test fun billEdit() = shoot("bill_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.BillEditScreen(container, 0, onBack = {}, onSaved = {}) } }
+
     @Test fun assetEdit() = shoot("asset_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetEditScreen(container, 0, onBack = {}, onSaved = {}) } }
 
     /** Launcher icon in the common masks, the themed (monochrome) icon, and the splash screen. */

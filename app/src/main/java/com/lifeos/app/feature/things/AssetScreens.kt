@@ -79,12 +79,12 @@ internal fun Header(title: String, onBack: () -> Unit, action: String? = null, a
 fun AssetScreen(container: AppContainer, assetId: Long, onBack: () -> Unit, onEdit: () -> Unit, onOpenFile: (Long) -> Unit) {
     val vm: AssetViewModel = viewModel(key = "asset-$assetId") { AssetViewModel(container, assetId) }
     val asset by vm.asset.collectAsStateWithLifecycle()
-    val files by vm.attachments.collectAsStateWithLifecycle()
-    val problem by vm.problem.collectAsStateWithLifecycle()
-    val busy by vm.busy.collectAsStateWithLifecycle()
+    val files by vm.files.list.collectAsStateWithLifecycle()
+    val problem by vm.files.problem.collectAsStateWithLifecycle()
+    val busy by vm.files.busy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val p = LocalProfession.current
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { vm.attach(context, it) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { vm.files.attach(context, it) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     Column(

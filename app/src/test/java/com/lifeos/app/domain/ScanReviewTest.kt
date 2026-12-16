@@ -10,7 +10,7 @@ import java.time.LocalTime
 class ScanReviewTest {
     @Test fun draftsShowWhatWasFound() {
         val bill = ScanReview.draft(Extracted.Bill("LESCO", "Electricity", "07 11234", 7450, 8195, LocalDate.of(2026, 12, 18)))
-        assertEquals(ReviewDraft.Bill("Electricity · LESCO", "07 11234", "7450", "18 Dec 2026", "8195"), bill)
+        assertEquals(ReviewDraft.Bill("LESCO", "07 11234", "7450", "18 Dec 2026", "8195", BillKind.Electricity), bill)
         val rx = ScanReview.draft(
             Extracted.Prescription("Dr. Ali", listOf(RxMedicine("Metformin", "500mg", "Tablet", listOf(LocalTime.of(8, 0), LocalTime.of(20, 0)), "After food", 30))),
         ) as ReviewDraft.Prescription
@@ -44,10 +44,12 @@ class ScanReviewTest {
     }
 
     @Test fun otherTypes() {
-        assertEquals(listOf(ReviewProblem.AmountBad, ReviewProblem.DateBad), ScanReview.check(ReviewDraft.Bill("", "", "abc", "later", ""), false))
+        assertEquals(listOf(ReviewProblem.TitleMissing, ReviewProblem.AmountBad, ReviewProblem.DateBad), ScanReview.check(ReviewDraft.Bill("", "", "abc", "later", ""), false))
+        assertEquals(listOf(ReviewProblem.DateBad), ScanReview.check(ReviewDraft.Bill("LESCO", "", "7450", "", ""), false))
         assertEquals(listOf(ReviewProblem.TitleMissing, ReviewProblem.NoMember), ScanReview.check(ReviewDraft.Report("", ""), false))
         assertTrue(ScanReview.check(ReviewDraft.Document("CNIC", "", "", "12.03.2031"), false).isEmpty())
         assertTrue(ScanReview.canSave(ReviewDraft.Report("CBC", "")))
-        assertEquals(false, ScanReview.canSave(ReviewDraft.Bill("", "", "", "", "")))
+        assertTrue(ScanReview.canSave(ReviewDraft.Bill("", "", "", "", "")))
+        assertEquals(false, ScanReview.canSave(ReviewDraft.Document("", "", "", "")))
     }
 }

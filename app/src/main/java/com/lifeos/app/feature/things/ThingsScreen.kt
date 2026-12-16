@@ -56,8 +56,12 @@ import java.util.Locale
 
 /** My things: total worth, then Assets / Bills / Documents, as in the design. */
 @Composable
-fun ThingsScreen(container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: (Long) -> Unit = {}, onAddAsset: () -> Unit = {}) {
+fun ThingsScreen(
+    container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: (Long) -> Unit = {}, onAddAsset: () -> Unit = {},
+    onOpenBill: (Long) -> Unit = {}, onAddBill: () -> Unit = {}, initialTab: ThingsTab? = null,
+) {
     val vm: ThingsViewModel = viewModel { ThingsViewModel(container) }
+    androidx.compose.runtime.LaunchedEffect(initialTab) { initialTab?.let { vm.tab.value = it } }
     val tab by vm.tab.collectAsStateWithLifecycle()
     val assets by vm.assets.collectAsStateWithLifecycle()
     val p = LocalProfession.current
@@ -97,7 +101,7 @@ fun ThingsScreen(container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: 
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onAddAsset).padding(vertical = 8.dp),
                 )
             }
-            ThingsTab.Bills -> GlassCard { SectionLabel(stringResource(R.string.bills)); Text(stringResource(R.string.bills_body), color = LifeColors.TextMuted, fontSize = 13.sp) }
+            ThingsTab.Bills -> BillsTab(container, onOpenBill, onAddBill)
             ThingsTab.Documents -> GlassCard { SectionLabel(stringResource(R.string.documents)); Text(stringResource(R.string.documents_body), color = LifeColors.TextMuted, fontSize = 13.sp) }
         }
     }

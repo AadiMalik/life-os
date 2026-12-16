@@ -211,6 +211,7 @@ fun ScanContent(
                         when {
                             step.type == DocType.Prescription && step.photo -> stringResource(R.string.scan_saved_rx_photo, step.medicines)
                             step.type == DocType.Prescription -> stringResource(R.string.scan_saved_rx, step.medicines)
+                            step.type == DocType.Bill -> stringResource(R.string.scan_saved_bill)
                             else -> stringResource(R.string.scan_saved_report)
                         },
                         color = LifeColors.Text, fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center,

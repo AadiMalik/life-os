@@ -43,6 +43,7 @@ class RescheduleReceiver : BroadcastReceiver() {
             try {
                 container.reminders.rescheduleAll()
                 container.appointmentReminders.rescheduleAll()
+                container.billReminders.rescheduleAll()
                 container.emergencyCard.refresh() // ongoing notifications do not survive a reboot
             } finally { done.finish() }
         }

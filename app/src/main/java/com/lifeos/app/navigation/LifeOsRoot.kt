@@ -59,6 +59,10 @@ object Routes {
     const val Asset = "asset/{assetId}"
     const val AssetEdit = "asset-edit/{assetId}"
     const val ThingFile = "thing-file/{fileId}"
+    const val Bill = "bill/{billId}"
+    const val BillEdit = "bill-edit/{billId}"
+    fun bill(id: Long) = "bill/$id"
+    fun billEdit(id: Long) = "bill-edit/$id"
     fun asset(id: Long) = "asset/$id"
     fun assetEdit(id: Long) = "asset-edit/$id"
     fun thingFile(id: Long) = "thing-file/$id"
@@ -71,7 +75,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -140,7 +144,8 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             }
             composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
             composable(Tab.Things.route) {
-                ThingsScreen(container, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) })
+                ThingsScreen(container, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) },
+                    onOpenBill = { nav.navigate(Routes.bill(it)) }, onAddBill = { nav.navigate(Routes.billEdit(0)) })
             }
             composable(Routes.Asset, arguments = listOf(navArgument("assetId") { type = NavType.LongType })) { e ->
                 val id = e.arguments!!.getLong("assetId")
@@ -151,6 +156,20 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 AssetEditScreen(container, id, onBack = { nav.popBackStack() }, onSaved = { saved ->
                     nav.popBackStack()
                     if (id == 0L) nav.navigate(Routes.asset(saved))
+                })
+            }
+            composable(Routes.Bill, arguments = listOf(navArgument("billId") { type = NavType.LongType })) { e ->
+                val id = e.arguments!!.getLong("billId")
+                com.lifeos.app.feature.things.BillScreen(
+                    container, id, onBack = { nav.popBackStack() }, onEdit = { nav.navigate(Routes.billEdit(id)) },
+                    onOpenBill = { nav.navigate(Routes.bill(it)) }, onOpenFile = { nav.navigate(Routes.thingFile(it)) },
+                )
+            }
+            composable(Routes.BillEdit, arguments = listOf(navArgument("billId") { type = NavType.LongType })) { e ->
+                val id = e.arguments!!.getLong("billId")
+                com.lifeos.app.feature.things.BillEditScreen(container, id, onBack = { nav.popBackStack() }, onSaved = { saved ->
+                    nav.popBackStack()
+                    if (id == 0L) nav.navigate(Routes.bill(saved))
                 })
             }
             composable(Routes.ThingFile, arguments = listOf(navArgument("fileId") { type = NavType.LongType })) { e ->
