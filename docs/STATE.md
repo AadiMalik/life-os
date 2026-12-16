@@ -5,7 +5,7 @@ Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
 - **Task:** Phase 5 — App: chat list, threads, text, photos, video, voice notes, files, groups
-- **Status:** not started
+- **Status:** in progress — encryption done (`domain/chat/E2e.kt`); next: chat tables, server client, screens
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

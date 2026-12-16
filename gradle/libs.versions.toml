@@ -9,6 +9,7 @@ sqlcipher = "4.17.0"
 camerax = "1.5.3"
 mlkitText = "16.0.1"
 tesseract4android = "4.9.0"
+tink = "1.24.0"
 fragment = "1.8.6"
 lifecycle = "2.9.0"
 activityCompose = "1.10.1"
@@ -46,6 +47,7 @@ androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", 
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitText" }
+tink-android = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink" }
 tesseract4android = { group = "cz.adaptech.tesseract4android", name = "tesseract4android", version.ref = "tesseract4android" }
 sqlcipher-android = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }

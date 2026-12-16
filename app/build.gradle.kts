@@ -103,6 +103,8 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.tesseract4android)
+    // End-to-end chat encryption: X25519, Ed25519, HKDF, AES-GCM (Apache 2.0).
+    implementation(libs.tink.android)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
