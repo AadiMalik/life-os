@@ -59,7 +59,7 @@ import java.util.Locale
 fun ThingsScreen(
     container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: (Long) -> Unit = {}, onAddAsset: () -> Unit = {},
     onOpenBill: (Long) -> Unit = {}, onAddBill: () -> Unit = {},
-    onOpenDoc: (Long) -> Unit = {}, onAddDoc: () -> Unit = {}, onOpenMoney: () -> Unit = {}, initialTab: ThingsTab? = null,
+    onOpenDoc: (Long) -> Unit = {}, onAddDoc: () -> Unit = {}, onOpenMoney: () -> Unit = {}, onOpenWorth: () -> Unit = {}, initialTab: ThingsTab? = null,
 ) {
     val vm: ThingsViewModel = viewModel { ThingsViewModel(container) }
     androidx.compose.runtime.LaunchedEffect(initialTab) { initialTab?.let { vm.tab.value = it } }
@@ -79,7 +79,8 @@ fun ThingsScreen(
                     .clickable(onClick = onScan).padding(horizontal = 14.dp, vertical = 10.dp),
             )
         }
-        WorthCard(assets.orEmpty())
+        val due by vm.dueCounts.collectAsStateWithLifecycle()
+        WorthCard(assets.orEmpty(), due, onOpenWorth)
         MoneyCard(container, onOpenMoney)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x0FFFFFFF)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(16.dp)).padding(4.dp),
@@ -117,15 +118,22 @@ private fun ThingsTab.label() = when (this) {
 
 /** Total worth with a ring showing the two biggest kinds' shares (accent and second accent). */
 @Composable
-private fun WorthCard(rows: List<AssetRow>) {
+private fun WorthCard(rows: List<AssetRow>, due: Pair<Int, Int>, onOpen: () -> Unit) {
     val p = LocalProfession.current
     val (total, kinds) = Things.worth(rows.map { AssetKind.fromName(it.asset.kind) to it.asset.value })
-    GlassCard(strong = true) {
+    GlassCard(strong = true, onClick = onOpen) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.total_worth), color = LifeColors.TextMuted, fontSize = 12.sp)
                 Text(Rupees.short(total), color = LifeColors.Text, fontFamily = Sora, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text(stringResource(R.string.assets_count, rows.size), color = LifeColors.TextMuted, fontSize = 12.sp)
+                Text(
+                    listOfNotNull(
+                        stringResource(R.string.assets_count, rows.size),
+                        if (due.first > 0) stringResource(R.string.bills_due_count, due.first) else null,
+                        if (due.second > 0) stringResource(R.string.docs_expiring_count, due.second) else null,
+                    ).joinToString(" · "),
+                    color = LifeColors.TextMuted, fontSize = 12.sp,
+                )
                 kinds.take(2).forEachIndexed { i, (kind, v) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(8.dp).clip(CircleShape).background(if (i == 0) p.accent else p.accent2))

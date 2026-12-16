@@ -581,4 +581,18 @@
     <string name="mc_business">کاروبار</string>
     <string name="mc_rent_income">کرایہ وصول</string>
     <string name="mc_gift">تحفہ</string>
+    <string name="bills_due_count">%1$d بل باقی</string>
+    <string name="docs_expiring_count">%1$d کی میعاد قریب</string>
+    <string name="worth_assets">آپ کی ہر چیز</string>
+    <string name="worth_owed">باقی بل</string>
+    <string name="worth_net">بل ادا کرنے کے بعد</string>
+    <string name="worth_by_kind">قسم کے لحاظ سے</string>
+    <string name="worth_biggest">سب سے قیمتی</string>
+    <string name="worth_no_value">قیمت ابھی نہیں لکھی</string>
+    <string name="worth_no_value_body">یہ شمار نہیں ہوئیں۔ کھول کر آج کی قیمت لکھیں۔</string>
+    <string name="worth_note">قیمتیں وہی ہیں جو آپ نے لکھیں، بازار کی قیمت نہیں۔ کبھی کبھی انہیں اپڈیٹ کریں، مثلاً سونا یا گاڑی۔</string>
+    <plurals name="asset_count">
+        <item quantity="one">%1$d چیز</item>
+        <item quantity="other">%1$d چیزیں</item>
+    </plurals>
 </resources>

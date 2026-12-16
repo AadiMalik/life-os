@@ -408,6 +408,12 @@ class ScreensScreenshotTest {
         shoot("things", waitFor = "Corolla") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container) } }
     }
 
+    @Test fun worth() {
+        seedAssets()
+        runBlocking { container.database.billDao().insert(com.lifeos.app.data.db.Bill(kind = "Electricity", title = "LESCO", amount = 7450, dueDate = java.time.LocalDate.now().plusDays(2).toString(), addedAtMillis = 0)) }
+        shoot("worth", waitFor = "Corolla") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.WorthScreen(container, onBack = {}, onOpenAsset = {}, onOpenBills = {}) } }
+    }
+
     @Test fun asset() {
         val car = seedAssets()
         shoot("asset", waitFor = "Insurance policy") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetScreen(container, car, onBack = {}, onEdit = {}, onOpenFile = {}) } }

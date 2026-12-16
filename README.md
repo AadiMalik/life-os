@@ -45,9 +45,9 @@ Drawn automatically by the screenshot tests (`./gradlew recordRoborazziDebug`), 
 |---|---|---|---|---|---|
 | ![](docs/screenshots/things.png) | ![](docs/screenshots/asset.png) | ![](docs/screenshots/asset_edit.png) | ![](docs/screenshots/things_bills.png) | ![](docs/screenshots/bill.png) | ![](docs/screenshots/bill_edit.png) |
 
-| Documents | Document | Add document | Money | Add expense |
-|---|---|---|---|---|
-| ![](docs/screenshots/things_docs.png) | ![](docs/screenshots/document.png) | ![](docs/screenshots/document_edit.png) | ![](docs/screenshots/money.png) | ![](docs/screenshots/money_edit.png) |
+| Documents | Document | Add document | Money | Add expense | Worth |
+|---|---|---|---|---|---|
+| ![](docs/screenshots/things_docs.png) | ![](docs/screenshots/document.png) | ![](docs/screenshots/document_edit.png) | ![](docs/screenshots/money.png) | ![](docs/screenshots/money_edit.png) | ![](docs/screenshots/worth.png) |
 
 App icon and splash: ![](docs/screenshots/app_icon.png)
 

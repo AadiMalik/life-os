@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 4 — Total worth summary
+- **Task:** Phase 1 leftover — Home card and timeline show bills
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

@@ -41,6 +41,18 @@ class ThingsTest {
         assertEquals(listOf(AssetKind.Car to 5_500_000L, AssetKind.Gold to 1_000_000L), kinds)
     }
 
+    @Test fun worthSummary() {
+        val s = Things.summary(
+            listOf(AssetKind.Car to 5_200_000L, AssetKind.Gold to 1_000_000L, AssetKind.Car to 300_000L, AssetKind.House to null),
+            listOf(7_450L, null, 2_180L),
+        )
+        assertEquals(6_500_000L, s.total)
+        assertEquals(listOf(KindWorth(AssetKind.Car, 5_500_000, 2), KindWorth(AssetKind.Gold, 1_000_000, 1), KindWorth(AssetKind.House, 0, 1)), s.kinds)
+        assertEquals(1, s.unvalued)
+        assertEquals(9_630L, s.owed)
+        assertEquals(6_490_370L, s.net)
+    }
+
     @Test fun assetForm() {
         assertEquals(Things.AssetProblem.TitleMissing, Things.checkAsset(" ", "", "", ""))
         assertEquals(Things.AssetProblem.BadValue, Things.checkAsset("TV", "lots", "", ""))

@@ -582,4 +582,18 @@
     <string name="mc_business">Business</string>
     <string name="mc_rent_income">Rent received</string>
     <string name="mc_gift">Gift</string>
+    <string name="bills_due_count">%1$d bills due</string>
+    <string name="docs_expiring_count">%1$d expiring</string>
+    <string name="worth_assets">Everything you own</string>
+    <string name="worth_owed">Unpaid bills</string>
+    <string name="worth_net">After paying them</string>
+    <string name="worth_by_kind">By kind</string>
+    <string name="worth_biggest">Biggest</string>
+    <string name="worth_no_value">No value yet</string>
+    <string name="worth_no_value_body">These are not counted. Open one and add what it is worth today.</string>
+    <string name="worth_note">Values are what you typed in, not market prices. Update them now and then, e.g. gold or a car.</string>
+    <plurals name="asset_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
 </resources>

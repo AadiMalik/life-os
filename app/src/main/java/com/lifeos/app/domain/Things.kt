@@ -75,6 +75,18 @@ object Things {
         return total to byKind
     }
 
+    /**
+     * The Worth screen: value by kind (with how many assets), assets without a value, unpaid bills
+     * (what is owed now) and worth after paying them.
+     */
+    fun summary(assets: List<Pair<AssetKind, Long?>>, unpaidBills: List<Long?>): WorthSummary {
+        val (total, _) = worth(assets)
+        val kinds = assets.groupBy { it.first }.map { (k, l) -> KindWorth(k, l.sumOf { it.second ?: 0L }, l.size) }
+            .sortedWith(compareByDescending<KindWorth> { it.value }.thenByDescending { it.count })
+        val owed = unpaidBills.sumOf { it ?: 0L }
+        return WorthSummary(total, kinds, assets.count { it.second == null || it.second == 0L }, owed, total - owed)
+    }
+
     enum class AssetProblem { TitleMissing, BadValue, BadDate }
 
     fun checkAsset(title: String, value: String, purchase: String, warranty: String): AssetProblem? = when {
@@ -84,3 +96,7 @@ object Things {
         else -> null
     }
 }
+
+data class KindWorth(val kind: AssetKind, val value: Long, val count: Int)
+
+data class WorthSummary(val total: Long, val kinds: List<KindWorth>, val unvalued: Int, val owed: Long, val net: Long)

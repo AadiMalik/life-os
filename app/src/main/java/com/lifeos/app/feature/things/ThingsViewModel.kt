@@ -38,6 +38,15 @@ class ThingsViewModel(container: AppContainer) : ViewModel() {
         val n = counts.associate { it.ownerId to it.n }
         list.map { AssetRow(it, n[it.id] ?: 0) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** For the worth card: unpaid bills and documents expiring within a month (or expired). */
+    val dueCounts: StateFlow<Pair<Int, Int>> = combine(
+        container.database.billDao().observeUnpaid(),
+        container.database.documentDao().observeAll(),
+    ) { bills, docs ->
+        val today = java.time.LocalDate.now()
+        bills.size to docs.count { com.lifeos.app.domain.Documents.status(it.expiryDate?.let(java.time.LocalDate::parse), today).let { s -> s == com.lifeos.app.domain.DocStatus.Urgent || s == com.lifeos.app.domain.DocStatus.Expired } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0 to 0)
 }
 
 const val OWNER_ASSET = "asset"

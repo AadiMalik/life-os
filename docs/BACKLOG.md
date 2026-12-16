@@ -60,7 +60,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Bills with due-date alerts and paid history
 - [x] Documents (CNIC, passport, licence, insurance) with expiry alerts
 - [x] Expense tracker: scanned bills + manual income / expenses, monthly summary
-- [ ] Total worth summary
+- [x] Total worth summary
 
 ## Phase 5 — Chat (needs server)
 - [ ] `server/`: WebSocket relay that accepts Firebase ID tokens, contacts matching, E2E encryption (Signal-style keys)
