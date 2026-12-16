@@ -2,6 +2,8 @@ package com.lifeos.app
 
 import android.content.Context
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -45,6 +47,8 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         // A restart for a language change or rotation keeps an unlocked app unlocked.
+        // Keep dose alarms in step with the medicines (runs once now and after every change).
+        lifecycleScope.launch { container.database.medicineDao().observeAllActive().collect { container.reminders.rescheduleAll() } }
         locked = container.lock.enabled && savedInstanceState?.getBoolean(KEY_UNLOCKED) != true
         setContent {
             val profile: UserProfile? by container.prefs.profile.collectAsStateWithLifecycle(initialValue = null)

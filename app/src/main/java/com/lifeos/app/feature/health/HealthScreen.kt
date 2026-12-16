@@ -59,6 +59,9 @@ import com.lifeos.app.domain.MedicineForm
 import com.lifeos.app.domain.MemberForm
 import com.lifeos.app.domain.FormProblem
 import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.reminders.NotificationPermission
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import com.lifeos.app.data.db.FamilyMember
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
@@ -74,6 +77,8 @@ fun HealthScreen(container: AppContainer) {
     var showAddMember by remember { mutableStateOf(false) }
     var editingMed by remember { mutableStateOf<Medicine?>(null) }
     var editingMember by remember { mutableStateOf<FamilyMember?>(null) }
+    // Reminders need notifications: ask once the first medicine is saved, when it is clear why.
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -156,7 +161,10 @@ fun HealthScreen(container: AppContainer) {
         MedicineDialog(
             initial = med, onDismiss = close,
             onStop = med?.let { { vm.setActive(it, false); close() } },
-        ) { n, d, i, t, s -> vm.saveMedicine(med, n, d, i, t, s); close() }
+        ) { n, d, i, t, s ->
+            vm.saveMedicine(med, n, d, i, t, s); close()
+            if (NotificationPermission.needsAsking() && !container.reminders.canNotify()) askNotify.launch(NotificationPermission.NAME)
+        }
     }
     if (showAddMember || editingMember != null) {
         val member = editingMember

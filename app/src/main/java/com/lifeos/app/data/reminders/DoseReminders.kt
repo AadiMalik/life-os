@@ -1,0 +1,137 @@
+package com.lifeos.app.data.reminders
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.lifeos.app.MainActivity
+import com.lifeos.app.R
+import com.lifeos.app.data.db.DoseLog
+import com.lifeos.app.data.db.LifeOsDatabase
+import com.lifeos.app.domain.AlarmSlot
+import com.lifeos.app.domain.DoseAlarmPlan
+import com.lifeos.app.domain.MedicineSchedule
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+/**
+ * Puts one alarm per medicine time on the phone's AlarmManager. When it rings, a
+ * notification shows the dose with "Taken" and "Snooze" buttons; the next day's alarm is
+ * then set. [rescheduleAll] is the single place that decides what is scheduled: it runs
+ * when the app opens, when medicines change, after each alarm, and after a reboot.
+ */
+class DoseReminders(private val context: Context, private val db: () -> LifeOsDatabase) {
+    private val alarms = context.getSystemService(AlarmManager::class.java)
+    private val store = context.getSharedPreferences("dose_alarms", Context.MODE_PRIVATE)
+    private val notifications = NotificationManagerCompat.from(context)
+
+    /** False on Android 12+ until the user allows "Alarms & reminders"; alarms then may come a few minutes late. */
+    fun canRingExactly(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
+
+    fun canNotify(): Boolean =
+        notifications.areNotificationsEnabled() && (
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            )
+
+    suspend fun rescheduleAll(now: LocalDateTime = LocalDateTime.now()) {
+        val meds = db().medicineDao().allActive()
+        val taken = db().medicineDao().logsForDate(now.toLocalDate().toString()).map { it.medicineId to it.time }.toSet()
+        val slots = DoseAlarmPlan.upcoming(meds.map { it.id to it.times }, now, taken)
+        val keep = slots.map { it.requestCode }.toSet()
+        store.getStringSet(KEY_CODES, emptySet())!!.mapNotNull { it.toIntOrNull() }.filter { it !in keep }.forEach { code ->
+            alarms.cancel(pending(code, Intent(context, DoseAlarmReceiver::class.java).setAction(ACTION_RING)))
+        }
+        slots.forEach { set(it.requestCode, it.medicineId, it.time, it.date, it.at) }
+        store.edit().putStringSet(KEY_CODES, keep.map(Int::toString).toSet()).apply()
+    }
+
+    /** Called when an alarm rings. Shows the notification unless the dose was stopped or already taken. */
+    suspend fun ring(medicineId: Long, time: LocalTime, date: LocalDate) {
+        try {
+            val med = db().medicineDao().get(medicineId) ?: return
+            if (!med.active || MedicineSchedule.parseTimes(med.times).none { it == time }) return
+            if (db().medicineDao().logsForDate(date.toString()).any { it.medicineId == medicineId && it.time == time.toString() }) return
+            if (!canNotify()) return
+            val member = db().familyDao().get(med.memberId)
+            val code = DoseAlarmPlan.requestCode(medicineId, time)
+            val title = context.getString(R.string.dose_notif_title, member?.name ?: "", "${med.name} ${med.dose}".trim())
+            val body = listOf(context.getString(R.string.dose_notif_body, MedicineSchedule.format(time)), med.instructions)
+                .filter { it.isNotBlank() }.joinToString(" · ")
+            val n = NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_dose)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        context, code, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                )
+                .addAction(0, context.getString(R.string.dose_taken), pending(code, intent(ACTION_TAKEN, medicineId, time, date)))
+                .addAction(0, context.getString(R.string.dose_snooze, DoseAlarmPlan.SNOOZE_MINUTES), pending(DoseAlarmPlan.snoozeCode(code), intent(ACTION_SNOOZE, medicineId, time, date)))
+                .build()
+            @Suppress("MissingPermission") // checked by canNotify()
+            notifications.notify(code, n)
+        } finally {
+            rescheduleAll()
+        }
+    }
+
+    suspend fun markTaken(medicineId: Long, time: LocalTime, date: LocalDate) {
+        db().medicineDao().logDose(DoseLog(medicineId = medicineId, date = date.toString(), time = time.toString(), takenAtMillis = System.currentTimeMillis()))
+        dismiss(medicineId, time)
+    }
+
+    fun snooze(medicineId: Long, time: LocalTime, date: LocalDate, now: LocalDateTime = LocalDateTime.now()) {
+        dismiss(medicineId, time)
+        set(DoseAlarmPlan.snoozeCode(DoseAlarmPlan.requestCode(medicineId, time)), medicineId, time, date, now.plusMinutes(DoseAlarmPlan.SNOOZE_MINUTES))
+    }
+
+    /** Removes the notification, e.g. when the dose is marked taken inside the app. */
+    fun dismiss(medicineId: Long, time: LocalTime) = notifications.cancel(DoseAlarmPlan.requestCode(medicineId, time))
+
+    private fun set(code: Int, medicineId: Long, time: LocalTime, date: LocalDate, at: LocalDateTime) {
+        val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val pi = pending(code, intent(ACTION_RING, medicineId, time, date))
+        if (canRingExactly()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pi)
+    }
+
+    private fun intent(action: String, medicineId: Long, time: LocalTime, date: LocalDate) =
+        Intent(context, DoseAlarmReceiver::class.java).setAction(action)
+            .putExtra(EXTRA_MEDICINE, medicineId).putExtra(EXTRA_TIME, time.toString()).putExtra(EXTRA_DATE, date.toString())
+
+    private fun pending(code: Int, intent: Intent): PendingIntent =
+        PendingIntent.getBroadcast(context, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    companion object {
+        const val CHANNEL = "doses"
+        const val ACTION_RING = "com.lifeos.app.DOSE_RING"
+        const val ACTION_TAKEN = "com.lifeos.app.DOSE_TAKEN"
+        const val ACTION_SNOOZE = "com.lifeos.app.DOSE_SNOOZE"
+        const val EXTRA_MEDICINE = "medicine"
+        const val EXTRA_TIME = "time"
+        const val EXTRA_DATE = "date"
+        private const val KEY_CODES = "codes"
+
+        fun createChannel(context: Context) {
+            val channel = NotificationChannel(CHANNEL, context.getString(R.string.dose_channel), NotificationManager.IMPORTANCE_HIGH)
+                .apply { description = context.getString(R.string.dose_channel_body) }
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+}

@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 2 — Exact alarms for each dose (Taken / Snooze), reschedule after reboot
+- **Task:** Phase 2 — Spoken reminder via TextToSpeech
 - **Status:** in progress (session 2)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
@@ -26,3 +26,5 @@ Update it when you start a task, after each meaningful step, and before you end.
   No owner action is waiting.
 - Please check on a phone (cannot be tested here): database encryption — Settings >
   Storage should say "Your records are encrypted on this phone".
+- Please check on a phone: medicine reminders — add a medicine 2 minutes ahead, lock
+  the phone, wait for the notification, press Taken, then open Health and see it ticked.

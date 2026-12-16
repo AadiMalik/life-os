@@ -222,4 +222,16 @@
     <string name="err_bad_time">Write times like 08:00 or 20:30, with commas between them.</string>
     <string name="err_blood">Blood group should look like A+, O- or AB+.</string>
     <string name="err_phone">A phone number has 7 to 15 digits.</string>
+    <string name="dose_channel">Medicine reminders</string>
+    <string name="dose_channel_body">A reminder at each dose time, with Taken and Snooze buttons.</string>
+    <string name="dose_notif_title">%1$s · %2$s</string>
+    <string name="dose_notif_body">Time for the %1$s dose</string>
+    <string name="dose_taken">Taken</string>
+    <string name="dose_snooze">Snooze %1$d min</string>
+    <string name="reminders">Medicine reminders</string>
+    <string name="reminders_notifications">Notifications</string>
+    <string name="reminders_exact">Ring on time (alarms)</string>
+    <string name="reminders_on">On</string>
+    <string name="reminders_allow">Allow</string>
+    <string name="reminders_exact_hint">Without this, Android may show a reminder a few minutes late.</string>
 </resources>

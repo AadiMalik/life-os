@@ -15,6 +15,9 @@ interface FamilyDao {
     @Query("SELECT COUNT(*) FROM family_members")
     suspend fun count(): Int
 
+    @Query("SELECT * FROM family_members WHERE id = :id")
+    suspend fun get(id: Long): FamilyMember?
+
     @Insert
     suspend fun insert(member: FamilyMember): Long
 
@@ -47,6 +50,12 @@ interface MedicineDao {
 
     @Query("SELECT * FROM dose_logs WHERE date = :date")
     fun observeLogsForDate(date: String): Flow<List<DoseLog>>
+
+    @Query("SELECT * FROM dose_logs WHERE date = :date")
+    suspend fun logsForDate(date: String): List<DoseLog>
+
+    @Query("SELECT * FROM medicines WHERE id = :id")
+    suspend fun get(id: Long): Medicine?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun logDose(log: DoseLog): Long

@@ -25,7 +25,7 @@ data class TodayState(val items: List<PlanItem> = emptyList(), val now: LocalTim
 }
 
 /** Today's plan for Home: every family member's doses (bills and appointments join later). */
-class HomeViewModel(container: AppContainer) : ViewModel() {
+class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val meds = container.database.medicineDao()
     private val today get() = LocalDate.now().toString()
 
@@ -42,7 +42,10 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
         if (item.kind != PlanItem.Kind.Dose) return@launch
         val time = item.time.toString()
         if (item.done) meds.unlogDose(item.refId, today, time)
-        else meds.logDose(DoseLog(medicineId = item.refId, date = today, time = time, takenAtMillis = System.currentTimeMillis()))
+        else {
+            meds.logDose(DoseLog(medicineId = item.refId, date = today, time = time, takenAtMillis = System.currentTimeMillis()))
+            container.reminders.dismiss(item.refId, item.time)
+        }
     }
 
     companion object {

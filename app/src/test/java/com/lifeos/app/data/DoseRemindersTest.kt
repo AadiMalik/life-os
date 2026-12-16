@@ -1,0 +1,98 @@
+package com.lifeos.app.data
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.Application
+import android.app.NotificationManager
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.lifeos.app.data.db.FamilyMember
+import com.lifeos.app.data.db.LifeOsDatabase
+import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.reminders.DoseReminders
+import com.lifeos.app.domain.DoseAlarmPlan
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+@RunWith(RobolectricTestRunner::class)
+class DoseRemindersTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private lateinit var db: LifeOsDatabase
+    private lateinit var reminders: DoseReminders
+    private val alarms get() = shadowOf(app.getSystemService(AlarmManager::class.java))
+    private val notes get() = shadowOf(app.getSystemService(NotificationManager::class.java))
+    private var medId = 0L
+    private val today = LocalDate.now()
+
+    @Before fun setUp() = runBlocking {
+        db = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
+        reminders = DoseReminders(app) { db }
+        DoseReminders.createChannel(app)
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val ammi = db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
+        medId = db.medicineDao().insert(Medicine(memberId = ammi, name = "Metformin", dose = "500 mg", instructions = "After breakfast", times = "08:00,20:00"))
+    }
+
+    @After fun tearDown() = db.close()
+
+    @Test fun oneAlarmPerDoseTime() = runBlocking {
+        reminders.rescheduleAll()
+        assertEquals(2, alarms.scheduledAlarms.size)
+    }
+
+    @Test fun stoppingAMedicineRemovesItsAlarms() = runBlocking {
+        reminders.rescheduleAll()
+        db.medicineDao().setActive(medId, false)
+        reminders.rescheduleAll()
+        assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
+    @Test fun ringingShowsTheDoseWithTwoButtons() = runBlocking {
+        reminders.ring(medId, LocalTime.of(8, 0), today)
+        val n = notes.allNotifications.single()
+        assertEquals("Ammi · Metformin 500 mg", n.extras.getString("android.title"))
+        assertTrue(n.extras.getCharSequence("android.text").toString().contains("8:00 AM"))
+        assertEquals(listOf("Taken", "Snooze 10 min"), n.actions.map { it.title.toString() })
+    }
+
+    @Test fun takenSavesTheDoseAndClearsTheNotification() = runBlocking {
+        val t = LocalTime.of(8, 0)
+        reminders.ring(medId, t, today)
+        reminders.markTaken(medId, t, today)
+        assertEquals(0, notes.allNotifications.size)
+        assertEquals(listOf("08:00"), db.medicineDao().logsForDate(today.toString()).map { it.time })
+    }
+
+    @Test fun noNotificationForADoseAlreadyTakenOrStopped() = runBlocking {
+        val t = LocalTime.of(20, 0)
+        reminders.markTaken(medId, t, today)
+        reminders.ring(medId, t, today)
+        db.medicineDao().setActive(medId, false)
+        reminders.ring(medId, LocalTime.of(8, 0), today)
+        assertEquals(0, notes.allNotifications.size)
+    }
+
+    @Test fun snoozeRingsAgainInTenMinutes() = runBlocking {
+        val t = LocalTime.of(8, 0)
+        val now = LocalDateTime.now()
+        reminders.ring(medId, t, today)
+        val before = alarms.scheduledAlarms.size
+        reminders.snooze(medId, t, today, now)
+        assertEquals(0, notes.allNotifications.size)
+        assertEquals(before + 1, alarms.scheduledAlarms.size)
+        val expected = now.plusMinutes(DoseAlarmPlan.SNOOZE_MINUTES).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        assertTrue(alarms.scheduledAlarms.any { it.triggerAtMs == expected })
+    }
+}

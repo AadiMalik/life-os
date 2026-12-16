@@ -4,6 +4,7 @@ import android.app.Application
 import com.lifeos.app.data.account.NoServerYet
 import com.lifeos.app.data.account.ServerAccountData
 import com.lifeos.app.data.auth.AuthRepository
+import com.lifeos.app.data.reminders.DoseReminders
 import com.lifeos.app.data.prefs.LockStore
 import com.lifeos.app.domain.AccountDeleter
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val auth: AuthRepository by lazy { AuthRepository(app) }
     val lock: LockStore by lazy { LockStore(app) }
     val serverData: ServerAccountData = NoServerYet
+    val reminders: DoseReminders by lazy { DoseReminders(app) { database } }
 
     val accountDeleter: AccountDeleter by lazy {
         AccountDeleter(
@@ -31,6 +33,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
             deleteUser = { auth.deleteAccount() },
             eraseThisPhone = {
                 withContext(Dispatchers.IO) { database.clearAllTables() }
+                reminders.rescheduleAll()
                 prefs.clear()
                 lock.disable()
             },
@@ -45,5 +48,6 @@ class LifeOsApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        DoseReminders.createChannel(this)
     }
 }

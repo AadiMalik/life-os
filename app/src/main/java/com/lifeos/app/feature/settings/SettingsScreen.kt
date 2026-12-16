@@ -1,5 +1,13 @@
 package com.lifeos.app.feature.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.lifeos.app.data.reminders.NotificationPermission
 import com.lifeos.app.domain.PinProblem
 
 import com.lifeos.app.R
@@ -105,6 +113,7 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
         }
         DisplayCard(container, profile)
         LockCard(container)
+        RemindersCard(container)
         GlassCard {
             SectionLabel(stringResource(R.string.storage))
             val encrypted = container.databaseEncrypted
@@ -291,4 +300,47 @@ internal fun SetPinDialog(onCancel: () -> Unit, onSet: (String) -> Unit) {
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel), color = LifeColors.Text) } },
     )
+}
+
+/** Medicine reminders need notifications, and exact alarms to ring on time. Shows both and offers to fix them. */
+@Composable
+private fun RemindersCard(container: AppContainer) {
+    val context = LocalContext.current
+    val reminders = container.reminders
+    var notify by remember { mutableStateOf(reminders.canNotify()) }
+    var exact by remember { mutableStateOf(reminders.canRingExactly()) }
+    LifecycleResumeEffect(Unit) {
+        notify = reminders.canNotify(); exact = reminders.canRingExactly()
+        onPauseOrDispose { }
+    }
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        notify = reminders.canNotify()
+        if (!granted && !NotificationPermission.canAskAgain(context)) NotificationPermission.openSettings(context)
+    }
+    GlassCard {
+        SectionLabel(stringResource(R.string.reminders))
+        ReminderRow(stringResource(R.string.reminders_notifications), notify) {
+            if (NotificationPermission.needsAsking()) askNotify.launch(NotificationPermission.NAME) else NotificationPermission.openSettings(context)
+        }
+        ReminderRow(stringResource(R.string.reminders_exact), exact) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.startActivity(Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
+            }
+        }
+        if (!exact) Text(stringResource(R.string.reminders_exact_hint), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun ReminderRow(label: String, ok: Boolean, onAllow: () -> Unit) {
+    val p = LocalProfession.current
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(if (ok) LifeColors.Success else LifeColors.Warning))
+        Text(label, color = LifeColors.Text, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        if (ok) Text(stringResource(R.string.reminders_on), color = LifeColors.TextMuted, fontSize = 13.sp)
+        else Text(
+            stringResource(R.string.reminders_allow), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onAllow).padding(horizontal = 8.dp, vertical = 6.dp),
+        )
+    }
 }

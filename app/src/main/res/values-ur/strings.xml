@@ -221,4 +221,16 @@
     <string name="err_bad_time">وقت 08:00 یا 20:30 کی طرح لکھیں، درمیان میں کوما۔</string>
     <string name="err_blood">بلڈ گروپ A+، O- یا AB+ کی طرح لکھیں۔</string>
     <string name="err_phone">فون نمبر میں 7 سے 15 ہندسے ہوتے ہیں۔</string>
+    <string name="dose_channel">دوا کی یاد دہانی</string>
+    <string name="dose_channel_body">ہر خوراک کے وقت یاد دہانی، "لے لی" اور "بعد میں" بٹن کے ساتھ۔</string>
+    <string name="dose_notif_title">%1$s · %2$s</string>
+    <string name="dose_notif_body">%1$s کی خوراک کا وقت</string>
+    <string name="dose_taken">لے لی</string>
+    <string name="dose_snooze">%1$d منٹ بعد</string>
+    <string name="reminders">دوا کی یاد دہانی</string>
+    <string name="reminders_notifications">نوٹیفکیشن</string>
+    <string name="reminders_exact">وقت پر الارم</string>
+    <string name="reminders_on">چالو</string>
+    <string name="reminders_allow">اجازت دیں</string>
+    <string name="reminders_exact_hint">اس کے بغیر اینڈرائیڈ یاد دہانی چند منٹ دیر سے دکھا سکتا ہے۔</string>
 </resources>

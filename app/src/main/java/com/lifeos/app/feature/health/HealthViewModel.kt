@@ -59,7 +59,10 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
     fun toggle(row: DoseRow) = viewModelScope.launch {
         val time = row.time.toString()
         if (row.taken) meds.unlogDose(row.medicine.id, today, time)
-        else meds.logDose(DoseLog(medicineId = row.medicine.id, date = today, time = time, takenAtMillis = System.currentTimeMillis()))
+        else {
+            meds.logDose(DoseLog(medicineId = row.medicine.id, date = today, time = time, takenAtMillis = System.currentTimeMillis()))
+            container.reminders.dismiss(row.medicine.id, row.time)
+        }
     }
 
     /** Adds a medicine when [editing] is null, otherwise saves changes to it. The form has already been checked. */
