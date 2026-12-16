@@ -49,6 +49,7 @@ class MainActivity : FragmentActivity() {
         // A restart for a language change or rotation keeps an unlocked app unlocked.
         // Keep dose alarms in step with the medicines (runs once now and after every change).
         lifecycleScope.launch { container.database.medicineDao().observeAllActive().collect { container.reminders.rescheduleAll() } }
+        lifecycleScope.launch { container.database.appointmentDao().observeOpen().collect { container.appointmentReminders.rescheduleAll() } }
         locked = container.lock.enabled && savedInstanceState?.getBoolean(KEY_UNLOCKED) != true
         setContent {
             val profile: UserProfile? by container.prefs.profile.collectAsStateWithLifecycle(initialValue = null)

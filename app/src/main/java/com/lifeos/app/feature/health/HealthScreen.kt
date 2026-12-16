@@ -61,9 +61,12 @@ import com.lifeos.app.domain.FormProblem
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
+import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.domain.Appointments
 import com.lifeos.app.domain.VitalType
 import com.lifeos.app.domain.Vitals
 import com.lifeos.app.feature.vitals.at
+import com.lifeos.app.data.reminders.at
 import com.lifeos.app.feature.vitals.label
 import com.lifeos.app.core.ui.LifeIcons
 import com.lifeos.app.feature.records.dayLabel
@@ -80,7 +83,12 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.style.TextDirection
 
 @Composable
-fun HealthScreen(container: AppContainer, onOpenRecords: (Long) -> Unit = {}, onOpenVitals: (Long) -> Unit = {}) {
+fun HealthScreen(
+    container: AppContainer,
+    onOpenRecords: (Long) -> Unit = {},
+    onOpenVitals: (Long) -> Unit = {},
+    onOpenAppointments: (Long) -> Unit = {},
+) {
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
     val p = LocalProfession.current
@@ -160,6 +168,7 @@ fun HealthScreen(container: AppContainer, onOpenRecords: (Long) -> Unit = {}, on
 
         state.selected?.let { m -> MemberCard(m) { editingMember = m } }
 
+        state.selected?.let { m -> AppointmentsCard(state.appointments) { onOpenAppointments(m.id) } }
         state.selected?.let { m -> VitalsCard(state.vitals) { onOpenVitals(m.id) } }
         state.selected?.let { m -> RecordsCard(state.records) { onOpenRecords(m.id) } }
         Spacer(Modifier.height(110.dp))
@@ -378,5 +387,27 @@ private fun VitalsCard(vitals: List<Vital>, onOpen: () -> Unit) {
             }
         }
         Text(stringResource(R.string.vitals_open), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+    }
+}
+
+/** The next visit (or a prompt to add one); the card opens the full list. */
+@Composable
+private fun AppointmentsCard(appointments: List<Appointment>, onOpen: () -> Unit) {
+    val p = LocalProfession.current
+    val locale = LocalConfiguration.current.locales[0]
+    val now = java.time.LocalDateTime.now()
+    val next = Appointments.upcoming(appointments, { it.at() }, { it.done }, now).firstOrNull()
+    GlassCard(onClick = onOpen) {
+        SectionLabel(stringResource(R.string.appointments))
+        if (next == null) {
+            Text(stringResource(R.string.appointments_card_empty), color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+        } else {
+            Text(next.title, color = LifeColors.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+            Text(
+                listOf(com.lifeos.app.feature.appointments.dateLine(next.at(), locale), next.place).filter { it.isNotBlank() }.joinToString(" · "),
+                color = LifeColors.TextMuted, fontSize = 12.sp,
+            )
+        }
+        Text(stringResource(R.string.see_all), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
     }
 }

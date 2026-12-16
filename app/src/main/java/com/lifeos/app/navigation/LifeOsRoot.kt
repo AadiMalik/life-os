@@ -19,6 +19,7 @@ import androidx.navigation.navArgument
 import com.lifeos.app.feature.records.RecordViewerScreen
 import com.lifeos.app.feature.records.RecordsScreen
 import com.lifeos.app.feature.vitals.VitalsScreen
+import com.lifeos.app.feature.appointments.AppointmentsScreen
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -47,12 +48,14 @@ object Routes {
     const val Records = "records/{memberId}"
     const val Record = "record/{recordId}"
     const val Vitals = "vitals/{memberId}"
+    const val Appointments = "appointments/{memberId}"
+    fun appointments(memberId: Long) = "appointments/$memberId"
     fun records(memberId: Long) = "records/$memberId"
     fun vitals(memberId: Long) = "vitals/$memberId"
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -87,12 +90,15 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                     today = today, onToggle = vm::toggleDose,
                 )
             }
-            composable(Tab.Health.route) { HealthScreen(container, onOpenRecords = { nav.navigate(Routes.records(it)) }, onOpenVitals = { nav.navigate(Routes.vitals(it)) }) }
+            composable(Tab.Health.route) { HealthScreen(container, onOpenRecords = { nav.navigate(Routes.records(it)) }, onOpenVitals = { nav.navigate(Routes.vitals(it)) }, onOpenAppointments = { nav.navigate(Routes.appointments(it)) }) }
             composable(Routes.Records, arguments = listOf(navArgument("memberId") { type = NavType.LongType })) { e ->
                 RecordsScreen(
                     container, e.arguments!!.getLong("memberId"),
                     onBack = { nav.popBackStack() }, onOpen = { nav.navigate(Routes.record(it)) },
                 )
+            }
+            composable(Routes.Appointments, arguments = listOf(navArgument("memberId") { type = NavType.LongType })) { e ->
+                AppointmentsScreen(container, e.arguments!!.getLong("memberId"), onBack = { nav.popBackStack() })
             }
             composable(Routes.Vitals, arguments = listOf(navArgument("memberId") { type = NavType.LongType })) { e ->
                 VitalsScreen(container, e.arguments!!.getLong("memberId"), onBack = { nav.popBackStack() })

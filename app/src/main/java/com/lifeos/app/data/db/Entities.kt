@@ -94,3 +94,21 @@ data class Vital(
     val takenAtMillis: Long,
     val note: String = "",
 )
+
+/** A doctor's visit. [remindBefore] is minutes before [atMillis]; null means no reminder. */
+@Entity(
+    tableName = "appointments",
+    foreignKeys = [ForeignKey(FamilyMember::class, ["id"], ["memberId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("memberId"), Index("atMillis")],
+)
+data class Appointment(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val memberId: Long,
+    /** Doctor or purpose, e.g. "Dr. Saima (sugar check)". */
+    val title: String,
+    val place: String = "",
+    val atMillis: Long,
+    val remindBefore: Int? = 60,
+    val note: String = "",
+    val done: Boolean = false,
+)

@@ -185,7 +185,8 @@ fun HomeScreen(
 /** "Medicine · Ammi · Missed": what it is, whose it is (when the family's items are mixed), and its state. */
 @Composable
 private fun detailOf(item: PlanItem, status: PlanStatus? = null): String = buildList {
-    add(stringResource(R.string.plan_medicine))
+    add(stringResource(if (item.kind == PlanItem.Kind.Appointment) R.string.plan_appointment else R.string.plan_medicine))
+    if (item.place.isNotBlank()) add(item.place)
     item.who?.let { add(it.name ?: stringResource(R.string.plan_you)) }
     when (status) {
         PlanStatus.Missed -> add(stringResource(R.string.plan_missed))
@@ -201,7 +202,7 @@ private fun TimelineRow(item: PlanItem, status: PlanStatus, last: Boolean, onTog
         PlanStatus.Done -> LifeColors.Success
         PlanStatus.Missed -> LifeColors.Danger
         PlanStatus.Next -> p.accent
-        PlanStatus.Later -> LifeColors.TextFaint
+        PlanStatus.Later, PlanStatus.Past -> LifeColors.TextFaint
     }
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(

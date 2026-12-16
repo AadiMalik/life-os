@@ -4,6 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifeos.app.AppContainer
 import com.lifeos.app.data.db.DoseLog
+import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.data.reminders.at
+import com.lifeos.app.domain.AppointmentEntry
+import java.time.ZoneId
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.domain.DoseEntry
@@ -24,7 +28,7 @@ data class TodayState(val items: List<PlanItem> = emptyList(), val now: LocalTim
     val next: PlanItem? get() = TodayPlan.next(items, now)
 }
 
-/** Today's plan for Home: every family member's doses (bills and appointments join later). */
+/** Today's plan for Home: every family member's doses and appointments (bills join in phase 4). */
 class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val meds = container.database.medicineDao()
     private val today get() = LocalDate.now().toString()
@@ -32,11 +36,17 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     /** Ticks every minute so "next" and "missed" stay right while Home is open. */
     private val clock = flow { while (true) { emit(LocalTime.now()); delay(60_000) } }
 
-    val state: StateFlow<TodayState> = combine(
-        container.database.familyDao().observeAll(), meds.observeAllActive(), meds.observeLogsForDate(today), clock,
-    ) { members, medicines, logs, now ->
-        TodayState(TodayPlan.fromDoses(doseEntries(members, medicines, logs)), now)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayState())
+    private val todaysVisits = run {
+        val zone = ZoneId.systemDefault()
+        val start = LocalDate.now().atStartOfDay(zone)
+        container.database.appointmentDao().observeBetween(start.toInstant().toEpochMilli(), start.plusDays(1).toInstant().toEpochMilli())
+    }
+    private val members = container.database.familyDao().observeAll()
+    private val plan = combine(members, meds.observeAllActive(), meds.observeLogsForDate(today), todaysVisits) { people, medicines, logs, visits ->
+        TodayPlan.build(doseEntries(people, medicines, logs), appointmentEntries(people, visits))
+    }
+
+    val state: StateFlow<TodayState> = combine(plan, clock) { items, now -> TodayState(items, now) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayState())
 
     fun toggleDose(item: PlanItem) = viewModelScope.launch {
         if (item.kind != PlanItem.Kind.Dose) return@launch
@@ -47,6 +57,14 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     companion object {
+        fun appointmentEntries(members: List<FamilyMember>, visits: List<Appointment>): List<AppointmentEntry> {
+            val byId = members.associateBy { it.id }
+            return visits.map { a ->
+                val m = byId[a.memberId]
+                AppointmentEntry(a.id, a.title, a.place, m?.name ?: "", m?.isSelf ?: true, a.at().toLocalTime().withSecond(0).withNano(0), a.done)
+            }
+        }
+
         fun doseEntries(members: List<FamilyMember>, medicines: List<Medicine>, logs: List<DoseLog>): List<DoseEntry> {
             val byId = members.associateBy { it.id }
             val taken = logs.map { it.medicineId to it.time }.toSet()

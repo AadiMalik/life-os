@@ -5,6 +5,7 @@ import com.lifeos.app.data.account.NoServerYet
 import com.lifeos.app.data.account.ServerAccountData
 import com.lifeos.app.data.auth.AuthRepository
 import com.lifeos.app.data.reminders.DoseReminders
+import com.lifeos.app.data.reminders.AppointmentReminders
 import com.lifeos.app.data.records.RecordFiles
 import com.lifeos.app.data.db.DatabaseKey
 import java.io.File
@@ -35,6 +36,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     }
     val recordFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "records")) { recordKey } }
     val reminders: DoseReminders by lazy { DoseReminders(app) { database } }
+    val appointmentReminders: AppointmentReminders by lazy { AppointmentReminders(app) { database } }
 
     val accountDeleter: AccountDeleter by lazy {
         AccountDeleter(
@@ -43,6 +45,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
             eraseThisPhone = {
                 withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll() }
                 reminders.rescheduleAll()
+                appointmentReminders.rescheduleAll()
                 prefs.clear()
                 lock.disable()
             },
@@ -58,5 +61,6 @@ class LifeOsApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         DoseReminders.createChannel(this)
+        AppointmentReminders.createChannel(this)
     }
 }

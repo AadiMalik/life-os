@@ -8,6 +8,7 @@ import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
+import com.lifeos.app.data.db.Appointment
 import com.lifeos.app.domain.MedicineForm
 import com.lifeos.app.domain.MedicineSchedule
 import com.lifeos.app.domain.MemberForm
@@ -33,6 +34,7 @@ data class HealthState(
     val records: List<MedicalRecord> = emptyList(),
     /** Newest first. */
     val vitals: List<Vital> = emptyList(),
+    val appointments: List<Appointment> = emptyList(),
 ) {
     val selected: FamilyMember? get() = members.firstOrNull { it.id == selectedId } ?: members.firstOrNull()
     val takenCount: Int get() = doses.count { it.taken }
@@ -58,10 +60,13 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
     private val records = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.recordDao().observeForMember(m.id) }
 
     private val vitals = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.vitalDao().observeForMember(m.id) }
-    private val extras = combine(stopped, records, vitals) { off, recs, vit -> Triple(off, recs, vit) }
+    private val visits = selectedMember.flatMapLatest { m -> if (m == null) flowOf(emptyList()) else container.database.appointmentDao().observeForMember(m.id) }
+    private val extras = combine(stopped, records, vitals, visits) { off, recs, vit, apps -> Extras(off, recs, vit, apps) }
 
-    val state: StateFlow<HealthState> = combine(members, selectedId, doses, extras) { list, id, rows, (off, recs, vit) ->
-        HealthState(list, id, rows, off, recs, vit)
+    private data class Extras(val stopped: List<Medicine>, val records: List<MedicalRecord>, val vitals: List<Vital>, val appointments: List<Appointment>)
+
+    val state: StateFlow<HealthState> = combine(members, selectedId, doses, extras) { list, id, rows, x ->
+        HealthState(list, id, rows, x.stopped, x.records, x.vitals, x.appointments)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HealthState())
 
     fun select(id: Long) { selectedId.value = id }

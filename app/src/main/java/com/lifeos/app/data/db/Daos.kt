@@ -101,3 +101,31 @@ interface VitalDao {
     @Query("DELETE FROM vitals WHERE id = :id")
     suspend fun delete(id: Long)
 }
+
+@Dao
+interface AppointmentDao {
+    @Query("SELECT * FROM appointments WHERE memberId = :memberId ORDER BY atMillis")
+    fun observeForMember(memberId: Long): Flow<List<Appointment>>
+
+    /** Every family member's visits between two times (today's plan on Home). */
+    @Query("SELECT * FROM appointments WHERE atMillis >= :from AND atMillis < :to ORDER BY atMillis")
+    fun observeBetween(from: Long, to: Long): Flow<List<Appointment>>
+
+    @Query("SELECT * FROM appointments WHERE done = 0")
+    fun observeOpen(): Flow<List<Appointment>>
+
+    @Query("SELECT * FROM appointments WHERE done = 0")
+    suspend fun open(): List<Appointment>
+
+    @Query("SELECT * FROM appointments WHERE id = :id")
+    suspend fun get(id: Long): Appointment?
+
+    @Insert
+    suspend fun insert(a: Appointment): Long
+
+    @Update
+    suspend fun update(a: Appointment)
+
+    @Query("DELETE FROM appointments WHERE id = :id")
+    suspend fun delete(id: Long)
+}

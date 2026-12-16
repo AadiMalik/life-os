@@ -37,10 +37,13 @@ class DoseAlarmReceiver : BroadcastReceiver() {
 /** Alarms are wiped by a reboot, an app update or a clock change; this puts them back. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val reminders = (context.applicationContext as LifeOsApp).container.reminders
+        val container = (context.applicationContext as LifeOsApp).container
         val done = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            try { reminders.rescheduleAll() } finally { done.finish() }
+            try {
+                container.reminders.rescheduleAll()
+                container.appointmentReminders.rescheduleAll()
+            } finally { done.finish() }
         }
     }
 }

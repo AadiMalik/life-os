@@ -25,7 +25,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
 - [x] Delete account and all server data from Settings
 - [x] Home card shows real data: next dose (all family members)
-- [ ] Home card and timeline also show bills and appointments (once Phase 2 appointments and Phase 4 bills exist)
+- [ ] Home card and timeline also show bills and appointments (appointments done; bills once Phase 4 bills exist)
 - [x] Today timeline on Home (medicines now; bills and reminders join later)
 - [x] App lock (PIN / fingerprint, BiometricPrompt)
 - [x] Encrypt the database with SQLCipher; key in Android Keystore (needs a check on a real phone, see PROGRESS)
@@ -42,7 +42,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [ ] Caregiver mode: notify chosen family member's phone when a dose is missed (needs chat backend)
 - [x] Medical record: attach images/PDFs to a member, date-wise list, viewer
 - [x] Vitals log (sugar, BP, weight) with trend chart
-- [ ] Appointments with reminders
+- [x] Appointments with reminders
 - [ ] Children: vaccination schedule (Pakistan EPI) and growth record
 - [ ] Emergency card screen + lock-screen notification; SOS sends SMS with location to chosen contacts
 - [ ] Export a member's medical history as PDF

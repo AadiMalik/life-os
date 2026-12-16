@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.lifeos.app.data.db.LifeOsDatabase
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
+import com.lifeos.app.data.db.Appointment
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -55,8 +56,9 @@ class DatabaseMigrationTest {
             db.recordDao().insert(MedicalRecord(memberId = 1, title = "CBC", kind = "Report", date = "2026-12-10", fileName = "a.png", mimeType = "image/png", addedAtMillis = 0))
             assertEquals(1, db.recordDao().get(1)!!.memberId)
             db.vitalDao().insert(Vital(memberId = 1, type = "Sugar", value = 132.0, takenAtMillis = 0))
+            db.appointmentDao().insert(Appointment(memberId = 1, title = "Dr. Saima", atMillis = 0))
         }
-        assertEquals(3, db.openHelper.readableDatabase.version)
+        assertEquals(4, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

@@ -41,6 +41,9 @@ import com.lifeos.app.core.ui.Tab
 import com.lifeos.app.data.db.FamilyMember
 import com.lifeos.app.data.db.MedicalRecord
 import com.lifeos.app.data.db.Vital
+import com.lifeos.app.data.db.Appointment
+import com.lifeos.app.domain.AppointmentEntry
+import com.lifeos.app.feature.appointments.AppointmentsScreen
 import com.lifeos.app.domain.VitalType
 import com.lifeos.app.feature.vitals.VitalsScreen
 import java.time.LocalDateTime
@@ -207,6 +210,21 @@ class ScreensScreenshotTest {
         shoot("vitals_bp", waitFor = "Average") { Frame(Profession.Business) { VitalsScreen(container, abbu, onBack = {}, initialType = VitalType.BloodPressure) } }
     }
 
+    @Test fun appointments() {
+        val ammi = runBlocking {
+            val db = container.database
+            val id = db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
+            val zone = java.time.ZoneId.systemDefault()
+            fun at(t: LocalDateTime) = t.atZone(zone).toInstant().toEpochMilli()
+            val now = LocalDateTime.now().withSecond(0).withNano(0)
+            db.appointmentDao().insert(Appointment(memberId = id, title = "Dr. Saima (sugar check)", place = "Shifa clinic", atMillis = at(now.plusDays(1).withHour(17).withMinute(30)), remindBefore = 60))
+            db.appointmentDao().insert(Appointment(memberId = id, title = "Eye check-up", place = "Al-Shifa Trust", atMillis = at(now.plusDays(9).withHour(10).withMinute(0)), remindBefore = 1440))
+            db.appointmentDao().insert(Appointment(memberId = id, title = "Blood test", place = "City Lab", atMillis = at(now.minusDays(6).withHour(9).withMinute(0)), done = true))
+            id
+        }
+        shoot("appointments", waitFor = "Eye check-up") { Frame(Profession.Teacher) { AppointmentsScreen(container, ammi, onBack = {}) } }
+    }
+
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }
 
     @Test fun onboarding() = shoot("onboarding") { Frame(Profession.Homemaker) { ProfileScreen(container) } }
@@ -227,7 +245,8 @@ class ScreensScreenshotTest {
             DoseEntry(3, "Vitamin D", "1 tab", "Ayesha", true, LocalTime.of(14, 0), taken = false),
             DoseEntry(1, "Metformin", "500 mg", "Ayesha", true, LocalTime.of(20, 0), taken = false),
         )
-        val state = TodayState(TodayPlan.fromDoses(doses), now = LocalTime.of(13, 20))
+        val visits = listOf(AppointmentEntry(9, "Dr. Saima (sugar check)", "Shifa clinic", "Ammi", false, LocalTime.of(17, 30), done = false))
+        val state = TodayState(TodayPlan.build(doses, visits), now = LocalTime.of(13, 20))
         Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}, today = state) }
     }
 
