@@ -19,6 +19,9 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Home: greeting, AI card, profession card, quick actions, offline note
 - [x] Settings screen: change name and profession (opens from the Home avatar)
 - [ ] Settings: language and elder-mode switches
+- [x] Account screen: email sign-up / sign-in, password reset, Continue with Google (Firebase Auth, switches on with google-services.json)
+- [ ] Ask to sign up after onboarding (skippable), and show the signed-in name on Home
+- [ ] Delete account and all server data from Settings
 - [ ] Home profession card shows real data (next dose, next bill, next appointment)
 - [ ] Today timeline on Home (medicines, bills, reminders)
 - [ ] App lock (PIN / fingerprint, BiometricPrompt)
@@ -57,7 +60,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [ ] Total worth summary
 
 ## Phase 5 — Chat (needs server)
-- [ ] `server/`: WebSocket relay, Google sign-in, contacts matching, E2E encryption (Signal-style keys)
+- [ ] `server/`: WebSocket relay that accepts Firebase ID tokens, contacts matching, E2E encryption (Signal-style keys)
 - [ ] 7-day deletion job for messages and media; storage lifecycle rule
 - [ ] App: chat list, threads, text, photos, video, voice notes, files, groups
 - [ ] Offline queue: messages sent automatically when online
@@ -90,5 +93,6 @@ Add a short line to `docs/PROGRESS.md` for every session.
 
 ## Phase 9 — Release
 - [ ] Privacy policy, Play Store listing, data-safety form
-- [ ] Release signing via GitHub secrets; signed APK / AAB in CI
+- [x] Every push to main publishes the debug APK to GitHub Releases
+- [ ] Release signing via GitHub secrets; signed APK / AAB in CI; add release SHA-1 to Firebase
 - [ ] Crash reporting that does not leak personal data

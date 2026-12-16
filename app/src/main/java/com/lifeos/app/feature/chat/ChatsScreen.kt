@@ -16,7 +16,7 @@ import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.SectionLabel
 
 @Composable
-fun ChatsScreen() {
+fun ChatsScreen(onAccount: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Chats", color = LifeColors.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         GlassCard {
@@ -29,6 +29,10 @@ fun ChatsScreen() {
         GlassCard {
             Text("Chat with family and friends who use Life OS — text, photos, video, voice notes and calls.", color = LifeColors.Text, fontSize = 14.sp)
             Text("Coming in phase 5.", color = LifeColors.TextMuted, fontSize = 12.sp)
+        }
+        GlassCard(onClick = onAccount) {
+            SectionLabel("Your account")
+            Text("Sign up or sign in to chat — with email or Google.", color = LifeColors.Text, fontSize = 14.sp)
         }
     }
 }

@@ -16,6 +16,7 @@ import com.lifeos.app.core.ui.BottomBar
 import com.lifeos.app.core.ui.ProfessionBackground
 import com.lifeos.app.core.ui.Tab
 import com.lifeos.app.data.prefs.UserProfile
+import com.lifeos.app.feature.account.AccountScreen
 import com.lifeos.app.feature.assistant.AssistantScreen
 import com.lifeos.app.feature.chat.ChatsScreen
 import com.lifeos.app.feature.health.HealthScreen
@@ -28,7 +29,10 @@ object Routes {
     const val Assistant = "assistant"
     const val Scan = "scan"
     const val Settings = "settings"
+    const val Account = "account"
 }
+
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -40,13 +44,14 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
         NavHost(nav, startDestination = Tab.Home.route) {
             composable(Tab.Home.route) { HomeScreen(profile, onNavigate = { nav.go(it) }) }
             composable(Tab.Health.route) { HealthScreen(container) }
-            composable(Tab.Chat.route) { ChatsScreen() }
+            composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
             composable(Tab.Things.route) { ThingsScreen() }
             composable(Routes.Scan) { ScanScreen() }
-            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }) }
+            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }) }
+            composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Assistant) { AssistantScreen(onClose = { nav.popBackStack() }) }
         }
-        if (route != Routes.Assistant && route != Routes.Settings) {
+        if (route !in fullScreen) {
             Box(Modifier.align(Alignment.BottomCenter)) {
                 BottomBar(profile.profession, route, onTab = { nav.go(it) }, onAssistant = { nav.navigate(Routes.Assistant) })
             }
@@ -55,7 +60,7 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
 }
 
 private fun NavHostController.go(route: String) {
-    if (route == Routes.Assistant || route == Routes.Settings) { navigate(route); return }
+    if (route in fullScreen) { navigate(route); return }
     navigate(route) {
         popUpTo(Tab.Home.route) { saveState = true }
         launchSingleTop = true

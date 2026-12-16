@@ -8,24 +8,35 @@ The visual design is in `docs/design/` (`*.dc.html` files, one per screen;
 
 ## How each session works
 
-1. Branch: all work goes on `dev`. Fetch it, rebase if needed, work, push to `dev`.
-   Never push to `main`; the owner merges `dev` into `main` through the open pull request.
-2. Pick the first unticked items in `docs/BACKLOG.md`. Finish each one fully
+1. Read `docs/STATE.md` first and resume from it. Keep it updated as you work
+   (task, status, files, next step) so a new session can continue if this one stops.
+2. Branch: finished, passing work goes straight to `main` (`git pull --rebase` first).
+   For a task that takes long, push progress to a `wip/<task>` branch and record it
+   in `docs/STATE.md`; merge it into `main` once it builds and its tests pass.
+   The old `dev` branch is not used any more.
+3. Pick the first unticked items in `docs/BACKLOG.md`. Finish each one fully
    (code + tests + docs) before starting the next. Prefer several small,
    complete items over one half-done big one.
-3. Build and test before every push:
+4. Build and test before every push to `main`:
    `./gradlew --no-daemon testDebugUnitTest assembleDebug`
    Do not push a broken build. If something cannot be finished, leave it
    unticked and write why in `docs/PROGRESS.md`.
-4. Tick finished items in `docs/BACKLOG.md` and add a dated entry to
+5. Tick finished items in `docs/BACKLOG.md` and add a dated entry to
    `docs/PROGRESS.md`: what was done, what is next, anything blocked.
-5. Commit in small logical commits with clear messages.
+6. Commit in small logical commits with clear messages. Every push to `main`
+   publishes a downloadable APK under GitHub Releases (see `.github/workflows/android.yml`).
 
 ## Android SDK
 
 The SDK lives at `/opt/android-sdk` (installed by the environment's setup
 script). `local.properties` must contain `sdk.dir=/opt/android-sdk`; it is git-ignored,
 so create it if missing.
+
+## Sign-in
+
+Firebase Auth (email/password + Google). It switches on only when
+`app/google-services.json` exists; see `docs/SETUP-FIREBASE.md`. Builds are signed
+with the committed `app/debug.keystore` so the SHA-1 never changes.
 
 ## Code rules
 

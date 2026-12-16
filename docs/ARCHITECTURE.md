@@ -14,6 +14,7 @@
 | Calls | WebRTC |
 | Push | Firebase Cloud Messaging (free) |
 | Backup | Google Drive app-data folder of the user |
+| Accounts | Firebase Auth: email/password sign-up and Google sign-in (Credential Manager) |
 
 ### Packages (`app/src/main/java/com/lifeos/app`)
 
@@ -41,7 +42,7 @@ A small self-hosted service, kept cheap:
   (the server cannot read them).
 - Undelivered and delivered messages and media are deleted after 7 days by a
   scheduled job; object storage uses a 7-day lifecycle rule.
-- Sign-in with Google (free) — phone OTP would cost money per SMS.
+- Accounts come from Firebase Auth (email sign-up or Google); the server verifies Firebase ID tokens. Phone OTP is avoided because SMS costs money.
 - WebRTC signalling for calls; a coturn TURN server for calls behind NAT.
 - Target hosting: one small VPS to start.
 

@@ -2,8 +2,12 @@ name: Android build
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -18,7 +22,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Unit tests and debug APK
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
+      - name: Name the APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk life-os-build-${{ github.run_number }}.apk
       - uses: actions/upload-artifact@v4
         with:
           name: life-os-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: life-os-build-${{ github.run_number }}.apk
+      - name: Publish to Releases (latest build to download)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Life OS build ${{ github.run_number }}
+          body: |
+            Automatic test build from commit ${{ github.sha }}.
+            Download the APK below and install it on an Android phone (allow "install unknown apps").
+          prerelease: true
+          make_latest: true
+          files: life-os-build-${{ github.run_number }}.apk
