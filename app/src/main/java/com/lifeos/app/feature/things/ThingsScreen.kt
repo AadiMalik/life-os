@@ -59,7 +59,7 @@ import java.util.Locale
 fun ThingsScreen(
     container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: (Long) -> Unit = {}, onAddAsset: () -> Unit = {},
     onOpenBill: (Long) -> Unit = {}, onAddBill: () -> Unit = {},
-    onOpenDoc: (Long) -> Unit = {}, onAddDoc: () -> Unit = {}, initialTab: ThingsTab? = null,
+    onOpenDoc: (Long) -> Unit = {}, onAddDoc: () -> Unit = {}, onOpenMoney: () -> Unit = {}, initialTab: ThingsTab? = null,
 ) {
     val vm: ThingsViewModel = viewModel { ThingsViewModel(container) }
     androidx.compose.runtime.LaunchedEffect(initialTab) { initialTab?.let { vm.tab.value = it } }
@@ -80,6 +80,7 @@ fun ThingsScreen(
             )
         }
         WorthCard(assets.orEmpty())
+        MoneyCard(container, onOpenMoney)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x0FFFFFFF)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(16.dp)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),

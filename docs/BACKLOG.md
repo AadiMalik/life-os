@@ -59,7 +59,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Assets with photos, documents, value, warranty dates
 - [x] Bills with due-date alerts and paid history
 - [x] Documents (CNIC, passport, licence, insurance) with expiry alerts
-- [ ] Expense tracker: scanned bills + manual income / expenses, monthly summary
+- [x] Expense tracker: scanned bills + manual income / expenses, monthly summary
 - [ ] Total worth summary
 
 ## Phase 5 — Chat (needs server)

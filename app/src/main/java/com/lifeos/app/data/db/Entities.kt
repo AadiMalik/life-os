@@ -205,3 +205,18 @@ data class SavedDocument(
     val note: String = "",
     val addedAtMillis: Long,
 )
+
+/** Money typed in by hand: an expense or income. Paid bills count as expenses on their own, from [Bill]. */
+@Entity(tableName = "money_entries")
+data class MoneyEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val income: Boolean,
+    /** Rupees, always positive. */
+    val amount: Long,
+    /** A [com.lifeos.app.domain.MoneyCategory] name. */
+    val category: String,
+    val note: String = "",
+    /** ISO date. */
+    val date: String,
+    val addedAtMillis: Long,
+)

@@ -461,6 +461,27 @@ class ScreensScreenshotTest {
 
     @Test fun documentEdit() = shoot("document_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.DocumentEditScreen(container, 0, onBack = {}, onSaved = {}) } }
 
+    private fun seedMoney() = runBlocking {
+        val dao = container.database.moneyDao()
+        val today = java.time.LocalDate.now()
+        fun m(income: Boolean, amount: Long, cat: String, note: String, daysAgo: Long) =
+            com.lifeos.app.data.db.MoneyEntry(income = income, amount = amount, category = cat, note = note, date = today.minusDays(minOf(daysAgo, today.dayOfMonth - 1L)).toString(), addedAtMillis = 0)
+        dao.insert(m(true, 120_000, "Salary", "", 15))
+        dao.insert(m(false, 8_450, "Grocery", "Imtiaz store", 3))
+        dao.insert(m(false, 3_200, "Transport", "Petrol", 1))
+        dao.insert(m(false, 1_850, "Health", "Pharmacy", 1))
+        dao.insert(m(false, 950, "Food", "", 0))
+        dao.insert(m(false, 30_000, "Grocery", "", 0).copy(date = today.minusMonths(1).toString()))
+        container.database.billDao().insert(com.lifeos.app.data.db.Bill(kind = "Electricity", title = "LESCO", amount = 7450, dueDate = today.toString(), paidDate = today.minusDays(minOf(2, today.dayOfMonth - 1L)).toString(), paidAmount = 7450, addedAtMillis = 0))
+    }
+
+    @Test fun money() {
+        seedMoney()
+        shoot("money", waitFor = "Imtiaz store") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.MoneyScreen(container, onBack = {}, onAdd = {}, onOpenEntry = {}, onOpenBill = {}) } }
+    }
+
+    @Test fun moneyEdit() = shoot("money_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.MoneyEditScreen(container, 0, false, onBack = {}) } }
+
     @Test fun billEdit() = shoot("bill_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.BillEditScreen(container, 0, onBack = {}, onSaved = {}) } }
 
     @Test fun assetEdit() = shoot("asset_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.things.AssetEditScreen(container, 0, onBack = {}, onSaved = {}) } }

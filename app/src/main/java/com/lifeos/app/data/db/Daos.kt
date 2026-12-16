@@ -210,6 +210,9 @@ interface BillDao {
     @Query("SELECT * FROM bills WHERE dueDate BETWEEN :from AND :to AND paidDate IS NULL ORDER BY dueDate")
     fun observeDueBetween(from: String, to: String): Flow<List<Bill>>
 
+    @Query("SELECT * FROM bills WHERE paidDate BETWEEN :from AND :to ORDER BY paidDate DESC")
+    fun observePaidBetween(from: String, to: String): Flow<List<Bill>>
+
     @Query("SELECT * FROM bills WHERE id = :id")
     fun observe(id: Long): Flow<Bill?>
 
@@ -248,5 +251,23 @@ interface DocumentDao {
     suspend fun update(doc: SavedDocument)
 
     @Query("DELETE FROM documents WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface MoneyDao {
+    @Query("SELECT * FROM money_entries WHERE date BETWEEN :from AND :to ORDER BY date DESC, id DESC")
+    fun observeBetween(from: String, to: String): Flow<List<MoneyEntry>>
+
+    @Query("SELECT * FROM money_entries WHERE id = :id")
+    suspend fun get(id: Long): MoneyEntry?
+
+    @Insert
+    suspend fun insert(entry: MoneyEntry): Long
+
+    @Update
+    suspend fun update(entry: MoneyEntry)
+
+    @Query("DELETE FROM money_entries WHERE id = :id")
     suspend fun delete(id: Long)
 }
