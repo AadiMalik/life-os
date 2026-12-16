@@ -16,9 +16,4 @@ settingsEvaluated { settings ->
     }
 }
 
-allprojects {
-    tasks.withType(Test).configureEach {
-        // Robolectric downloads Android jars itself at test time.
-        systemProperty 'robolectric.dependency.repo.url', mirror
-    }
-}
+// Robolectric's own downloads already use the mirror (app/build.gradle.kts).

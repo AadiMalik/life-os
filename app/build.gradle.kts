@@ -54,6 +54,11 @@ android {
     testOptions {
         // Robolectric needs the app's resources (fonts, strings) to draw screens in unit tests.
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Robolectric downloads Android jars while tests run. Google's copy of Maven Central
+            // is steadier than Maven Central itself (which rate-limits CI and cloud machines).
+            it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
+        }
     }
 }
 
