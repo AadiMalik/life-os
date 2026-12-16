@@ -10,6 +10,8 @@ import com.lifeos.app.data.scan.TextReader
 import com.lifeos.app.domain.ScanText
 import com.lifeos.app.domain.DocType
 import com.lifeos.app.domain.DocTypes
+import com.lifeos.app.domain.Extracted
+import com.lifeos.app.domain.ScanFields
 import com.lifeos.app.domain.DocumentEdges
 import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
@@ -25,7 +27,10 @@ sealed interface ScanStep {
     /** The photo with the page corners the user can drag. [found] is false when the default frame is shown. */
     data class Crop(val photo: Bitmap, val quad: Quad, val found: Boolean) : ScanStep
     /** The flattened page, saved in the cache; [text] is null while it is being read. */
-    data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep
+    data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep {
+        /** The fields for the chosen type, pulled from the text. */
+        val fields: Extracted? get() = if (text == null || type == null) null else ScanFields.extract(type, text.text)
+    }
 }
 
 class ScanViewModel(private val app: Application) : AndroidViewModel(app) {

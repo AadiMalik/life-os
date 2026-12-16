@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 3 — Field extraction rules (bills, prescriptions, documents)
+- **Task:** Phase 3 — Review screen: every field editable; nothing saved without confirmation
 - **Status:** not started
 - **Branch with unfinished work:** none
 - **Files being changed:** —

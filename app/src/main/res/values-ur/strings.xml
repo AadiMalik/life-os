@@ -404,4 +404,23 @@
     <string name="doc_report">رپورٹ</string>
     <string name="doc_document">دستاویز</string>
     <string name="scan_what_type">یہ کیسا صفحہ ہے؟ ایک چنیں۔</string>
+    <string name="not_found">نہیں ملا، اگلے مرحلے میں لکھ دیں</string>
+    <string name="scan_show_text">ساری تحریر دکھائیں</string>
+    <string name="scan_hide_text">تحریر چھپائیں</string>
+    <string name="sf_bill">بل</string>
+    <string name="sf_reference">ریفرنس نمبر</string>
+    <string name="sf_amount">رقم</string>
+    <string name="sf_due_date">آخری تاریخ</string>
+    <string name="sf_after_due">آخری تاریخ کے بعد</string>
+    <string name="sf_doctor">ڈاکٹر</string>
+    <string name="sf_medicines">دوائیں</string>
+    <string name="sf_medicine">دوا</string>
+    <string name="sf_days">%1$d دن</string>
+    <string name="sf_test">ٹیسٹ</string>
+    <string name="sf_lab">لیب</string>
+    <string name="sf_date">تاریخ</string>
+    <string name="sf_document">دستاویز</string>
+    <string name="sf_number">نمبر</string>
+    <string name="sf_name">نام</string>
+    <string name="sf_expiry">میعاد ختم</string>
 </resources>

@@ -51,7 +51,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] CameraX capture with edge detection and crop
 - [x] On-device OCR: ML Kit (Latin) + Tesseract (Urdu traineddata)
 - [x] Document type detection (bill / prescription / report / document)
-- [ ] Field extraction rules: bills (amount, reference, due date), prescriptions (medicines, dose, timing), documents (number, expiry)
+- [x] Field extraction rules: bills (amount, reference, due date), prescriptions (medicines, dose, timing), documents (number, expiry)
 - [ ] Review screen: every field editable; nothing saved without confirmation
 - [ ] Save into Health / Things and create reminders
 

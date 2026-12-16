@@ -405,4 +405,23 @@
     <string name="doc_report">Report</string>
     <string name="doc_document">Document</string>
     <string name="scan_what_type">What is this page? Pick one.</string>
+    <string name="not_found">Not found, add it in the next step</string>
+    <string name="scan_show_text">Show all text</string>
+    <string name="scan_hide_text">Hide text</string>
+    <string name="sf_bill">Bill</string>
+    <string name="sf_reference">Reference no.</string>
+    <string name="sf_amount">Amount</string>
+    <string name="sf_due_date">Due date</string>
+    <string name="sf_after_due">After due date</string>
+    <string name="sf_doctor">Doctor</string>
+    <string name="sf_medicines">Medicines</string>
+    <string name="sf_medicine">Medicine</string>
+    <string name="sf_days">%1$d days</string>
+    <string name="sf_test">Test</string>
+    <string name="sf_lab">Lab</string>
+    <string name="sf_date">Date</string>
+    <string name="sf_document">Document</string>
+    <string name="sf_number">Number</string>
+    <string name="sf_name">Name</string>
+    <string name="sf_expiry">Expiry</string>
 </resources>

@@ -279,6 +279,15 @@ class ScreensScreenshotTest {
         )
     }
 
+    @Test fun scanPrescription() {
+        val photo = billPhoto()
+        fun l(t: String, top: Float) = com.lifeos.app.domain.OcrLine(t, top, 40f, top + 30f, 500f)
+        val text = com.lifeos.app.domain.ScanText(
+            listOf(l("Dr. Kamran Ali MBBS, FCPS", 0f), l("Rx", 40f), l("Tab Metformin 500mg 1+0+1 after meal x 30 days", 80f), l("Tab Amlodipine 5 mg OD", 120f), l("گولی صبح شام کھانے کے بعد", 160f)),
+        )
+        shoot("scan_prescription") { scan(com.lifeos.app.feature.scan.ScanStep.Page(photo, text, com.lifeos.app.domain.DocType.Prescription)) }
+    }
+
     @Test fun scanCamera() = shoot("scan_camera") { scan(com.lifeos.app.feature.scan.ScanStep.Camera, hasCamera = false) }
 
     @Test fun scanCrop() {
@@ -293,7 +302,7 @@ class ScreensScreenshotTest {
         val page = com.lifeos.app.data.scan.PageImage.flatten(photo, com.lifeos.app.data.scan.PageImage.findPage(photo).first)
         fun l(t: String, top: Float) = com.lifeos.app.domain.OcrLine(t, top, 40f, top + 30f, 500f)
         val text = com.lifeos.app.domain.ScanText(
-            listOf(l("LESCO Electricity bill", 0f), l("بجلی کا بل", 40f), l("Reference 07 11234 5678900", 80f), l("Amount due Rs 7,450", 120f), l("Due date 18 Dec 2026", 160f)),
+            listOf(l("LESCO Electricity bill", 0f), l("بجلی کا بل", 40f), l("Reference 07 11234 5678900", 80f), l("Amount due Rs 7,450", 120f), l("Due date 18 Dec 2026", 160f), l("Payable after due date Rs 8,195", 200f)),
         )
         shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page, text, com.lifeos.app.domain.DocTypes.guess(text.text).type)) }
     }

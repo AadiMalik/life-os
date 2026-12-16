@@ -81,6 +81,8 @@ import com.lifeos.app.domain.Pt
 import com.lifeos.app.domain.Quad
 import com.lifeos.app.domain.ScanText
 import com.lifeos.app.domain.DocType
+import com.lifeos.app.domain.Extracted
+import com.lifeos.app.domain.ScanDates
 import com.lifeos.app.domain.Scripts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -177,7 +179,9 @@ fun ScanContent(
                     Image(step.page.asImageBitmap(), contentDescription = stringResource(R.string.scan_page), contentScale = ContentScale.Fit)
                 }
                 if (step.text != null && !step.text.isEmpty) TypeChips(step.type, onPickType)
-                ReadText(step.text, Modifier.fillMaxWidth().weight(1f))
+                val fields = remember(step.text, step.type) { step.fields }
+                if (fields != null) FieldsCard(fields, step.text?.text.orEmpty(), Modifier.fillMaxWidth().weight(1f))
+                else ReadText(step.text, Modifier.fillMaxWidth().weight(1f))
                 Buttons(R.string.scan_another, onRetake, R.string.done, onBack, enabled = true)
             }
         }
@@ -278,6 +282,59 @@ private fun CropView(step: ScanStep.Crop, modifier: Modifier, onMoveCorner: (Int
             }
         }
     }
+}
+
+/** The fields found for the chosen type, as label/value rows like the design. Missing ones say so. */
+@Composable
+private fun FieldsCard(fields: Extracted, rawText: String, modifier: Modifier) {
+    val shape = RoundedCornerShape(22.dp)
+    var showText by remember { mutableStateOf(false) }
+    val missing = stringResource(R.string.not_found)
+    Column(
+        modifier.clip(shape).background(Color(0xB8080C14)).border(1.dp, LifeColors.GlassBorder, shape)
+            .verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        fieldRows(fields).forEach { (label, value) ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                Text(stringResource(label).uppercase(), color = Color(0xFFA3B0C2), fontSize = 10.sp, letterSpacing = 0.6.sp)
+                Text(
+                    value ?: missing, color = if (value != null) LifeColors.Text else LifeColors.TextFaint, fontSize = 14.sp,
+                    fontWeight = if (value != null) FontWeight.SemiBold else FontWeight.Normal,
+                    style = LocalTextStyle.current.copy(textDirection = TextDirection.Content),
+                )
+            }
+        }
+        Text(
+            stringResource(if (showText) R.string.scan_hide_text else R.string.scan_show_text), color = LocalProfession.current.accent,
+            fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable { showText = !showText }.padding(vertical = 8.dp),
+        )
+        if (showText) Text(rawText, color = LifeColors.TextMuted, fontSize = 12.sp, lineHeight = 17.sp, style = LocalTextStyle.current.copy(textDirection = TextDirection.Content))
+    }
+}
+
+private fun money(v: Long) = "Rs " + java.text.NumberFormat.getIntegerInstance(java.util.Locale.ENGLISH).format(v)
+
+@Composable
+private fun fieldRows(f: Extracted): List<Pair<Int, String?>> = when (f) {
+    is Extracted.Bill -> listOf(
+        R.string.sf_bill to listOfNotNull(f.kind, f.company).joinToString(" · ").ifEmpty { null },
+        R.string.sf_reference to f.reference,
+        R.string.sf_amount to f.amount?.let(::money),
+        R.string.sf_due_date to f.dueDate?.let(ScanDates::format),
+    ) + listOfNotNull(f.amountAfterDue?.let { R.string.sf_after_due to money(it) })
+    is Extracted.Prescription -> listOf(R.string.sf_doctor to f.doctor) +
+        (if (f.medicines.isEmpty()) listOf(R.string.sf_medicines to null) else f.medicines.map { m ->
+            R.string.sf_medicine to listOf(
+                listOf(m.name, m.dose).filter { it.isNotEmpty() }.joinToString(" "),
+                m.times.joinToString(", ") { com.lifeos.app.domain.MedicineSchedule.format(it) },
+                m.instructions, m.days?.let { stringResource(R.string.sf_days, it) } ?: "",
+            ).filter { it.isNotEmpty() }.joinToString(" · ")
+        })
+    is Extracted.Report -> listOf(R.string.sf_test to f.title, R.string.sf_lab to f.lab, R.string.sf_date to f.date?.let(ScanDates::format))
+    is Extracted.Document -> listOf(
+        R.string.sf_document to f.kind, R.string.sf_number to f.number, R.string.sf_name to f.name,
+        R.string.sf_expiry to f.expiry?.let(ScanDates::format),
+    )
 }
 
 /** Bill / Prescription / Report / Document, as in the design; the guess is pre-selected. */
