@@ -118,6 +118,7 @@ class ScreensScreenshotTest {
     @Test fun homeStudent() = home(Profession.Student)
     @Test fun homeBusiness() = home(Profession.Business)
     @Test fun homeTeacher() = home(Profession.Teacher)
+    @Test fun homeOther() = home(Profession.Other)
 
     private fun home(p: Profession) = shoot("home_${p.name.lowercase()}") {
         Frame(p, Tab.Home) { HomeScreen(profile(p), onNavigate = {}) }

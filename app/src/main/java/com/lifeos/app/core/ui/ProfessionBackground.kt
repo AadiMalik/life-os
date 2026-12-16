@@ -49,6 +49,7 @@ fun ProfessionBackground(profession: Profession, modifier: Modifier = Modifier) 
                 Profession.Student -> drawStudent(profession, sx, sy)
                 Profession.Business -> drawBusiness(profession, sx, sy)
                 Profession.Teacher -> drawTeacher(profession, sx, sy)
+                Profession.Other -> drawOther(profession, sx, sy)
             }
         }
     }
@@ -165,4 +166,18 @@ private fun DrawScope.drawTeacher(p: Profession, sx: Float, sy: Float) {
     val chalk = p.accent2.copy(alpha = 0.25f)
     line(chalk, sx, sy, 200f, 100f, 360f, 100f, 2f)
     line(chalk, sx, sy, 210f, 116f, 330f, 116f, 2f)
+}
+
+/** Neutral motif: soft rings and a few stars, nothing tied to a job. */
+private fun DrawScope.drawOther(p: Profession, sx: Float, sy: Float) {
+    listOf(Triple(330f, 150f, 70f), Triple(330f, 150f, 110f), Triple(60f, 690f, 90f), Triple(60f, 690f, 140f)).forEachIndexed { i, (x, y, r) ->
+        drawCircle(
+            (if (i < 2) p.accent else p.accent2).copy(alpha = if (i % 2 == 0) 0.22f else 0.12f),
+            r * sx, Offset(x * sx, y * sy), style = Stroke(1.5f * sx),
+        )
+    }
+    val star = p.accent.copy(alpha = 0.35f)
+    listOf(Offset(48f, 140f), Offset(210f, 96f), Offset(352f, 420f), Offset(150f, 520f), Offset(300f, 760f)).forEach { o ->
+        drawCircle(star, 1.8f * sx, Offset(o.x * sx, o.y * sy))
+    }
 }

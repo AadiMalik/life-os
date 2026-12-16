@@ -196,4 +196,8 @@
     <string name="auth_pw_number">پاس ورڈ میں کم از کم ایک نمبر ہو</string>
     <string name="auth_pw_differ">پاس ورڈ ایک جیسے نہیں</string>
     <string name="auth_no_password">اپنا پاس ورڈ لکھیں</string>
+    <string name="prof_other">دیگر</string>
+    <string name="prof_other_hint">باقی سب کے لیے</string>
+    <string name="prof_other_card">آپ کا دن</string>
+    <string name="prof_other_action">نوٹس</string>
 </resources>

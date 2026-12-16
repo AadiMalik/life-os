@@ -73,5 +73,6 @@ object LifeIcons {
         Profession.Student -> cap
         Profession.Business -> chart
         Profession.Teacher -> book
+        Profession.Other -> Sparkle
     }
 }

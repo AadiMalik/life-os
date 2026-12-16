@@ -46,4 +46,5 @@
 - NOT verified on a device: the Keystore/SQLCipher path and the plain-to-encrypted upgrade only run on Android; this machine has no phone or emulator. Owner check: install the APK, add a medicine, restart the app, and confirm Settings > Storage says "encrypted" and the medicine is still there.
 - CI fix: Robolectric jars now come from Google's Maven mirror and are cached (two runs had failed downloading them).
 - Urdu: every screen's text moved to `res/values/strings.xml` (~196 strings) with an Urdu copy in `values-ur`. Profession labels are string resources. Validation and PIN errors are enums mapped to strings in the UI. Urdu turns the layout right-to-left; clock times (`TimeText`) and the PIN keypad stay left-to-right. Assistant example commands stay English/Roman Urdu because the parser understands those. Screenshots: `ur_home_today`, `ur_settings`, `ur_onboarding`, `ur_lock`. A native speaker should review the wording.
-- Next: "Other" profession with a neutral theme.
+- "Other" profession: calm slate/indigo theme, soft rings motif, sparkle icon, home card "Your day". Screenshot `home_other`.
+- Next: Phase 2 health items.

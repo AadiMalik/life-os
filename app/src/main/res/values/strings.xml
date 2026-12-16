@@ -197,4 +197,8 @@
     <string name="auth_pw_number">Password needs at least one number</string>
     <string name="auth_pw_differ">Passwords do not match</string>
     <string name="auth_no_password">Enter your password</string>
+    <string name="prof_other">Other</string>
+    <string name="prof_other_hint">Everyone else</string>
+    <string name="prof_other_card">Your day</string>
+    <string name="prof_other_action">Notes</string>
 </resources>

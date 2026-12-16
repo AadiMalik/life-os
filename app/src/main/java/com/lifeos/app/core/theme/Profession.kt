@@ -55,6 +55,14 @@ enum class Profession(
         accent = Color(0xFF4ADE80), accent2 = Color(0xFFFDE68A), base = Color(0xFF05130B),
         hint = R.string.prof_teacher_hint,
         homeCardTitle = R.string.prof_teacher_card, homeCardAction = R.string.prof_teacher_action,
+    ),
+
+    /** For everyone else: calm slate and indigo, no job-specific motif. */
+    Other(
+        label = R.string.prof_other,
+        accent = Color(0xFF93C5FD), accent2 = Color(0xFF818CF8), base = Color(0xFF0A0C14),
+        hint = R.string.prof_other_hint,
+        homeCardTitle = R.string.prof_other_card, homeCardAction = R.string.prof_other_action,
     );
 
     companion object {

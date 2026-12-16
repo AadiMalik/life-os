@@ -4,7 +4,7 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 1 — "Other" profession with a neutral theme
+- **Task:** Phase 2 — Edit / stop medicines; member details
 - **Status:** in progress (session 2)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
