@@ -4,11 +4,11 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** none in progress
-- **Status:** idle — start the next unticked item in `docs/BACKLOG.md`
-- **Branch with unfinished work:** none
+- **Task:** Phase 0 — screenshot tests (Roborazzi) for key screens
+- **Status:** in progress (session 2, started 08:47 UTC). If this is still here after 12:00 UTC, the session stopped: restart the task. A session starting before that should skip this item and take the next one (app icon and splash).
+- **Branch with unfinished work:** wip/screenshot-tests (once pushed)
 - **Files being changed:** —
-- **Next step:** —
+- **Next step:** add Roborazzi + Robolectric, write tests for Home, Health, Assistant, Profile, Settings
 - **Last updated:** 2026-12-16 (session 2)
 
 ## How to resume
