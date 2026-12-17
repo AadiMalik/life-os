@@ -10,6 +10,7 @@ camerax = "1.5.3"
 mlkitText = "16.0.1"
 webrtc = "150.7871.10"
 vosk = "0.3.75"
+mediapipeGenai = "0.10.27"
 tesseract4android = "4.9.0"
 tink = "1.24.0"
 okhttp = "4.12.0"
@@ -49,6 +50,7 @@ androidx-navigation-compose = { group = "androidx.navigation", name = "navigatio
 androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
+mediapipe-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeGenai" }
 vosk-android = { group = "com.alphacephei", name = "vosk-android", version.ref = "vosk" }
 webrtc = { group = "io.github.webrtc-sdk", name = "android", version.ref = "webrtc" }
 mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitText" }

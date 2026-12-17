@@ -87,7 +87,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Offline voice input (speech-to-text, Urdu + English) and spoken replies
 - [x] Missed calls (READ_CALL_LOG) and message reading (NotificationListenerService) with clear permission screens
 - [x] "Hey Life" hotword (optional, battery-aware)
-- [ ] Optional on-device LLM for free-form questions over the user's own data; lite mode for low-end phones
+- [x] Optional on-device LLM for free-form questions over the user's own data; lite mode for low-end phones
 
 ## Phase 8 — Everyday extras
 - [x] Notes, voice notes, to-do lists

@@ -906,9 +906,21 @@
     <string name="consult_hint">اپنی چیٹس میں سے مریض یا ساتھی چنیں۔ کال مکمل خفیہ ہے۔</string>
     <string name="consult_empty">ابھی کوئی چیٹ نہیں۔ پہلے چیٹ ٹیب سے چیٹ شروع کریں۔</string>
     <string name="hotword_title">ہے لائف</string>
-    <string name="hotword_hint">ایپ کھلی ہو تو "Hey Life" کہیں، اسسٹنٹ کھل جائے گا۔ انٹرنیٹ کے بغیر چلتا ہے؛ صرف یہی الفاظ سنتا ہے۔</string>
+    <string name="hotword_hint">ایپ کھلی ہو تو \"Hey Life\" کہیں، اسسٹنٹ کھل جائے گا۔ انٹرنیٹ کے بغیر چلتا ہے؛ صرف یہی الفاظ سنتا ہے۔</string>
     <string name="hotword_downloading">آواز کا ماڈل ڈاؤن لوڈ ہو رہا ہے… %1$d%%</string>
     <string name="hotword_ready">تیار۔ صرف ایپ کھلی ہونے پر سنتا ہے، بیٹری سیور یا 20% سے کم پر نہیں۔</string>
     <string name="hotword_failed">ڈاؤن لوڈ نہیں ہو سکا۔ دوبارہ کوشش کے لیے دبائیں (ایک بار انٹرنیٹ، تقریباً 40 MB)۔</string>
     <string name="hotword_missing">آواز کا ماڈل ڈاؤن لوڈ کرنے کے لیے دبائیں (تقریباً 40 MB، ایک بار)۔</string>
+    <string name="ai_thinking">اسی فون پر سوچ رہا ہے…</string>
+    <string name="ai_note">آپ کے محفوظ ڈیٹا سے فون پر AI کا جواب۔ غلط بھی ہو سکتا ہے؛ تفصیل دیکھ لیں۔</string>
+    <string name="ai_ask_doctor">دوا کے فیصلوں یا خوراک میں مدد نہیں کر سکتا۔ براہ کرم اپنے ڈاکٹر سے پوچھیں۔ میں محفوظ معلومات بتا سکتا ہوں، جیسے \"اگلی دوا\" یا \"آخری شوگر\"۔</string>
+    <string name="ai_title">فون پر AI (اختیاری)</string>
+    <string name="ai_hint">اپنے محفوظ ڈیٹا کے بارے میں کھلے سوال، جن کا جواب اسی فون پر چلنے والا ماڈل دیتا ہے۔ کچھ بھی باہر نہیں جاتا۔</string>
+    <string name="ai_lite">یہ فون لائٹ موڈ پر ہے: اندرونی اسسٹنٹ کمانڈز کا جواب دیتا ہے۔ ماڈل کے لیے تقریباً 6 GB RAM اور 64-bit فون چاہیے۔</string>
+    <string name="ai_no_model">ماڈل فائل (.task) شامل کریں، مثلاً Gemma 3 1B instruct int4 (تقریباً 550 MB) Kaggle یا Hugging Face سے۔ پروجیکٹ کی دستاویز دیکھیں۔</string>
+    <string name="ai_copying">ماڈل شامل ہو رہا ہے… ایک منٹ لگ سکتا ہے۔</string>
+    <string name="ai_ready">تیار۔ جو سوال اسسٹنٹ نہیں جانتا وہ ماڈل کے پاس جاتے ہیں۔</string>
+    <string name="ai_failed">یہ فائل استعمال نہیں ہو سکی۔ .task ماڈل فائل چنیں۔</string>
+    <string name="ai_add">ماڈل فائل چنیں</string>
+    <string name="ai_remove">ماڈل ہٹائیں</string>
 </resources>

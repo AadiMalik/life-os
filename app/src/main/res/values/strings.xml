@@ -907,9 +907,21 @@
     <string name="consult_hint">Pick a patient or colleague from your chats. The call is end-to-end encrypted.</string>
     <string name="consult_empty">No chats yet. Start a chat from the Chat tab first.</string>
     <string name="hotword_title">Hey Life</string>
-    <string name="hotword_hint">Say "Hey Life" to open the assistant while Life OS is open. Works offline; only listens for those words.</string>
+    <string name="hotword_hint">Say \"Hey Life\" to open the assistant while Life OS is open. Works offline; only listens for those words.</string>
     <string name="hotword_downloading">Downloading the voice model… %1$d%%</string>
     <string name="hotword_ready">Ready. Listening only while the app is open, not on battery saver or under 20%.</string>
     <string name="hotword_failed">Download failed. Tap to try again (needs internet once, about 40 MB).</string>
     <string name="hotword_missing">Tap to download the voice model (about 40 MB, once).</string>
+    <string name="ai_thinking">Thinking on this phone…</string>
+    <string name="ai_note">On-device AI from your saved data. It can be wrong; check the details.</string>
+    <string name="ai_ask_doctor">I can\'t help with medicine decisions or doses. Please ask your doctor. I can tell you what is saved, e.g. \"next medicine\" or \"last sugar\".</string>
+    <string name="ai_title">On-device AI (optional)</string>
+    <string name="ai_hint">Free-form questions about your saved data, answered by a model that runs on this phone. Nothing is sent anywhere.</string>
+    <string name="ai_lite">This phone uses lite mode: the built-in assistant answers commands. A model needs about 6 GB of RAM and a 64-bit phone.</string>
+    <string name="ai_no_model">Add a model file (.task), e.g. Gemma 3 1B instruct int4 (about 550 MB) from Kaggle or Hugging Face. See the project docs.</string>
+    <string name="ai_copying">Adding the model… this can take a minute.</string>
+    <string name="ai_ready">Ready. Questions the assistant does not know go to the model.</string>
+    <string name="ai_failed">That file could not be used. Pick a .task model file.</string>
+    <string name="ai_add">Choose model file</string>
+    <string name="ai_remove">Remove model</string>
 </resources>

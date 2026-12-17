@@ -110,6 +110,13 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
             val a = brain.answer(AssistantIntentParser.parse(text))
             answer = a
             if (a == AssistantAnswer.OpenScan) onOpen(Routes.Scan)
+            // Not a known command: the optional on-device model answers from the user's own data.
+            if (a == AssistantAnswer.Unknown && container.localAi.ready) {
+                if (com.lifeos.app.domain.LocalAi.asksForMedicalAdvice(text)) { answer = AssistantAnswer.AskDoctor; return@launch }
+                answer = AssistantAnswer.Thinking
+                val reply = container.localAi.ask(text, urdu = context.resources.configuration.locales[0].language == "ur")
+                if (asked == text) answer = reply?.let { AssistantAnswer.Ai(it) } ?: AssistantAnswer.Unknown
+            }
         }
     }
     submitRef.value = ::submit
@@ -219,6 +226,9 @@ internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
         AssistantAnswer.NoNewMessages -> stringResource(R.string.ans_no_messages) to null
         is AssistantAnswer.NewMessages -> messages.joinToString("\n") { m -> "${m.from} (${m.app}): ${m.text}" } to null
         AssistantAnswer.Unknown -> stringResource(R.string.reply_unknown) to null
+        AssistantAnswer.Thinking -> stringResource(R.string.ai_thinking) to null
+        is AssistantAnswer.Ai -> (text + "\n\n" + stringResource(R.string.ai_note)) to null
+        AssistantAnswer.AskDoctor -> stringResource(R.string.ai_ask_doctor) to null
         AssistantAnswer.OpenScan -> stringResource(R.string.reply_scan) to scan
         AssistantAnswer.NoBills -> stringResource(R.string.ans_no_bills) to scan
         is AssistantAnswer.Bills -> {

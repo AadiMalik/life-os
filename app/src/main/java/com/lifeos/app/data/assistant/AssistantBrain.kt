@@ -23,6 +23,12 @@ sealed interface AssistantAnswer {
     data object NoNewMessages : AssistantAnswer
     data class NewMessages(val messages: List<com.lifeos.app.domain.NewMessage>) : AssistantAnswer
     data object Unknown : AssistantAnswer
+    /** The on-device model is working on it. */
+    data object Thinking : AssistantAnswer
+    /** The on-device model's answer (from the user's own facts only). */
+    data class Ai(val text: String) : AssistantAnswer
+    /** A medical decision: not for the assistant. */
+    data object AskDoctor : AssistantAnswer
     data object OpenScan : AssistantAnswer
     data object NoBills : AssistantAnswer
     /** Unpaid bills: how many, their total, how many are late, and the one due first. */

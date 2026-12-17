@@ -73,6 +73,12 @@ android {
         compose = true
         buildConfig = true
     }
+    packaging {
+        // Compressed native libraries: the APK people download from Releases is about half the size.
+        jniLibs.useLegacyPackaging = true
+        // The on-device model only runs on 64-bit phones (LocalAi.capable), so its 32-bit library is dead weight.
+        jniLibs.excludes += "lib/armeabi-v7a/libllm_inference_engine_jni.so"
+    }
     testOptions {
         // Robolectric needs the app's resources (fonts, strings) to draw screens in unit tests.
         unitTests.isIncludeAndroidResources = true
@@ -120,6 +126,8 @@ dependencies {
     implementation(libs.webrtc)
     // "Hey Life" wake word, offline (the small model is downloaded once when the user turns it on).
     implementation(libs.vosk.android)
+    // Optional on-device language model for free-form questions (the user adds the model file).
+    implementation(libs.mediapipe.genai)
     implementation(libs.tesseract4android)
     // End-to-end chat encryption: X25519, Ed25519, HKDF, AES-GCM (Apache 2.0).
     implementation(libs.tink.android)

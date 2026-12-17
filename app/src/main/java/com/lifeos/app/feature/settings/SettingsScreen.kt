@@ -125,6 +125,7 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
         LockCard(container)
         RemindersCard(container)
         HotwordCard(container)
+        LocalAiCard(container)
         GlassCard {
             SectionLabel(stringResource(R.string.storage))
             val encrypted = container.databaseEncrypted
@@ -446,6 +447,34 @@ private fun HotwordCard(container: AppContainer) {
                 modifier = Modifier.padding(top = 6.dp).then(
                     if (m is com.lifeos.app.data.assistant.HotwordModelState.Failed || m is com.lifeos.app.data.assistant.HotwordModelState.Missing) Modifier.clickable { scope.launch { hw.download() } } else Modifier,
                 ),
+            )
+        }
+    }
+}
+
+/** Optional on-device model: lite mode on smaller phones; otherwise the user adds a model file. */
+@Composable
+private fun LocalAiCard(container: AppContainer) {
+    val ai = container.localAi
+    val state by ai.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val p = LocalProfession.current
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) scope.launch { ai.import(uri) } }
+    GlassCard {
+        SectionLabel(stringResource(R.string.ai_title))
+        Text(stringResource(R.string.ai_hint), color = LifeColors.Text, fontSize = 14.sp)
+        val (line, action) = when (state) {
+            com.lifeos.app.data.assistant.LocalAiState.Lite -> stringResource(R.string.ai_lite) to null
+            com.lifeos.app.data.assistant.LocalAiState.NoModel -> stringResource(R.string.ai_no_model) to (stringResource(R.string.ai_add) to { pick.launch(arrayOf("*/*")) })
+            com.lifeos.app.data.assistant.LocalAiState.Copying -> stringResource(R.string.ai_copying) to null
+            com.lifeos.app.data.assistant.LocalAiState.Ready -> stringResource(R.string.ai_ready) to (stringResource(R.string.ai_remove) to { scope.launch { ai.remove() }; Unit })
+            com.lifeos.app.data.assistant.LocalAiState.Failed -> stringResource(R.string.ai_failed) to (stringResource(R.string.ai_add) to { pick.launch(arrayOf("*/*")) })
+        }
+        Text(line, color = if (state == com.lifeos.app.data.assistant.LocalAiState.Failed) LifeColors.Danger else LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        action?.let { (label, go) ->
+            Text(
+                label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).clickable { go() }.padding(vertical = 6.dp),
             )
         }
     }

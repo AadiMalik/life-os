@@ -41,6 +41,8 @@ you check and confirm it. The assistant gives facts from your own data, not medi
 "Hey Life" (off unless you turn it on) listens on the phone, only while the app is open, and
 only for those words; nothing is recorded or sent. Turning it on downloads a free speech
 model (Vosk, about 40 MB) once from alphacephei.com.
+The optional on-device AI (Settings) uses a model file you add yourself; questions, your
+saved facts and answers stay on the phone.
 Text recognition uses Google's ML Kit library, which runs on the phone; Google may
 receive anonymous performance and usage figures from it, never your pictures or text.
 
