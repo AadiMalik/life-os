@@ -101,3 +101,18 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Every push to main publishes the debug APK to GitHub Releases
 - [x] Release signing via GitHub secrets; signed APK / AAB in CI; add release SHA-1 to Firebase
 - [x] Crash reporting that does not leak personal data
+
+## Phase 10 — Owner feedback from real phone (2026-12-17)
+Bugs first, then the bigger items. Each one: code + tests + screenshots + docs.
+- [ ] Smart scan: picking an image from the gallery gives an error (fix, test on photo picker and old file pickers)
+- [ ] Reports/records: "add file" sometimes does not open or pick a file; every image add asks "Take photo or Choose from gallery"
+- [ ] Prescription scan → all medicines read from it are listed as editable rows (name, dose, times); save all at once or one by one; nothing is saved without the user confirming (medical safety)
+- [ ] Smart scan: "Save to" choice — Medicines (prescription), Bill, Report, Document, Task list, Grocery list / Note; each opens the right review screen
+- [ ] Profession tools for everyone: tasks, meetings, attendance (classes/tuition), patients, follow-ups, timetable, grocery list available in every profession; the profession only picks what Home shows first
+- [ ] Assistant: keeps the conversation history (saved on the phone, can be cleared); suggestions sit above the text box and hide while typing; voice "try again" loop fixed
+- [ ] Settings: assistant reply language (English / Roman Urdu / Urdu) and voice language, separate from the app language
+- [ ] Settings: date format; every date field uses a date picker (no free typing)
+- [ ] Calendar: day / week / month views with routine, reminders, done (green ✓), missed (red), upcoming; colour and icon per kind; past and future
+- [ ] Reminders for anything (custom reminder with date, time, repeat) from the calendar and from the assistant
+- [ ] Assistant can add and remove things in the app (reminder, task, grocery item, appointment, note, medicine with confirmation)
+- [ ] Chat sign-in and finding people by phone number (Firebase phone auth: check the free-plan SMS limits first; no paid services)
