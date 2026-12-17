@@ -646,4 +646,21 @@
     <string name="chat_circle">Group</string>
     <string name="chat_circle_none">None</string>
     <string name="chat_say_hi">Say Assalam o Alaikum 👋 Messages are end-to-end encrypted.</string>
+    <string name="chat_attach_photo">Photo</string>
+    <string name="chat_attach_video">Video</string>
+    <string name="chat_attach_file">File</string>
+    <string name="chat_photo">📷 Photo</string>
+    <string name="chat_video">🎥 Video</string>
+    <string name="chat_voice">🎤 Voice message</string>
+    <string name="chat_file">📄 %1$s</string>
+    <string name="chat_download">Download · %1$s</string>
+    <string name="chat_downloading">Downloading…</string>
+    <string name="chat_gone">No longer on the server (files are kept 7 days).</string>
+    <string name="chat_too_large">Files can be up to 24 MB.</string>
+    <string name="chat_file_error">Could not read this file.</string>
+    <string name="chat_recording">Recording · %1$s</string>
+    <string name="chat_mic_denied">Allow the microphone to record voice notes.</string>
+    <string name="chat_no_app">No app on this phone opens this file.</string>
+    <string name="chat_attach">Attach</string>
+    <string name="chat_record">Record voice note</string>
 </resources>

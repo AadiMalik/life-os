@@ -408,7 +408,20 @@ class ScreensScreenshotTest {
         dao.insertMessage(m("ammi", false, "Beta dawai le li?", now - 40 * min, read = false))
         dao.insertMessage(m("ammi", false, "Aur khana time pe khana", now - 38 * min, read = false))
         dao.insertMessage(m("kamran", true, "Assalam o Alaikum doctor, Ammi ki sugar report bhej raha hun.", now - 3 * 60 * min))
+        val photo = run {
+            val bmp = Bitmap.createBitmap(480, 320, Bitmap.Config.ARGB_8888)
+            val c = AndroidCanvas(bmp)
+            c.drawColor(android.graphics.Color.rgb(245, 245, 240))
+            val ink = Paint().apply { color = android.graphics.Color.rgb(40, 60, 90); textSize = 30f; isAntiAlias = true }
+            c.drawText("LAB REPORT  ·  HbA1c", 30f, 60f, ink)
+            ink.textSize = 22f
+            listOf("Patient: Ammi", "HbA1c: 6.9 %", "Fasting sugar: 118 mg/dL", "Date: 12 Dec").forEachIndexed { i, t -> c.drawText(t, 30f, 120f + i * 42f, ink) }
+            java.io.ByteArrayOutputStream().also { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+        }
+        dao.insertMessage(m("kamran", true, "HbA1c report", now - 3 * 60 * min + min).copy(mediaType = "Photo", mime = "image/jpeg", size = photo.size.toLong(), localFile = container.chatFiles.save(photo, "image/jpeg")))
+        dao.insertMessage(m("kamran", false, "", now - 2 * 60 * min - 20 * min).copy(mediaType = "Voice", mime = "audio/mp4", size = 40_000, durationMs = 24_000, localFile = container.chatFiles.save(ByteArray(10), "audio/mp4")))
         dao.insertMessage(m("kamran", false, "Walaikum Assalam. Report theek hai, dose wahi rakhein. Agle hafte check-up.", now - 2 * 60 * min - 10 * min))
+        dao.insertMessage(m("kamran", false, "", now - 2 * 60 * min - 5 * min).copy(mediaType = "File", mime = "application/pdf", fileName = "Prescription 12 Dec.pdf", size = 184_000, mediaId = "123e4567-e89b-12d3-a456-426614174000"))
         dao.insertMessage(m("kamran", true, "JazakAllah, kal check-up par aaungi.", now - 2 * 60 * min))
         dao.insertMessage(m("kamran", true, "Report ki photo bhi bhej dun?", now - 5 * min, status = "Queued"))  // shown with the clock tick
         dao.insertMessage(m("bilal", false, "Kal cricket?", now - day - 60 * min))

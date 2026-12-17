@@ -234,7 +234,10 @@ private fun ThreadRow(r: ChatThreadRow, now: Long, onClick: () -> Unit) {
                     val last = when (r.lastKind) {
                         "notice" -> stringResource(R.string.chat_security_changed, r.name)
                         "undecryptable" -> stringResource(R.string.chat_undecryptable)
-                        else -> if (r.lastFromMe) stringResource(R.string.chat_you, r.lastText) else r.lastText
+                        else -> {
+                            val body = com.lifeos.app.domain.chat.MediaType.fromName(r.lastMedia)?.let { mediaTitle(it, fileName = null).let { t -> if (r.lastText.isNotBlank()) "$t · ${r.lastText}" else t } } ?: r.lastText
+                            if (r.lastFromMe) stringResource(R.string.chat_you, body) else body
+                        }
                     }
                     Text(last, color = LifeColors.TextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     if (r.unread > 0) {

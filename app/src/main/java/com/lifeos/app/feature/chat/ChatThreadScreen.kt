@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -67,6 +68,30 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.media.MediaPlayer
+import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.lifeos.app.data.chat.ChatMedia
+import com.lifeos.app.data.chat.MediaTooLargeException
+import com.lifeos.app.data.chat.PreparedMedia
+import com.lifeos.app.data.chat.VoiceRecorder
+import com.lifeos.app.domain.chat.MediaType
 
 class ChatThreadViewModel(private val container: AppContainer, private val peer: String) : ViewModel() {
     private val dao = container.database.chatDao()
@@ -85,6 +110,66 @@ class ChatThreadViewModel(private val container: AppContainer, private val peer:
     fun retry(clientId: String) = viewModelScope.launch { container.chatEngine.retry(clientId); container.chat.kick() }
 
     fun setCircle(c: ChatCircle?) = viewModelScope.launch { dao.setCircle(peer, c?.name) }
+
+    /** A short message under the composer (file too big, could not open...). */
+    val notice = MutableStateFlow<Int?>(null)
+    /** Received files being fetched right now. */
+    val downloading = MutableStateFlow<Set<Long>>(emptySet())
+    /** The voice note playing now. */
+    val playing = MutableStateFlow<Long?>(null)
+    private var player: MediaPlayer? = null
+
+    fun sendPicked(context: Context, uri: Uri) = viewModelScope.launch {
+        notice.value = null
+        val prepared = try { withContext(Dispatchers.IO) { ChatMedia.prepare(context, uri) } }
+            catch (_: MediaTooLargeException) { notice.value = R.string.chat_too_large; return@launch }
+            catch (_: Exception) { notice.value = R.string.chat_file_error; return@launch }
+        sendPrepared(prepared)
+    }
+
+    fun sendPrepared(m: PreparedMedia) = viewModelScope.launch {
+        try {
+            container.chatEngine.sendMedia(peer, m.type, m.bytes, m.mime, m.name, m.durationMs)
+            container.chat.kick()
+        } catch (_: Exception) { notice.value = R.string.chat_too_large }
+    }
+
+    fun download(id: Long) = viewModelScope.launch {
+        downloading.value += id
+        try { container.chatEngine.download(id) } finally { downloading.value -= id }
+    }
+
+    suspend fun bytes(m: ChatMessage): ByteArray? = container.chatEngine.fileBytes(m)
+
+    fun open(context: Context, m: ChatMessage) = viewModelScope.launch {
+        val b = bytes(m) ?: run { notice.value = R.string.chat_file_error; return@launch }
+        val intent = withContext(Dispatchers.IO) { ChatMedia.viewIntent(context, b, m.fileName.orEmpty().ifBlank { "file" }, m.mime ?: "application/octet-stream") }
+        try { context.startActivity(intent) } catch (_: ActivityNotFoundException) { notice.value = R.string.chat_no_app }
+    }
+
+    fun togglePlay(context: Context, m: ChatMessage) = viewModelScope.launch {
+        val wasThis = playing.value == m.id
+        stopPlaying()
+        if (wasThis) return@launch
+        val b = bytes(m) ?: run { notice.value = R.string.chat_file_error; return@launch }
+        val file = withContext(Dispatchers.IO) { ChatMedia.playable(context, b) }
+        try {
+            player = MediaPlayer().apply {
+                setDataSource(file.absolutePath)
+                setOnCompletionListener { stopPlaying() }
+                prepare(); start()
+            }
+            playing.value = m.id
+        } catch (_: Exception) { stopPlaying(); notice.value = R.string.chat_file_error }
+    }
+
+    fun stopPlaying() {
+        player?.let { runCatching { it.stop() }; it.release() }
+        player = null
+        playing.value = null
+    }
+
+    override fun onCleared() { stopPlaying() }
 }
 
 @Composable
@@ -101,6 +186,27 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
     val list = messages ?: emptyList()
     val listState = rememberLazyListState()
     LaunchedEffect(list.size) { if (list.isNotEmpty()) listState.scrollToItem(list.size) }
+    val context = LocalContext.current
+    val notice by vm.notice.collectAsStateWithLifecycle()
+    var attach by remember { mutableStateOf(false) }
+    val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { u -> vm.sendPicked(context, u) } }
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { u -> vm.sendPicked(context, u) } }
+    val recorder = remember { VoiceRecorder(context) }
+    var recordingSince by remember { mutableStateOf<Long?>(null) }
+    var recordedMs by remember { mutableStateOf(0L) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { recorder.cancel(); vm.stopPlaying() } }
+    LaunchedEffect(recordingSince) {
+        val since = recordingSince ?: return@LaunchedEffect
+        while (true) {
+            recordedMs = System.currentTimeMillis() - since
+            if (recordedMs >= VoiceRecorder.MAX_MS) { recordingSince = null; recorder.stop()?.let(vm::sendPrepared); break }
+            delay(250)
+        }
+    }
+    val startRecording = {
+        if (runCatching { recorder.start() }.isSuccess) { recordedMs = 0; recordingSince = System.currentTimeMillis() } else vm.notice.value = R.string.chat_file_error
+    }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) startRecording() else vm.notice.value = R.string.chat_mic_denied }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -130,9 +236,36 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
                     Text(stringResource(R.string.chat_say_hi), color = LifeColors.TextMuted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
                 }
             }
-            items(list, key = { it.id }) { m -> Bubble(m, name, online = link == ChatLink.Online) { vm.retry(m.clientId) } }
+            items(list, key = { it.id }) { m -> Bubble(m, name, online = link == ChatLink.Online, vm = vm) { vm.retry(m.clientId) } }
+        }
+        notice?.let { Text(stringResource(it), color = LifeColors.Danger, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp).clickable { vm.notice.value = null }) }
+        if (recordingSince != null) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                RoundButton("✕", false) { recordingSince = null; recorder.cancel() }
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(LifeColors.Danger.copy(alpha = 0.14f)).padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(LifeColors.Danger))
+                    Spacer(Modifier.width(10.dp))
+                    Text(stringResource(R.string.chat_recording, ChatText.duration(recordedMs)), color = LifeColors.Text, fontSize = 15.sp)
+                }
+                Spacer(Modifier.width(8.dp))
+                RoundButton("➤", true) { recordingSince = null; recorder.stop()?.let(vm::sendPrepared) }
+            }
+            return@Column
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.Bottom) {
+            Box {
+                RoundButton("+", false) { attach = true }
+                DropdownMenu(attach, { attach = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.chat_attach_photo)) }, onClick = { attach = false; pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.chat_attach_video)) }, onClick = { attach = false; pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.chat_attach_file)) }, onClick = { attach = false; pickFile.launch(arrayOf("*/*")) })
+                }
+            }
+            Spacer(Modifier.width(8.dp))
             Box(
                 Modifier.weight(1f).heightIn(min = 46.dp).clip(RoundedCornerShape(23.dp)).background(Color(0x14FFFFFF))
                     .border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(23.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -142,19 +275,17 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
                 BasicTextField(draft, { draft = it.take(com.lifeos.app.domain.chat.ChatPayload.MAX_TEXT) }, textStyle = TextStyle(color = LifeColors.Text, fontSize = 15.sp), cursorBrush = SolidColor(LifeColors.Text), maxLines = 5, modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.width(8.dp))
-            val can = draft.isNotBlank()
-            Box(
-                Modifier.size(46.dp).clip(CircleShape)
-                    .background(if (can) Brush.linearGradient(listOf(p.accent, p.accent2)) else Brush.linearGradient(listOf(Color(0x22FFFFFF), Color(0x22FFFFFF))))
-                    .clickable(enabled = can) { vm.send(draft); draft = "" },
-                contentAlignment = Alignment.Center,
-            ) { Text("➤", color = if (can) Color(0xFF071018) else LifeColors.TextMuted, fontSize = 18.sp) }
+            if (draft.isNotBlank()) RoundButton("➤", true) { vm.send(draft); draft = "" }
+            else RoundButton("🎤", false) {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startRecording()
+                else askMic.launch(Manifest.permission.RECORD_AUDIO)
+            }
         }
     }
 }
 
 @Composable
-private fun Bubble(m: ChatMessage, name: String, online: Boolean, onRetry: () -> Unit) {
+private fun Bubble(m: ChatMessage, name: String, online: Boolean, vm: ChatThreadViewModel, onRetry: () -> Unit) {
     val p = LocalProfession.current
     if (m.kind == "notice") {
         Text(
@@ -173,7 +304,10 @@ private fun Bubble(m: ChatMessage, name: String, online: Boolean, onRetry: () ->
                 .padding(horizontal = 14.dp, vertical = 9.dp),
         ) {
             if (m.kind == "undecryptable") Text(stringResource(R.string.chat_undecryptable), color = LifeColors.TextMuted, fontSize = 14.sp)
-            else Text(m.text, color = LifeColors.Text, fontSize = 15.sp, lineHeight = 20.sp)
+            else {
+                if (m.mediaType != null) MediaContent(m, vm)
+                if (m.text.isNotEmpty()) Text(m.text, color = LifeColors.Text, fontSize = 15.sp, lineHeight = 20.sp)
+            }
             Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                 Text(ChatText.time(m.atMillis), color = LifeColors.TextMuted, fontSize = 10.sp)
                 if (m.fromMe) {
@@ -188,4 +322,82 @@ private fun Bubble(m: ChatMessage, name: String, online: Boolean, onRetry: () ->
             else -> {}
         }
     }
+}
+
+@Composable
+private fun RoundButton(label: String, filled: Boolean, onClick: () -> Unit) {
+    val p = LocalProfession.current
+    Box(
+        Modifier.size(46.dp).clip(CircleShape)
+            .then(if (filled) Modifier.background(Brush.linearGradient(listOf(p.accent, p.accent2))) else Modifier.background(Color(0x14FFFFFF)).border(1.dp, LifeColors.GlassBorder, CircleShape))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = if (filled) Color(0xFF071018) else LifeColors.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+}
+
+/** Photo, voice note, video or file inside a bubble. */
+@Composable
+private fun MediaContent(m: ChatMessage, vm: ChatThreadViewModel) {
+    val context = LocalContext.current
+    val p = LocalProfession.current
+    val type = MediaType.fromName(m.mediaType) ?: MediaType.File
+    val downloading by vm.downloading.collectAsStateWithLifecycle()
+    val playing by vm.playing.collectAsStateWithLifecycle()
+    if (m.localFile == null) {
+        val label = when {
+            m.mediaGone -> stringResource(R.string.chat_gone)
+            m.id in downloading -> stringResource(R.string.chat_downloading)
+            else -> stringResource(R.string.chat_download, ChatText.size(m.size ?: 0))
+        }
+        Column(Modifier.padding(bottom = 4.dp).clip(RoundedCornerShape(12.dp)).clickable(enabled = !m.mediaGone && m.id !in downloading) { vm.download(m.id) }.padding(vertical = 4.dp)) {
+            Text(mediaTitle(type, m), color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(label, color = if (m.mediaGone) LifeColors.TextMuted else p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+        return
+    }
+    when (type) {
+        MediaType.Photo -> {
+            val bmp by produceState<android.graphics.Bitmap?>(null, m.localFile) { value = withContext(Dispatchers.IO) { vm.bytes(m)?.let { ChatMedia.thumbnail(it) } } }
+            val b = bmp
+            if (b != null) {
+                Image(
+                    b.asImageBitmap(), null, contentScale = ContentScale.Crop,
+                    modifier = Modifier.padding(bottom = 4.dp).width(240.dp).height((240f * b.height / b.width).coerceIn(120f, 320f).dp)
+                        .clip(RoundedCornerShape(12.dp)).clickable { vm.open(context, m) },
+                )
+            } else Box(Modifier.padding(bottom = 4.dp).size(240.dp, 160.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF)))
+        }
+        MediaType.Voice -> Row(Modifier.padding(bottom = 2.dp).width(200.dp), verticalAlignment = Alignment.CenterVertically) {
+            val on = playing == m.id
+            Box(Modifier.size(38.dp).clip(CircleShape).background(p.accent).clickable { vm.togglePlay(context, m) }, contentAlignment = Alignment.Center) {
+                Text(if (on) "❚❚" else "▶", color = Color(0xFF071018), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (on) p.accent else LifeColors.TextMuted.copy(alpha = 0.4f)))
+            Spacer(Modifier.width(10.dp))
+            Text(ChatText.duration(m.durationMs ?: 0), color = LifeColors.TextMuted, fontSize = 12.sp)
+        }
+        MediaType.Video, MediaType.File -> Row(
+            Modifier.padding(bottom = 4.dp).clip(RoundedCornerShape(12.dp)).clickable { vm.open(context, m) }.padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(10.dp)).background(p.accent.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
+                Text(if (type == MediaType.Video) "▶" else "📄", color = p.accent, fontSize = 18.sp)
+            }
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(m.fileName.orEmpty().ifBlank { mediaTitle(type, m) }, color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val extra = listOfNotNull(m.durationMs?.let { ChatText.duration(it) }, m.size?.let { ChatText.size(it) }).joinToString(" · ")
+                if (extra.isNotEmpty()) Text(extra, color = LifeColors.TextMuted, fontSize = 12.sp)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun mediaTitle(type: MediaType, m: ChatMessage? = null, fileName: String? = m?.fileName): String = when (type) {
+    MediaType.Photo -> stringResource(R.string.chat_photo)
+    MediaType.Video -> stringResource(R.string.chat_video)
+    MediaType.Voice -> stringResource(R.string.chat_voice) + (m?.durationMs?.let { " · " + ChatText.duration(it) } ?: "")
+    MediaType.File -> stringResource(R.string.chat_file, fileName.orEmpty().ifBlank { "file" })
 }

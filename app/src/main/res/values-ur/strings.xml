@@ -645,4 +645,21 @@
     <string name="chat_circle">گروپ</string>
     <string name="chat_circle_none">کوئی نہیں</string>
     <string name="chat_say_hi">السلام علیکم کہیں 👋 پیغامات اینڈ ٹو اینڈ انکرپٹڈ ہیں۔</string>
+    <string name="chat_attach_photo">تصویر</string>
+    <string name="chat_attach_video">ویڈیو</string>
+    <string name="chat_attach_file">فائل</string>
+    <string name="chat_photo">📷 تصویر</string>
+    <string name="chat_video">🎥 ویڈیو</string>
+    <string name="chat_voice">🎤 وائس میسج</string>
+    <string name="chat_file">📄 %1$s</string>
+    <string name="chat_download">ڈاؤن لوڈ · %1$s</string>
+    <string name="chat_downloading">ڈاؤن لوڈ ہو رہا ہے…</string>
+    <string name="chat_gone">اب سرور پر نہیں (فائلیں 7 دن رکھی جاتی ہیں)۔</string>
+    <string name="chat_too_large">فائل زیادہ سے زیادہ 24 MB ہو سکتی ہے۔</string>
+    <string name="chat_file_error">یہ فائل پڑھی نہیں جا سکی۔</string>
+    <string name="chat_recording">ریکارڈنگ · %1$s</string>
+    <string name="chat_mic_denied">وائس نوٹ کے لیے مائیک کی اجازت دیں۔</string>
+    <string name="chat_no_app">اس فون پر کوئی ایپ یہ فائل نہیں کھولتی۔</string>
+    <string name="chat_attach">منسلک کریں</string>
+    <string name="chat_record">وائس نوٹ ریکارڈ کریں</string>
 </resources>

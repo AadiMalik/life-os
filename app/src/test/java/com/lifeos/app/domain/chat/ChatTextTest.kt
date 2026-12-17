@@ -38,6 +38,23 @@ class ChatTextTest {
         assertEquals(ChatWhen.Time("15:10"), ChatText.label(ms(2026, 12, 16, 15, 10), now, zone))
     }
 
+    @Test fun mediaLabels() {
+        assertEquals("0:24", ChatText.duration(23_600))
+        assertEquals("12:05", ChatText.duration(725_000))
+        assertEquals("1:02:03", ChatText.duration(3_723_000))
+        assertEquals("900 B", ChatText.size(900))
+        assertEquals("820 KB", ChatText.size(820 * 1024))
+        assertEquals("3.4 MB", ChatText.size((3.4 * 1024 * 1024).toLong()))
+        assertEquals(MediaType.Photo, ChatText.typeFor("image/jpeg"))
+        assertEquals(MediaType.File, ChatText.typeFor("image/svg+xml"))
+        assertEquals(MediaType.Video, ChatText.typeFor("video/mp4"))
+        assertEquals(MediaType.File, ChatText.typeFor("application/pdf"))
+        assertEquals("report.pdf", ChatText.safeName("../../report.pdf", "file"))
+        assertEquals("a_b.txt", ChatText.safeName("a:b.txt", "file"))
+        assertEquals("file", ChatText.safeName("..", "file"))
+        assertEquals("file", ChatText.safeName(null, "file"))
+    }
+
     @Test fun initialsAndSearch() {
         assertEquals("K", ChatText.initial("  kamran"))
         assertEquals("?", ChatText.initial(""))

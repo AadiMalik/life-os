@@ -2,4 +2,6 @@
 <paths>
     <!-- Medical history PDFs made for sharing; replaced each time and never kept elsewhere. -->
     <cache-path name="exports" path="exports/" />
+    <!-- A chat file the user opens in another app; replaced each time. -->
+    <cache-path name="chat" path="chat-open/" />
 </paths>

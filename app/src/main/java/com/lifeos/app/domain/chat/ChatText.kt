@@ -59,6 +59,32 @@ object ChatText {
 
     fun time(atMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String = Instant.ofEpochMilli(atMillis).atZone(zone).format(hm)
 
+    /** "0:24", "12:05", "1:02:03". */
+    fun duration(ms: Long): String {
+        val s = (ms.coerceAtLeast(0) + 500) / 1000
+        return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
+    }
+
+    /** "820 KB", "3.4 MB". */
+    fun size(bytes: Long): String = when {
+        bytes < 1024 -> "$bytes B"
+        bytes < 1024 * 1024 -> "${(bytes + 512) / 1024} KB"
+        else -> String.format(Locale.ENGLISH, "%.1f MB", bytes / (1024.0 * 1024))
+    }
+
+    /** Photo, video or file, from what the picker says. */
+    fun typeFor(mime: String?): MediaType = when {
+        mime == null -> MediaType.File
+        mime.startsWith("image/") && mime != "image/svg+xml" -> MediaType.Photo
+        mime.startsWith("video/") -> MediaType.Video
+        mime.startsWith("audio/") -> MediaType.Voice
+        else -> MediaType.File
+    }
+
+    /** A name safe to show and to save in the cache (no folders). */
+    fun safeName(name: String?, fallback: String): String =
+        name?.substringAfterLast('/')?.replace(Regex("[\\\\:*?\"<>|\\u0000-\\u001f]"), "_")?.trim()?.take(120)?.takeIf { it.isNotEmpty() && it != "." && it != ".." } ?: fallback
+
     /** Rows matching the search box (name or last message, any case). */
     fun matches(query: String, vararg fields: String): Boolean {
         val q = query.trim()
