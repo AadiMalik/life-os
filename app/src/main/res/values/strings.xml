@@ -906,4 +906,10 @@
     <string name="consult_title">Video consult</string>
     <string name="consult_hint">Pick a patient or colleague from your chats. The call is end-to-end encrypted.</string>
     <string name="consult_empty">No chats yet. Start a chat from the Chat tab first.</string>
+    <string name="hotword_title">Hey Life</string>
+    <string name="hotword_hint">Say "Hey Life" to open the assistant while Life OS is open. Works offline; only listens for those words.</string>
+    <string name="hotword_downloading">Downloading the voice model… %1$d%%</string>
+    <string name="hotword_ready">Ready. Listening only while the app is open, not on battery saver or under 20%.</string>
+    <string name="hotword_failed">Download failed. Tap to try again (needs internet once, about 40 MB).</string>
+    <string name="hotword_missing">Tap to download the voice model (about 40 MB, once).</string>
 </resources>

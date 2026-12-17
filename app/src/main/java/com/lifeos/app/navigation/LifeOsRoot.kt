@@ -118,6 +118,23 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
         if (account != null && !profile.signupAsked) container.prefs.markSignupAsked()
     }
     // A tapped chat notification.
+    // "Hey Life": listen while this screen is in front, not on the assistant or during a call, battery allowing.
+    val hwOn by container.hotword.enabled.collectAsStateWithLifecycle()
+    val hwModel by container.hotword.model.collectAsStateWithLifecycle()
+    val callState by container.calls.state.collectAsStateWithLifecycle()
+    val lifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsStateWithLifecycle()
+    val hwContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(hwOn, hwModel, route, callState, lifecycleState) {
+        val busy = route == Routes.Assistant || (callState !is com.lifeos.app.domain.chat.CallState.Idle && callState !is com.lifeos.app.domain.chat.CallState.Ended)
+        val mic = androidx.core.content.ContextCompat.checkSelfPermission(hwContext, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val listen = com.lifeos.app.domain.Hotword.shouldListen(
+            hwOn, hwModel is com.lifeos.app.data.assistant.HotwordModelState.Ready, mic,
+            lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED), busy, powerSave = false, batteryPercent = 100, charging = true,
+        ) && container.hotword.batteryOk()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { if (listen) container.hotword.start() else container.hotword.stop() }
+    }
+    val heard by container.hotword.heard.collectAsStateWithLifecycle()
+    LaunchedEffect(heard) { if (heard && route != Routes.Assistant) nav.go(Routes.Assistant) }
     val openChat by container.openChat.collectAsStateWithLifecycle()
     LaunchedEffect(openChat, route) {
         val peer = openChat ?: return@LaunchedEffect

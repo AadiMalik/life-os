@@ -36,6 +36,8 @@ import com.lifeos.app.domain.VoiceInput
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -174,6 +176,14 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
                 decorationBox = { inner -> if (input.isEmpty()) Text(stringResource(R.string.type_command), color = LifeColors.TextFaint, fontSize = 15.sp); inner() },
             )
             Spacer(Modifier.padding(4.dp))
+            // Opened by "Hey Life": start listening for the question right away.
+            val woke by container.hotword.heard.collectAsState()
+            LaunchedEffect(woke) {
+                if (woke) {
+                    container.hotword.heard.value = false
+                    try { listen.launch(VoiceInput.intent(LanguageStore.get(context), stringResource = context.getString(R.string.voice_prompt))) } catch (_: android.content.ActivityNotFoundException) { voiceNote = R.string.voice_none }
+                }
+            }
             Icon(
                 androidx.compose.ui.res.painterResource(R.drawable.ic_mic), contentDescription = stringResource(R.string.voice_ask), tint = p.accent,
                 modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable {

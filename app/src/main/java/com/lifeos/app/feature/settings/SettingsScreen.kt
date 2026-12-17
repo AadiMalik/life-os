@@ -56,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,6 +124,7 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
         DisplayCard(container, profile)
         LockCard(container)
         RemindersCard(container)
+        HotwordCard(container)
         GlassCard {
             SectionLabel(stringResource(R.string.storage))
             val encrypted = container.databaseEncrypted
@@ -397,3 +399,54 @@ private fun CrashCard() {
 }
 
 const val GITHUB_REPO = "AadiMalik/life-os"
+
+/** "Hey Life": off by default; turning it on asks for the microphone and downloads the model once. */
+@Composable
+private fun HotwordCard(container: AppContainer) {
+    val hw = container.hotword
+    val p = LocalProfession.current
+    val on by hw.enabled.collectAsStateWithLifecycle()
+    val model by hw.model.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val turnOn = {
+        hw.setEnabled(true)
+        if (model !is com.lifeos.app.data.assistant.HotwordModelState.Ready) scope.launch { hw.download() }
+    }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) turnOn() }
+    val context = LocalContext.current
+    GlassCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                SectionLabel(stringResource(R.string.hotword_title))
+                Text(stringResource(R.string.hotword_hint), color = LifeColors.Text, fontSize = 14.sp)
+            }
+            Switch(
+                checked = on,
+                onCheckedChange = { want ->
+                    if (!want) hw.setEnabled(false)
+                    else if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) turnOn()
+                    else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+                },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = LifeColors.OnAccent, checkedTrackColor = p.accent,
+                    uncheckedThumbColor = LifeColors.TextMuted, uncheckedTrackColor = p.glass, uncheckedBorderColor = LifeColors.GlassBorder,
+                ),
+            )
+        }
+        if (on) {
+            val m = model
+            val line = when (m) {
+                is com.lifeos.app.data.assistant.HotwordModelState.Downloading -> stringResource(R.string.hotword_downloading, m.percent)
+                com.lifeos.app.data.assistant.HotwordModelState.Ready -> stringResource(R.string.hotword_ready)
+                com.lifeos.app.data.assistant.HotwordModelState.Failed -> stringResource(R.string.hotword_failed)
+                com.lifeos.app.data.assistant.HotwordModelState.Missing -> stringResource(R.string.hotword_missing)
+            }
+            Text(
+                line, color = if (m is com.lifeos.app.data.assistant.HotwordModelState.Failed) LifeColors.Danger else LifeColors.TextMuted, fontSize = 12.sp,
+                modifier = Modifier.padding(top = 6.dp).then(
+                    if (m is com.lifeos.app.data.assistant.HotwordModelState.Failed || m is com.lifeos.app.data.assistant.HotwordModelState.Missing) Modifier.clickable { scope.launch { hw.download() } } else Modifier,
+                ),
+            )
+        }
+    }
+}

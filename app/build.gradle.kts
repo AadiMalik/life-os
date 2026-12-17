@@ -118,6 +118,8 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     // Voice and video calls (phone to phone; signals go through the encrypted chat).
     implementation(libs.webrtc)
+    // "Hey Life" wake word, offline (the small model is downloaded once when the user turns it on).
+    implementation(libs.vosk.android)
     implementation(libs.tesseract4android)
     // End-to-end chat encryption: X25519, Ed25519, HKDF, AES-GCM (Apache 2.0).
     implementation(libs.tink.android)

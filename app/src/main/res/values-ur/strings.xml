@@ -905,4 +905,10 @@
     <string name="consult_title">ویڈیو مشورہ</string>
     <string name="consult_hint">اپنی چیٹس میں سے مریض یا ساتھی چنیں۔ کال مکمل خفیہ ہے۔</string>
     <string name="consult_empty">ابھی کوئی چیٹ نہیں۔ پہلے چیٹ ٹیب سے چیٹ شروع کریں۔</string>
+    <string name="hotword_title">ہے لائف</string>
+    <string name="hotword_hint">ایپ کھلی ہو تو "Hey Life" کہیں، اسسٹنٹ کھل جائے گا۔ انٹرنیٹ کے بغیر چلتا ہے؛ صرف یہی الفاظ سنتا ہے۔</string>
+    <string name="hotword_downloading">آواز کا ماڈل ڈاؤن لوڈ ہو رہا ہے… %1$d%%</string>
+    <string name="hotword_ready">تیار۔ صرف ایپ کھلی ہونے پر سنتا ہے، بیٹری سیور یا 20% سے کم پر نہیں۔</string>
+    <string name="hotword_failed">ڈاؤن لوڈ نہیں ہو سکا۔ دوبارہ کوشش کے لیے دبائیں (ایک بار انٹرنیٹ، تقریباً 40 MB)۔</string>
+    <string name="hotword_missing">آواز کا ماڈل ڈاؤن لوڈ کرنے کے لیے دبائیں (تقریباً 40 MB، ایک بار)۔</string>
 </resources>

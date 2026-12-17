@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 7 — "Hey Life" hotword (optional) / on-device LLM (optional)
-- **Status:** starting — calls done (`data/call/`, `feature/call/`, server `/v1/turn`)
+- **Task:** Phase 7 — optional on-device LLM
+- **Status:** starting — "Hey Life" done (`data/assistant/HotwordEngine.kt`)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

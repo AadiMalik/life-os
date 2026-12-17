@@ -142,7 +142,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) { container.chatPresence.foreground = false; container.chat.stop() }
+        if (!isChangingConfigurations) { container.chatPresence.foreground = false; container.chat.stop(); container.hotword.stop() }
         if (!isChangingConfigurations) backgroundedAt = System.currentTimeMillis()
     }
 

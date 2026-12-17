@@ -81,6 +81,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val openThingsTab = kotlinx.coroutines.flow.MutableStateFlow<com.lifeos.app.feature.things.ThingsTab?>(null)
     val pushTokens: com.lifeos.app.data.chat.PushTokens by lazy { com.lifeos.app.data.chat.PushTokens(chatApi) }
     val chatNotifier: com.lifeos.app.data.chat.ChatNotifier by lazy { com.lifeos.app.data.chat.ChatNotifier(app, { database }, chatPresence) { lock.enabled } }
+    val hotword: com.lifeos.app.data.assistant.HotwordEngine by lazy { com.lifeos.app.data.assistant.HotwordEngine(app, http) }
     /** The ringing notification's Accept was tapped: the call screen accepts once it shows. */
     val acceptCall = kotlinx.coroutines.flow.MutableStateFlow(false)
     /** A chat to open, from a tapped notification. */

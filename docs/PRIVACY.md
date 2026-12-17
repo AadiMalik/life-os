@@ -38,6 +38,9 @@ phone**. Voice input uses your phone's own speech recognizer, which we ask to wo
 offline; whether your phone does that depends on its maker's speech service and the
 language packs you have installed. A scanned or spoken medicine is never saved until
 you check and confirm it. The assistant gives facts from your own data, not medical advice.
+"Hey Life" (off unless you turn it on) listens on the phone, only while the app is open, and
+only for those words; nothing is recorded or sent. Turning it on downloads a free speech
+model (Vosk, about 40 MB) once from alphacephei.com.
 Text recognition uses Google's ML Kit library, which runs on the phone; Google may
 receive anonymous performance and usage figures from it, never your pictures or text.
 
