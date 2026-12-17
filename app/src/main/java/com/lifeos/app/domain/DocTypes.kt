@@ -1,7 +1,8 @@
 package com.lifeos.app.domain
 
 /** What a scanned page is. Decides which fields are pulled out and where it is saved. */
-enum class DocType { Bill, Prescription, Report, Document }
+/** [Note]: any other page (grocery list, tasks, notes); never guessed, the user picks it. */
+enum class DocType { Bill, Prescription, Report, Document, Note }
 
 data class DocGuess(val type: DocType?, val scores: Map<DocType, Int>) {
     /** True when the guess is clear enough to pre-select; the user can always change it. */
@@ -51,7 +52,7 @@ object DocTypes {
     )
 
     fun guess(text: String): DocGuess {
-        val scores = clues.mapValues { (_, list) -> list.sumOf { (re, weight) -> if (re.containsMatchIn(text)) weight else 0 } }
+        val scores = clues.filterKeys { it != DocType.Note }.mapValues { (_, list) -> list.sumOf { (re, weight) -> if (re.containsMatchIn(text)) weight else 0 } }
         val ranked = scores.entries.sortedByDescending { it.value }
         val best = ranked[0]
         val second = ranked[1].value

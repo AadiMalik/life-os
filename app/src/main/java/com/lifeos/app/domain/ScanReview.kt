@@ -13,7 +13,12 @@ sealed interface ReviewDraft {
     data class Prescription(val doctor: String, val medicines: List<MedDraft>, val checked: Boolean = false, val keepPhoto: Boolean = true) : ReviewDraft
     data class Report(val title: String, val date: String) : ReviewDraft
     data class Document(val title: String, val number: String, val name: String, val expiry: String, val kind: DocKind = DocKind.Other, val issued: String = "") : ReviewDraft
+    /** A list or note page; [text] has one item per line and goes to [target]. */
+    data class Note(val title: String, val text: String, val target: NoteTarget = NoteTarget.List) : ReviewDraft
 }
+
+/** Where a scanned list or note is saved. */
+enum class NoteTarget { List, Tasks, Note }
 
 enum class ReviewProblem { AmountBad, DateBad, TitleMissing, NoMedicines, MedicineName, MedicineTimes, NotChecked, NoMember }
 
@@ -29,6 +34,7 @@ object ScanReview {
                 MedDraft(m.name, m.dose, m.times.joinToString(", ") { "%02d:%02d".format(it.hour, it.minute) }, listOfNotNull(m.instructions.ifEmpty { null }, m.days?.let { "$it days" }).joinToString(", "))
             },
         )
+        is Extracted.Text -> ReviewDraft.Note("", e.lines.joinToString("\n"))
         is Extracted.Report -> ReviewDraft.Report(e.title.orEmpty(), e.date?.let(ScanDates::format).orEmpty())
         is Extracted.Document -> ReviewDraft.Document(
             e.kind.orEmpty(), e.number.orEmpty(), e.name.orEmpty(), e.expiry?.let(ScanDates::format).orEmpty(),
@@ -53,6 +59,9 @@ object ScanReview {
         return parts.map { MedicineForm.parseTime(it) ?: return null }.distinct().sorted()
     }
 
+    /** The items of a list page: one per non-empty line. */
+    fun noteItems(d: ReviewDraft.Note): List<String> = d.text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+
     /** Whether one medicine can be saved on its own (the user checks its name, dose and times first). */
     fun canSaveOne(m: MedDraft): Boolean = !m.saved && m.name.isNotBlank() && times(m.times) != null
 
@@ -73,6 +82,7 @@ object ScanReview {
                 if (!d.checked) add(ReviewProblem.NotChecked)
                 if (!memberChosen) add(ReviewProblem.NoMember)
             }
+            is ReviewDraft.Note -> if (d.text.isBlank()) add(ReviewProblem.TitleMissing)
             is ReviewDraft.Report -> {
                 if (d.title.isBlank()) add(ReviewProblem.TitleMissing)
                 if (parseDate(d.date) == LocalDate.MIN) add(ReviewProblem.DateBad)

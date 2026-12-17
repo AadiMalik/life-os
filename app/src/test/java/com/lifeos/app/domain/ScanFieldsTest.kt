@@ -127,4 +127,13 @@ class ScanFieldsTest {
         // No expiry label: the latest future date is taken.
         assertEquals(LocalDate.of(2031, 12, 31), pp.expiry)
     }
+
+    @Test fun listPagesBecomeOneItemPerLine() {
+        assertEquals(listOf("Milk", "eggs", "Bread 2", "call Bilal", "Sugar"), ScanFields.listLines("1. Milk\n- eggs\n\n• Bread 2\n☐ call Bilal\n3) Sugar"))
+        val e = ScanFields.extract(DocType.Note, "Grocery\n1. Atta\n2. Daal") as Extracted.Text
+        assertEquals(listOf("Grocery", "Atta", "Daal"), e.lines)
+        val d = ScanReview.draft(e) as ReviewDraft.Note
+        assertEquals(listOf("Grocery", "Atta", "Daal"), ScanReview.noteItems(d))
+        assertEquals(listOf(ReviewProblem.TitleMissing), ScanReview.check(d.copy(text = " \n "), memberChosen = false))
+    }
 }

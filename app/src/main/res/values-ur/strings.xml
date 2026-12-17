@@ -966,4 +966,17 @@
     <string name="scan_med_saved">✓ محفوظ: %1$s · %2$s</string>
     <string name="scan_save_this">میں نے چیک کر لی · یہ دوا محفوظ کریں</string>
     <string name="scan_prescription_link">📷 نسخہ اسکین کریں</string>
+    <string name="doc_note">فہرست / نوٹ</string>
+    <string name="sf_lines">سطریں</string>
+    <string name="scan_save_to">کہاں محفوظ کریں</string>
+    <string name="scan_to_list">✓ کرنے کے کام / سودا سلف</string>
+    <string name="scan_to_tasks">📋 ٹاسک</string>
+    <string name="scan_to_note">📝 نوٹ</string>
+    <string name="scan_one_per_line">ہر سطر میں ایک چیز</string>
+    <string name="scan_note_text">تحریر</string>
+    <string name="scan_note_check">سطریں چیک کریں: غلط پڑھا گیا لفظ ٹھیک کریں، جو نہیں چاہیے ہٹا دیں۔</string>
+    <string name="scan_saved_list">%1$d چیزوں کی فہرست نوٹس میں محفوظ ہو گئی۔</string>
+    <string name="scan_saved_tasks">%1$d ٹاسک شامل ہو گئے۔</string>
+    <string name="scan_saved_note">نوٹس میں محفوظ ہو گیا۔</string>
+    <string name="scan_list_title">عنوان، مثلاً سودا</string>
 </resources>

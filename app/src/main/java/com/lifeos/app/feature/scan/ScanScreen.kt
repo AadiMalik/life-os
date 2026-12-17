@@ -214,6 +214,9 @@ fun ScanContent(
                             step.type == DocType.Prescription -> stringResource(R.string.scan_saved_rx, step.medicines)
                             step.type == DocType.Bill -> stringResource(R.string.scan_saved_bill)
                             step.type == DocType.Document -> stringResource(R.string.scan_saved_doc)
+                            step.note == com.lifeos.app.domain.NoteTarget.Tasks -> stringResource(R.string.scan_saved_tasks, step.medicines)
+                            step.note == com.lifeos.app.domain.NoteTarget.List -> stringResource(R.string.scan_saved_list, step.medicines)
+                            step.note != null -> stringResource(R.string.scan_saved_note)
                             else -> stringResource(R.string.scan_saved_report)
                         },
                         color = LifeColors.Text, fontSize = 16.sp, lineHeight = 22.sp, textAlign = TextAlign.Center,
@@ -367,6 +370,7 @@ private fun fieldRows(f: Extracted): List<Pair<Int, String?>> = when (f) {
                 m.instructions, m.days?.let { stringResource(R.string.sf_days, it) } ?: "",
             ).filter { it.isNotEmpty() }.joinToString(" · ")
         })
+    is Extracted.Text -> listOf(R.string.sf_lines to f.lines.take(6).joinToString("\n").ifEmpty { null })
     is Extracted.Report -> listOf(R.string.sf_test to f.title, R.string.sf_lab to f.lab, R.string.sf_date to f.date?.let(ScanDates::format))
     is Extracted.Document -> listOf(
         R.string.sf_document to f.kind, R.string.sf_number to f.number, R.string.sf_name to f.name,
@@ -406,6 +410,7 @@ fun DocType.label() = when (this) {
     DocType.Prescription -> R.string.doc_prescription
     DocType.Report -> R.string.doc_report
     DocType.Document -> R.string.doc_document
+    DocType.Note -> R.string.doc_note
 }
 
 /** What the readers found, as plain lines; Urdu lines are right-aligned. */

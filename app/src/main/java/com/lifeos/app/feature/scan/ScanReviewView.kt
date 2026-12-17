@@ -104,6 +104,26 @@ fun ColumnScope.ReviewForm(
                 Tick(stringResource(R.string.scan_keep_photo), d.keepPhoto) { onEdit(d.copy(keepPhoto = it)) }
                 Tick(stringResource(R.string.scan_checked_doses), d.checked, strong = true) { onEdit(d.copy(checked = it)) }
             }
+            is ReviewDraft.Note -> {
+                Text(stringResource(R.string.scan_save_to).uppercase(), color = Color(0xFFA3B0C2), fontSize = 10.sp, letterSpacing = 0.6.sp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.lifeos.app.domain.NoteTarget.entries.forEach { t ->
+                        val on = t == d.target
+                        Text(
+                            stringResource(when (t) { com.lifeos.app.domain.NoteTarget.List -> R.string.scan_to_list; com.lifeos.app.domain.NoteTarget.Tasks -> R.string.scan_to_tasks; com.lifeos.app.domain.NoteTarget.Note -> R.string.scan_to_note }),
+                            color = if (on) Color(0xFF071018) else LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clip(CircleShape).background(if (on) p.accent else Color(0x0FFFFFFF))
+                                .border(1.dp, if (on) p.accent else LifeColors.GlassBorder, CircleShape).clickable { onEdit(d.copy(target = t)) }
+                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                        )
+                    }
+                }
+                Field(R.string.scan_list_title, d.title) { onEdit(d.copy(title = it)) }
+                OutlinedTextField(
+                    d.text, { onEdit(d.copy(text = it)) }, label = { Text(stringResource(if (d.target == com.lifeos.app.domain.NoteTarget.Note) R.string.scan_note_text else R.string.scan_one_per_line)) },
+                    isError = ReviewProblem.TitleMissing in step.problems, minLines = 4, modifier = Modifier.fillMaxWidth(),
+                )
+            }
             is ReviewDraft.Report -> {
                 Field(R.string.sf_test, d.title, error = ReviewProblem.TitleMissing in step.problems) { onEdit(d.copy(title = it)) }
                 Field(R.string.sf_date, d.date, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(date = it)) }
@@ -133,6 +153,7 @@ fun ColumnScope.ReviewForm(
             when (step.draft) {
                 is ReviewDraft.Document -> R.string.scan_doc_note
                 is ReviewDraft.Bill -> R.string.scan_bill_note
+                is ReviewDraft.Note -> R.string.scan_note_check
                 else -> R.string.scan_check_warning
             },
         ),

@@ -967,4 +967,17 @@
     <string name="scan_med_saved">✓ Saved: %1$s · %2$s</string>
     <string name="scan_save_this">I checked it · Save this medicine</string>
     <string name="scan_prescription_link">📷 Scan prescription</string>
+    <string name="doc_note">List / note</string>
+    <string name="sf_lines">Lines</string>
+    <string name="scan_save_to">Save to</string>
+    <string name="scan_to_list">✓ To-do / grocery list</string>
+    <string name="scan_to_tasks">📋 Tasks</string>
+    <string name="scan_to_note">📝 Note</string>
+    <string name="scan_one_per_line">One item per line</string>
+    <string name="scan_note_text">Text</string>
+    <string name="scan_note_check">Check the lines: fix any word read wrong, remove what you do not need.</string>
+    <string name="scan_saved_list">Saved a list of %1$d items in Notes.</string>
+    <string name="scan_saved_tasks">Added %1$d tasks.</string>
+    <string name="scan_saved_note">Saved in Notes.</string>
+    <string name="scan_list_title">Title, e.g. Grocery</string>
 </resources>

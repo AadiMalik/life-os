@@ -20,6 +20,9 @@ sealed interface Extracted {
 
     data class Prescription(val doctor: String? = null, val medicines: List<RxMedicine> = emptyList()) : Extracted
 
+    /** A list or note: its lines as read, bullets and numbers removed. */
+    data class Text(val lines: List<String>) : Extracted
+
     data class Report(val lab: String? = null, val title: String? = null, val date: LocalDate? = null) : Extracted
 
     data class Document(
@@ -88,7 +91,13 @@ object ScanFields {
         DocType.Prescription -> prescription(text)
         DocType.Report -> report(text)
         DocType.Document -> document(text, today)
+        DocType.Note -> Extracted.Text(listLines(text))
     }
+
+    /** "1. Milk", "- eggs", "• Bread", "☐ call Bilal" → "Milk", "eggs", "Bread", "call Bilal". */
+    fun listLines(text: String): List<String> = text.lines()
+        .map { it.trim().replace(Regex("""^(?:[-•*·▪●○◦☐☑✓✔□■]+|\(?\d{1,3}[.)\-:]|[a-zA-Z][.)])\s*"""), "").trim() }
+        .filter { it.isNotEmpty() }
 
     private val lines: (String) -> List<String> = { t -> t.lines().map { it.trim() }.filter { it.isNotEmpty() } }
 

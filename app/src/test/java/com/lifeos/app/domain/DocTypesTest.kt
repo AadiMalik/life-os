@@ -44,4 +44,9 @@ class DocTypesTest {
         // "billion" and "tablet computer" style false hits must not count as "bill" / "tab".
         assertEquals(0, DocTypes.guess("Pakistan has a billion dreams").scores[DocType.Bill])
     }
+
+    @Test fun listsAreNeverGuessed() {
+        // "List / note" is always the user's choice.
+        assertEquals(false, DocTypes.guess("1. Milk\n2. Eggs\n3. Bread").type == DocType.Note)
+    }
 }

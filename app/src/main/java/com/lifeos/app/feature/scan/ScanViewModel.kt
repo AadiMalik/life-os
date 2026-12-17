@@ -49,7 +49,7 @@ sealed interface ScanStep {
     }
 
     /** Saved: [medicines] added and whether the photo went into the medical record. */
-    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean, val billId: Long? = null, val docId: Long? = null) : ScanStep
+    data class Saved(val type: DocType, val medicines: Int, val photo: Boolean, val billId: Long? = null, val docId: Long? = null, val note: com.lifeos.app.domain.NoteTarget? = null) : ScanStep
 
     /** The flattened page, saved in the cache; [text] is null while it is being read. */
     data class Page(val page: Bitmap, val text: ScanText? = null, val type: DocType? = null) : ScanStep {
@@ -150,7 +150,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
     fun save() {
         val r = _step.value as? ScanStep.Review ?: return
         if (r.saving || r.problems.isNotEmpty()) return
-        val memberId = r.memberId ?: if (r.draft is ReviewDraft.Bill || r.draft is ReviewDraft.Document) 0L else return
+        val memberId = r.memberId ?: if (r.draft is ReviewDraft.Bill || r.draft is ReviewDraft.Document || r.draft is ReviewDraft.Note) 0L else return
         _step.value = r.copy(saving = true)
         viewModelScope.launch {
             val result = runCatching { withContext(Dispatchers.IO) { store(r, memberId) } }.getOrNull()
@@ -203,6 +203,21 @@ class ScanViewModel(private val app: Application, private val container: AppCont
                 }
                 if (d.keepPhoto) photo(RecordKind.Prescription, listOf("Prescription", d.doctor.trim()).filter { it.isNotEmpty() }.joinToString(" · "), today)
                 ScanStep.Saved(r.type, chosen.size + d.medicines.count { it.saved }, d.keepPhoto)
+            }
+            is ReviewDraft.Note -> {
+                val items = ScanReview.noteItems(d)
+                val title = d.title.trim()
+                when (d.target) {
+                    com.lifeos.app.domain.NoteTarget.List ->
+                        container.notes.saveList(0, title, items.map { com.lifeos.app.domain.TodoLine(it) })
+                    com.lifeos.app.domain.NoteTarget.Note -> container.notes.saveText(0, title, d.text.trim())
+                    com.lifeos.app.domain.NoteTarget.Tasks -> db.withTransaction {
+                        items.forEach { t ->
+                            db.toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = com.lifeos.app.domain.ToolKind.Tasks.name, title = t.take(200), group = title, createdAtMillis = System.currentTimeMillis()))
+                        }
+                    }
+                }
+                ScanStep.Saved(r.type, items.size, false, note = d.target)
             }
             is ReviewDraft.Report -> {
                 val date = ScanReview.parseDate(d.date)?.takeIf { it != LocalDate.MIN && !it.isAfter(today) } ?: today
