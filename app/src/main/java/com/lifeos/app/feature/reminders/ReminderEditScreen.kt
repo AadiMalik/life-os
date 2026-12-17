@@ -105,7 +105,7 @@ fun ReminderEditScreen(container: AppContainer, id: Long, date: String?, onBack:
         if (missingTitle) Text(stringResource(R.string.err_name), color = LifeColors.Danger, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DateField(day, { day = it }, stringResource(R.string.field_day), modifier = Modifier.weight(1.2f), clearable = false)
-            TimeField(time, { time = it }, stringResource(R.string.reminder_time_optional), modifier = Modifier.weight(1f))
+            TimeField(time, { time = it }, stringResource(R.string.field_time), modifier = Modifier.weight(1f))
         }
         SectionLabel(stringResource(R.string.reminder_repeat))
         Chips(Repeat.entries, repeat, { it.label() }) { repeat = it }

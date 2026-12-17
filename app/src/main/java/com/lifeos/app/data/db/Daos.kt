@@ -490,6 +490,9 @@ interface NoteDao {
     @Query("DELETE FROM note_items WHERE noteId = :noteId")
     suspend fun clearItems(noteId: Long)
 
+    @Query("DELETE FROM note_items WHERE id = :id")
+    suspend fun deleteItem(id: Long)
+
     @Query("UPDATE note_items SET done = :done WHERE id = :id")
     suspend fun setDone(id: Long, done: Boolean)
 

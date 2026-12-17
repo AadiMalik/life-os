@@ -15,6 +15,7 @@ import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.data.db.Vital
 import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.VitalType
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -161,5 +162,47 @@ class AssistantBrainTest {
         assertEquals(AssistantAnswer.Open(com.lifeos.app.domain.AssistantIntent.Screen.Settings), b.answer(AssistantIntentParser.parse("settings kholo"), now))
         assertEquals(AssistantAnswer.Now(now), b.answer(AssistantIntentParser.parse("time kya hai"), now))
         assertEquals(AssistantAnswer.Help, b.answer(AssistantIntentParser.parse("help"), now))
+    }
+
+    private suspend fun say(text: String) = brain.answer(AssistantIntentParser.parse(text, now.toLocalDate()), now)
+
+    @Test fun setsAndRemovesReminders() = runBlocking {
+        val a = say("kal 5 baje doctor ke paas jana yaad dilana") as AssistantAnswer.ReminderSaved
+        assertEquals("Doctor ke paas jana", a.title)
+        assertEquals(now.toLocalDate().plusDays(1), a.date)
+        assertEquals(LocalTime.of(17, 0), a.time)
+        // A time already past today goes to tomorrow; one still ahead stays today.
+        assertEquals(now.toLocalDate().plusDays(1), (say("remind me at 9 am to call Ammi") as AssistantAnswer.ReminderSaved).date)
+        val evening = say("remind me at 8 pm to lock the door") as AssistantAnswer.ReminderSaved
+        assertEquals(now.toLocalDate(), evening.date)
+        assertEquals("Lock the door", evening.title)
+        assertEquals(com.lifeos.app.domain.Repeat.Daily, (say("har roz 9 baje plants ko pani dena yaad dilana") as AssistantAnswer.ReminderSaved).repeat)
+        assertEquals(AssistantAnswer.ReminderNeedsWhat, say("reminder lagao"))
+        assertEquals(4, db.reminderDao().all().size)
+
+        assertEquals(AssistantAnswer.ReminderRemoved("Lock the door"), say("lock the door wala reminder hatao"))
+        assertEquals(AssistantAnswer.NoSuchReminder("gym"), say("delete reminder gym"))
+        assertEquals(3, db.reminderDao().all().size)
+    }
+
+    @Test fun addsTasksAndGroceryItems() = runBlocking {
+        val t = say("task add karo report bhejna kal") as AssistantAnswer.TaskSaved
+        assertEquals("Report bhejna", t.title)
+        assertEquals(now.toLocalDate().plusDays(1), t.date)
+        assertEquals(1, db.toolDao().observe("Tasks").first().size)
+
+        val g = say("doodh, anday aur cheeni grocery mein dalo") as AssistantAnswer.GroceryAdded
+        assertEquals(listOf("Doodh", "Anday", "Cheeni"), g.items)
+        say("add rice to shopping list")
+        val list = db.noteDao().observeAll().first().single()
+        assertEquals("Grocery list", list.title)
+        assertEquals(listOf("Doodh", "Anday", "Cheeni", "Rice"), db.noteDao().items(list.id).map { it.text })
+        // Adding again does not make a second line.
+        say("doodh grocery mein dalo")
+        assertEquals(4, db.noteDao().items(list.id).size)
+
+        assertEquals(AssistantAnswer.GroceryRemoved(listOf("Anday")), say("grocery se anday hatao"))
+        assertEquals(AssistantAnswer.NotInGrocery(listOf("Mango")), say("remove mango from grocery list"))
+        assertEquals(AssistantAnswer.AppointmentHowTo, say("appointment add karo"))
     }
 }

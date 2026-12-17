@@ -1058,4 +1058,19 @@
     <string name="reminder_channel">Reminders</string>
     <string name="reminder_channel_body">Reminders you set yourself, from the calendar or the assistant</string>
     <string name="reminder_done_action">Done</string>
+    <string name="ans_reminder_saved">Reminder set: %1$s (%2$s).</string>
+    <string name="ans_reminder_what">What should I remind you about? For example: "kal 9 baje doctor yaad dilana" or "remind me every day at 8 pm to lock the door".</string>
+    <string name="ans_reminder_removed">Reminder removed: %1$s.</string>
+    <string name="ans_reminder_none">No reminder found for "%1$s".</string>
+    <string name="ans_reminder_which">More than one fits: %1$s. Say the full name.</string>
+    <string name="ans_task_saved">Task added: %1$s.</string>
+    <string name="ans_task_saved_on">Task added: %1$s, for %2$s.</string>
+    <string name="ans_task_what">Which task? For example: "task add karo report bhejna kal".</string>
+    <string name="ans_grocery_added">Added to %2$s: %1$s.</string>
+    <string name="ans_grocery_removed">Removed from the grocery list: %1$s.</string>
+    <string name="ans_grocery_missing">Not on the grocery list: %1$s.</string>
+    <string name="ans_grocery_what">What should I add? For example: "doodh aur anday grocery mein dalo".</string>
+    <string name="ans_appointment_how">Appointments are added in Health: choose the family member, then Appointments → + Add. Pick the day and time there.</string>
+    <string name="act_edit_reminder">Check or change</string>
+    <string name="act_open_tasks">Open tasks</string>
 </resources>

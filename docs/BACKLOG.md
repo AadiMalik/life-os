@@ -114,5 +114,5 @@ Bugs first, then the bigger items. Each one: code + tests + screenshots + docs.
 - [x] Settings: date format; every date field uses a date picker (no free typing)
 - [x] Calendar: day / week / month views with routine, reminders, done (green ✓), missed (red), upcoming; colour and icon per kind; past and future
 - [x] Reminders for anything (custom reminder with date, time, repeat) from the calendar and from the assistant
-- [ ] Assistant can add and remove things in the app (reminder, task, grocery item, appointment, note, medicine with confirmation)
-- [ ] Chat sign-in and finding people by phone number (Firebase phone auth: check the free-plan SMS limits first; no paid services)
+- [x] Assistant can add and remove things in the app (reminder, task, grocery item, appointment, note, medicine with confirmation)
+- [ ] Chat sign-in and finding people by phone number (Firebase phone auth: check the free-plan SMS limits first; no paid services) — **blocked, owner decision:** Firebase now sends sign-in SMS only on the paid Blaze plan (billed per SMS). Unverified phone numbers would let anyone claim someone else's number, so they are not used for finding people. Waiting for the owner: switch the project to Blaze (small per-SMS cost), or keep email / Google sign-in.

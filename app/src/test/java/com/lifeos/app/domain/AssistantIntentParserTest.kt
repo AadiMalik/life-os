@@ -102,4 +102,18 @@ class AssistantIntentParserTest {
         assertEquals(AssistantIntent.CallContact("Bilal", true), p("video call Bilal"))
         assertEquals(AssistantIntent.CallContact("Ammi", false), p("ammi ko phone karo"))
     }
+
+    @Test fun addAndRemoveCommandsDoNotStealOtherQuestions() {
+        val today = java.time.LocalDate.of(2026, 12, 17)
+        val r = AssistantIntentParser.parse("remind me to call Ammi tomorrow", today)
+        assertEquals(AssistantIntent.AddReminder("call Ammi", today.plusDays(1), null, Repeat.None), r)
+        assertEquals(AssistantIntent.RemoveReminder("plants"), AssistantIntentParser.parse("plants wala reminder hatao", today))
+        assertEquals(AssistantIntent.AddGrocery(listOf("Doodh", "Anday")), AssistantIntentParser.parse("doodh aur anday grocery mein dalo", today))
+        assertEquals(AssistantIntent.RemoveGrocery(listOf("Doodh")), AssistantIntentParser.parse("grocery se doodh hatao", today))
+        assertEquals(AssistantIntent.AddTask("send invoice", null), AssistantIntentParser.parse("add task send invoice", today))
+        // Questions stay questions.
+        assertEquals(AssistantIntent.Agenda, AssistantIntentParser.parse("aaj kya hai", today))
+        assertEquals(AssistantIntent.CallContact("Bilal", false), AssistantIntentParser.parse("call Bilal", today))
+        assertEquals(AssistantIntent.AddNote("doodh lana"), AssistantIntentParser.parse("note likho doodh lana", today))
+    }
 }

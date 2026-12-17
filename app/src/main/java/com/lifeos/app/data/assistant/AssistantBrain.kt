@@ -73,9 +73,26 @@ sealed interface AssistantAnswer {
     data object NoteSaved : AssistantAnswer
     data class Open(val screen: AssistantIntent.Screen) : AssistantAnswer
     data class Now(val at: LocalDateTime) : AssistantAnswer
+    /** A reminder was set; [id] opens it to correct or delete. */
+    data class ReminderSaved(val id: Long, val title: String, val date: LocalDate, val time: LocalTime?, val repeat: com.lifeos.app.domain.Repeat) : AssistantAnswer
+    /** "Remind me" without what to remember. */
+    data object ReminderNeedsWhat : AssistantAnswer
+    data class ReminderRemoved(val title: String) : AssistantAnswer
+    data class NoSuchReminder(val what: String) : AssistantAnswer
+    /** More than one reminder fits: the user says which. */
+    data class WhichReminder(val titles: List<String>) : AssistantAnswer
+    data class TaskSaved(val title: String, val date: LocalDate?) : AssistantAnswer
+    data object TaskNeedsWhat : AssistantAnswer
+    data class GroceryAdded(val items: List<String>, val list: String) : AssistantAnswer
+    data class GroceryRemoved(val items: List<String>) : AssistantAnswer
+    data class NotInGrocery(val items: List<String>) : AssistantAnswer
+    data object GroceryNeedsWhat : AssistantAnswer
+    data object AppointmentHowTo : AssistantAnswer
 }
 
 /** Answers commands from the data on this phone. Everything here works offline; nothing leaves the phone. */
+private val GROCERY_TITLES = listOf("grocery", "sauda", "shopping", "saman", "samaan", "گروسری", "سودا")
+
 class AssistantBrain(
     private val db: () -> LifeOsDatabase,
     private val notices: NoticeSource? = null,
@@ -109,6 +126,85 @@ class AssistantBrain(
         is AssistantIntent.AddNote -> if ((saveNote?.invoke(intent.text) ?: 0L) > 0L) AssistantAnswer.NoteSaved else AssistantAnswer.Open(AssistantIntent.Screen.Notes)
         is AssistantIntent.Open -> AssistantAnswer.Open(intent.screen)
         AssistantIntent.DateTime -> AssistantAnswer.Now(now)
+        is AssistantIntent.AddReminder -> addReminder(intent, now)
+        is AssistantIntent.RemoveReminder -> removeReminder(intent.what)
+        is AssistantIntent.AddTask -> addTask(intent)
+        is AssistantIntent.AddGrocery -> addGrocery(intent.items)
+        is AssistantIntent.RemoveGrocery -> removeGrocery(intent.items)
+        AssistantIntent.AddAppointment -> AssistantAnswer.AppointmentHowTo
+    }
+
+    private suspend fun addReminder(i: AssistantIntent.AddReminder, now: LocalDateTime): AssistantAnswer {
+        if (i.what.isBlank()) return AssistantAnswer.ReminderNeedsWhat
+        // No day said: today if the time is still ahead, else tomorrow.
+        val date = i.date ?: if (i.time != null && !now.toLocalTime().isBefore(i.time)) now.toLocalDate().plusDays(1) else now.toLocalDate()
+        val title = i.what.replaceFirstChar(Char::uppercase)
+        val id = db().reminderDao().insert(
+            com.lifeos.app.data.db.Reminder(
+                title = title, startDate = date.toString(), time = i.time?.toString(), repeat = i.repeat.name, createdAtMillis = System.currentTimeMillis(),
+            ),
+        )
+        return AssistantAnswer.ReminderSaved(id, title, date, i.time, i.repeat)
+    }
+
+    private suspend fun removeReminder(what: String): AssistantAnswer {
+        val all = db().reminderDao().all()
+        if (what.isBlank()) return if (all.isEmpty()) AssistantAnswer.NoSuchReminder("") else AssistantAnswer.WhichReminder(all.map { it.title }.take(6))
+        val want = what.lowercase()
+        val hits = all.filter { it.title.lowercase() == want }.ifEmpty {
+            val words = want.split(' ').filter { it.length > 2 }
+            all.filter { r -> r.title.lowercase().contains(want) || want.contains(r.title.lowercase()) || words.any { r.title.lowercase().split(' ').contains(it) } }
+        }
+        return when (hits.size) {
+            0 -> AssistantAnswer.NoSuchReminder(what)
+            1 -> { db().reminderDao().delete(hits[0].id); AssistantAnswer.ReminderRemoved(hits[0].title) }
+            else -> AssistantAnswer.WhichReminder(hits.map { it.title }.take(6))
+        }
+    }
+
+    private suspend fun addTask(i: AssistantIntent.AddTask): AssistantAnswer {
+        if (i.what.isBlank()) return AssistantAnswer.TaskNeedsWhat
+        val title = i.what.replaceFirstChar(Char::uppercase)
+        db().toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = com.lifeos.app.domain.ToolKind.Tasks.name, title = title, date = i.date?.toString(), createdAtMillis = System.currentTimeMillis()))
+        return AssistantAnswer.TaskSaved(title, i.date)
+    }
+
+    /** The grocery list: a to-do list whose title says grocery / sauda / shopping, made when there is none. */
+    private suspend fun groceryList(create: Boolean): com.lifeos.app.data.db.Note? {
+        val dao = db().noteDao()
+        val lists = dao.observeAll().first().filter { it.kind == com.lifeos.app.domain.NoteKind.List.name }
+        lists.firstOrNull { n -> GROCERY_TITLES.any { n.title.lowercase().contains(it) } }?.let { return it }
+        if (!create) return null
+        val at = System.currentTimeMillis()
+        val id = dao.insert(com.lifeos.app.data.db.Note(kind = com.lifeos.app.domain.NoteKind.List.name, title = "Grocery list", createdAtMillis = at, updatedAtMillis = at))
+        return dao.get(id)
+    }
+
+    private suspend fun addGrocery(items: List<String>): AssistantAnswer {
+        if (items.isEmpty()) return AssistantAnswer.GroceryNeedsWhat
+        val list = groceryList(create = true) ?: return AssistantAnswer.GroceryNeedsWhat
+        val dao = db().noteDao()
+        val have = dao.items(list.id)
+        val open = have.filter { !it.done }.map { it.text.lowercase() }.toSet()
+        val add = items.filter { it.lowercase() !in open }
+        dao.insertItems(add.mapIndexed { k, t -> com.lifeos.app.data.db.NoteItem(noteId = list.id, text = t.take(500), position = have.size + k) })
+        dao.touch(list.id, System.currentTimeMillis())
+        return AssistantAnswer.GroceryAdded(items, list.title)
+    }
+
+    private suspend fun removeGrocery(items: List<String>): AssistantAnswer {
+        if (items.isEmpty()) return AssistantAnswer.GroceryNeedsWhat
+        val list = groceryList(create = false) ?: return AssistantAnswer.NotInGrocery(items)
+        val dao = db().noteDao()
+        val have = dao.items(list.id)
+        val removed = mutableListOf<String>()
+        items.forEach { want ->
+            val hit = have.firstOrNull { it.text.equals(want, true) } ?: have.firstOrNull { it.text.lowercase().contains(want.lowercase()) }
+            if (hit != null) { dao.deleteItem(hit.id); removed += hit.text }
+        }
+        if (removed.isEmpty()) return AssistantAnswer.NotInGrocery(items)
+        dao.touch(list.id, System.currentTimeMillis())
+        return AssistantAnswer.GroceryRemoved(removed)
     }
 
     private suspend fun appointment(now: LocalDateTime): AssistantAnswer {

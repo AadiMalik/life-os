@@ -31,6 +31,18 @@ sealed interface AssistantIntent {
     /** "settings kholo": a screen to open. */
     data class Open(val screen: Screen) : AssistantIntent
     data object DateTime : AssistantIntent
+    /** "kal 5 baje doctor yaad dilana", "remind me every day at 9 to water plants". */
+    data class AddReminder(val what: String, val date: java.time.LocalDate?, val time: LocalTime?, val repeat: Repeat) : AssistantIntent
+    /** "doctor wala reminder hatao", "delete reminder plants". */
+    data class RemoveReminder(val what: String) : AssistantIntent
+    /** "task add karo report bhejna kal". */
+    data class AddTask(val what: String, val date: java.time.LocalDate?) : AssistantIntent
+    /** "doodh aur anday grocery mein dalo", "add rice to shopping list". */
+    data class AddGrocery(val items: List<String>) : AssistantIntent
+    /** "grocery se doodh hatao". */
+    data class RemoveGrocery(val items: List<String>) : AssistantIntent
+    /** "appointment add karo": shown where to add it (it needs a family member and a time). */
+    data object AddAppointment : AssistantIntent
     data class Unknown(val text: String) : AssistantIntent
 
     enum class Screen { Settings, Calendar, Health, Chat, Notes, Money, Prayer, Emergency, Things, Backup, Home }
@@ -68,12 +80,13 @@ object AssistantIntentParser {
         return t.split(Regex("\\s+")).joinToString(" ") { urdu[it] ?: it }.trim()
     }
 
-    fun parse(input: String): AssistantIntent {
+    fun parse(input: String, today: java.time.LocalDate = java.time.LocalDate.now()): AssistantIntent {
         val t = normalize(input)
         if (t.isEmpty()) return AssistantIntent.Unknown(input)
         val w = words(t)
 
         noteText(input)?.let { return AssistantIntent.AddNote(it) }
+        changeThings(input, t, w, today)?.let { return it }
         openScreen(w)?.let { return it }
 
         val video = has(w, "video")
@@ -197,4 +210,53 @@ object AssistantIntentParser {
 
     private fun String.titleCase() = split(' ').filter { it.isNotBlank() }
         .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+
+    private val REMOVE = arrayOf("hatao", "hata", "hatado", "remove", "delete", "cancel", "mitao", "mita", "nikalo", "nikal", "band", "khatam")
+    private val ADD = arrayOf("add", "dalo", "daal", "daalo", "dal", "likho", "likh", "shamil", "banao", "bana", "create", "new", "naya", "nayi", "lagao", "laga", "set", "rakho")
+    private val GROCERY = arrayOf("grocery", "sauda", "sauday", "shopping", "saman", "samaan", "groceries")
+    private val MEDICINE_WORDS = setOf("medicine", "medicines", "dawai", "dawa", "tablet", "tablets", "goli", "dose", "ki", "ka", "ammi", "abbu", "meri", "mera", "lena", "khana", "raat", "subah", "shaam")
+    private val TASK = arrayOf("task", "todo", "to-do", "kaam")
+
+    /** Words around the thing itself ("reminder lagao", "list mein", "add karo"), dropped from what is saved. */
+    private val COMMAND_WORDS = setOf(
+        "remind", "reminder", "reminders", "alarm", "yaad", "dilana", "dila", "dilao", "dilaana", "karwana", "set", "add", "lagao", "laga", "lga", "karo", "kar", "kro", "kr", "do", "dena",
+        "me", "mujhe", "muje", "to", "that", "about", "for", "a", "an", "the", "ke", "k", "keh", "please", "plz", "new", "naya", "nayi", "bana", "banao",
+        "hai", "he", "hain", "wala", "wali", "wale", "ka", "ki", "my", "mera", "meri", "mere", "at", "on", "by", "ko",
+    ) + GROCERY + TASK + REMOVE + ADD + setOf("list", "mein", "main", "me", "in", "into", "from", "se", "item", "items", "aur")
+
+    /** Trims command words from both ends, keeping the user's own spelling in between. */
+    private fun core(raw: String): String {
+        val tokens = raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.toMutableList()
+        fun key(s: String) = normalize(s).trim(',', '.', '!', '?', ':', ';')
+        while (tokens.isNotEmpty() && key(tokens.first()) in COMMAND_WORDS) tokens.removeAt(0)
+        while (tokens.isNotEmpty() && key(tokens.last()) in COMMAND_WORDS) tokens.removeAt(tokens.size - 1)
+        return tokens.joinToString(" ").trim(' ', ',', '.', ':', '-')
+    }
+
+    /** "doodh, anday aur cheeni" → three items. */
+    private fun items(raw: String): List<String> = core(raw).split(Regex("""\s*(?:,|،|\band\b|\baur\b|&|\+)\s*""", RegexOption.IGNORE_CASE))
+        .map { core(it) }.filter { it.isNotBlank() }.map { it.replaceFirstChar(Char::uppercase) }.distinct()
+
+    /** Commands that add or remove something: reminders, tasks, grocery items, appointments. */
+    private fun changeThings(raw: String, t: String, w: List<String>, today: java.time.LocalDate): AssistantIntent? {
+        val reminder = has(w, "remind", "reminder", "alarm", "yaad dila", "yaad dilana", "yaad dilao", "yaad karwana")
+        if (reminder && has(w, *REMOVE)) return AssistantIntent.RemoveReminder(core(raw))
+        if (reminder) {
+            val spec = WhenWords.read(raw, today)
+            val what = core(spec.rest)
+            // "medicine yaad dilana" alone: doses are set on the medicine itself, where the dose is checked.
+            if (what.isNotBlank() && words(normalize(what)).all { it in MEDICINE_WORDS }) return AssistantIntent.MedicineReminder(spec.time)
+            return AssistantIntent.AddReminder(what, spec.date, spec.time, spec.repeat)
+        }
+        if (has(w, *GROCERY)) {
+            if (has(w, *REMOVE)) return AssistantIntent.RemoveGrocery(items(raw))
+            if (has(w, *ADD) || has(w, "mein", "me", "to", "in")) return AssistantIntent.AddGrocery(items(raw))
+        }
+        if (has(w, *TASK) && has(w, *ADD)) {
+            val spec = WhenWords.read(raw, today)
+            return AssistantIntent.AddTask(core(spec.rest), spec.date)
+        }
+        if (has(w, "appointment") && has(w, *ADD)) return AssistantIntent.AddAppointment
+        return null
+    }
 }

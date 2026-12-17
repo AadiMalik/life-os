@@ -1057,4 +1057,19 @@
     <string name="reminder_channel">یاد دہانیاں</string>
     <string name="reminder_channel_body">وہ یاد دہانیاں جو آپ نے کیلنڈر یا اسسٹنٹ سے لگائیں</string>
     <string name="reminder_done_action">ہو گیا</string>
+    <string name="ans_reminder_saved">یاد دہانی لگ گئی: %1$s (%2$s)۔</string>
+    <string name="ans_reminder_what">کس بات کی یاد دلاؤں؟ مثلاً: "کل 9 بجے ڈاکٹر یاد دلانا"۔</string>
+    <string name="ans_reminder_removed">یاد دہانی ہٹا دی: %1$s۔</string>
+    <string name="ans_reminder_none">"%1$s" کی کوئی یاد دہانی نہیں ملی۔</string>
+    <string name="ans_reminder_which">ایک سے زیادہ ملیں: %1$s۔ پورا نام بتائیں۔</string>
+    <string name="ans_task_saved">کام شامل ہو گیا: %1$s۔</string>
+    <string name="ans_task_saved_on">کام شامل ہو گیا: %1$s، %2$s کے لیے۔</string>
+    <string name="ans_task_what">کون سا کام؟ مثلاً: "ٹاسک ایڈ کرو رپورٹ بھیجنا کل"۔</string>
+    <string name="ans_grocery_added">%2$s میں شامل: %1$s۔</string>
+    <string name="ans_grocery_removed">سودے کی فہرست سے ہٹا دیا: %1$s۔</string>
+    <string name="ans_grocery_missing">سودے کی فہرست میں نہیں: %1$s۔</string>
+    <string name="ans_grocery_what">کیا شامل کروں؟ مثلاً: "دودھ اور انڈے گروسری میں ڈالو"۔</string>
+    <string name="ans_appointment_how">اپائنٹمنٹ صحت میں شامل ہوتی ہے: گھر کا فرد چنیں، پھر اپائنٹمنٹس ← + شامل کریں۔ وہاں دن اور وقت چنیں۔</string>
+    <string name="act_edit_reminder">دیکھیں یا بدلیں</string>
+    <string name="act_open_tasks">کام کھولیں</string>
 </resources>

@@ -4,11 +4,11 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** BACKLOG Phase 10 (owner feedback). Done so far: scan/gallery fixes, add-file dialog, prescription multi-save, scan "Save to", tools for everyone, date pickers + date format.
-- **Status:** in progress: assistant add / remove commands (reminder, task, grocery); then phone-number sign-in
+- **Task:** BACKLOG Phase 10 done except phone-number sign-in (blocked: Firebase SMS needs the paid Blaze plan; owner decides)
+- **Status:** waiting for the owner (phone sign-in decision; testing build on phone)
 - **Branch with unfinished work:** none
-- **Files being changed:** domain/AssistantIntentParser.kt, domain/WhenWords.kt (new), data/assistant/AssistantBrain.kt
-- **Next step:** the next unticked Phase 10 item in docs/BACKLOG.md
+- **Files being changed:** —
+- **Next step:** if owner picks Blaze: Firebase phone auth + directory by verified phone_number; otherwise polish from owner feedback
 - **Last updated:** 2026-12-17 (session 3)
 
 ## How to resume

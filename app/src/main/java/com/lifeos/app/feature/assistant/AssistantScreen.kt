@@ -71,6 +71,7 @@ import com.lifeos.app.domain.AssistantIntent
 import com.lifeos.app.domain.CalKind
 import com.lifeos.app.feature.prayer.prayerName
 import com.lifeos.app.feature.vitals.label
+import com.lifeos.app.feature.reminders.label
 import com.lifeos.app.navigation.Routes
 import com.lifeos.app.core.ui.Tab
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,7 +84,7 @@ import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.MedicineSchedule
 
 /** Example commands; kept in English/Roman Urdu because that is what the parser understands. */
-private val suggestions = listOf("Help", "Next medicine", "Aaj kya hai?", "Bills this month", "Last sugar", "Next prayer", "Is hafte kya hai?", "Note likho ")
+private val suggestions = listOf("Help", "Next medicine", "Aaj kya hai?", "Kal 9 baje yaad dilana ", "Grocery mein dalo ", "Task add karo ", "Bills this month", "Last sugar", "Next prayer", "Note likho ")
 
 /** A question still being answered (not yet in the saved history). */
 private data class Pending(val asked: String, val answer: AssistantAnswer? = null, val byVoice: Boolean = false)
@@ -468,6 +469,26 @@ internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
         is AssistantAnswer.Prayer -> stringResource(R.string.ans_prayer, prayerName(name), MedicineSchedule.format(at.toLocalTime())) to (stringResource(R.string.act_open_prayer) to Routes.Prayer)
         AssistantAnswer.NoteSaved -> stringResource(R.string.ans_note_saved) to (stringResource(R.string.act_open_notes) to Routes.ThingsNotes)
         is AssistantAnswer.Open -> stringResource(R.string.ans_opening, stringResource(screen.label())) to (stringResource(R.string.act_open) to screen.route())
+        is AssistantAnswer.ReminderSaved -> {
+            val whenText = listOfNotNull(
+                day(date).takeIf { repeat == com.lifeos.app.domain.Repeat.None || repeat == com.lifeos.app.domain.Repeat.Yearly || repeat == com.lifeos.app.domain.Repeat.Monthly },
+                time?.let(MedicineSchedule::format),
+                repeat.takeIf { it != com.lifeos.app.domain.Repeat.None }?.let { it.label() },
+            ).joinToString(" · ")
+            stringResource(R.string.ans_reminder_saved, title, whenText) to (stringResource(R.string.act_edit_reminder) to Routes.reminder(id))
+        }
+        AssistantAnswer.ReminderNeedsWhat -> stringResource(R.string.ans_reminder_what) to (stringResource(R.string.cal_add_reminder) to Routes.reminder())
+        is AssistantAnswer.ReminderRemoved -> stringResource(R.string.ans_reminder_removed, title) to (stringResource(R.string.act_open_calendar) to Routes.Calendar)
+        is AssistantAnswer.NoSuchReminder -> stringResource(R.string.ans_reminder_none, what) to (stringResource(R.string.act_open_calendar) to Routes.Calendar)
+        is AssistantAnswer.WhichReminder -> stringResource(R.string.ans_reminder_which, titles.joinToString(", ")) to (stringResource(R.string.act_open_calendar) to Routes.Calendar)
+        is AssistantAnswer.TaskSaved -> (if (date != null) stringResource(R.string.ans_task_saved_on, title, day(date)) else stringResource(R.string.ans_task_saved, title)) to
+            (stringResource(R.string.act_open_tasks) to Routes.tool(com.lifeos.app.domain.ToolKind.Tasks))
+        AssistantAnswer.TaskNeedsWhat -> stringResource(R.string.ans_task_what) to (stringResource(R.string.act_open_tasks) to Routes.tool(com.lifeos.app.domain.ToolKind.Tasks))
+        is AssistantAnswer.GroceryAdded -> stringResource(R.string.ans_grocery_added, items.joinToString(", "), list) to (stringResource(R.string.act_open_notes) to Routes.ThingsNotes)
+        is AssistantAnswer.GroceryRemoved -> stringResource(R.string.ans_grocery_removed, items.joinToString(", ")) to (stringResource(R.string.act_open_notes) to Routes.ThingsNotes)
+        is AssistantAnswer.NotInGrocery -> stringResource(R.string.ans_grocery_missing, items.joinToString(", ")) to (stringResource(R.string.act_open_notes) to Routes.ThingsNotes)
+        AssistantAnswer.GroceryNeedsWhat -> stringResource(R.string.ans_grocery_what) to (stringResource(R.string.act_open_notes) to Routes.ThingsNotes)
+        AssistantAnswer.AppointmentHowTo -> stringResource(R.string.ans_appointment_how) to health
         is AssistantAnswer.Now -> stringResource(
             R.string.ans_now, MedicineSchedule.format(at.toLocalTime()), at.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", locale)),
         ) to null

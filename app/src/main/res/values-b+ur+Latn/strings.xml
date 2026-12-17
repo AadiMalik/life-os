@@ -97,4 +97,26 @@
         <item quantity="one">%1$d bill baqi, %2$s. Due: %3$s, %4$s ko.</item>
         <item quantity="other">%1$d bills baqi, kul %2$s. Pehla due: %3$s, %4$s ko.</item>
     </plurals>
+    <string name="ans_reminder_saved">Reminder lag gaya: %1$s (%2$s).</string>
+    <string name="ans_reminder_what">Kis cheez ki yaad dilaun? Jaise: "kal 9 baje doctor yaad dilana".</string>
+    <string name="ans_reminder_removed">Reminder hata diya: %1$s.</string>
+    <string name="ans_reminder_none">"%1$s" ka koi reminder nahi mila.</string>
+    <string name="ans_reminder_which">Aik se zyada mile: %1$s. Poora naam batayein.</string>
+    <string name="ans_task_saved">Task add ho gaya: %1$s.</string>
+    <string name="ans_task_saved_on">Task add ho gaya: %1$s, %2$s ke liye.</string>
+    <string name="ans_task_what">Kaunsa task? Jaise: "task add karo report bhejna kal".</string>
+    <string name="ans_grocery_added">%2$s mein add: %1$s.</string>
+    <string name="ans_grocery_removed">Grocery list se hata diya: %1$s.</string>
+    <string name="ans_grocery_missing">Grocery list mein nahi: %1$s.</string>
+    <string name="ans_grocery_what">Kya add karun? Jaise: "doodh aur anday grocery mein dalo".</string>
+    <string name="ans_appointment_how">Appointment Health mein add hoti hai: family member chunein, phir Appointments → + Add. Wahan din aur waqt chunein.</string>
+    <string name="act_edit_reminder">Dekhein ya badlein</string>
+    <string name="act_open_tasks">Tasks kholein</string>
+    <string name="repeat_none">Aik baar</string>
+    <string name="repeat_daily">Rozana</string>
+    <string name="repeat_weekdays">Peer se Juma</string>
+    <string name="repeat_weekly">Har hafte</string>
+    <string name="repeat_every_month">Har mahine</string>
+    <string name="repeat_yearly">Har saal</string>
+    <string name="cal_add_reminder">+ Reminder</string>
 </resources>
