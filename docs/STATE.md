@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 9 — release signing via GitHub secrets, signed APK/AAB in CI
-- **Status:** starting — privacy policy and Play listing done (`docs/PRIVACY.md`, `docs/PLAY-LISTING.md`)
+- **Task:** Phase 9 — crash reporting that does not leak personal data
+- **Status:** starting — release signing done (`docs/RELEASE.md`; owner adds the secrets)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
@@ -20,6 +20,8 @@ Update it when you start a task, after each meaningful step, and before you end.
 3. Otherwise take the next unticked item in `docs/BACKLOG.md`.
 
 ## Owner actions waiting
+- Make a release key and add the four `RELEASE_*` secrets on GitHub (`docs/RELEASE.md`); then add the release SHA-1 to Firebase.
+- Fill the Play Console from `docs/PLAY-LISTING.md` (privacy policy: `docs/PRIVACY.md`).
 - Done: `app/google-services.json` (project chat-box-d33c0) now has the Android
   OAuth client (SHA-1 matches `app/debug.keystore`) and the web client, so
   `default_web_client_id` is generated. Email and Google sign-in are switched on.

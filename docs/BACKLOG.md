@@ -99,5 +99,5 @@ Add a short line to `docs/PROGRESS.md` for every session.
 ## Phase 9 — Release
 - [x] Privacy policy, Play Store listing, data-safety form
 - [x] Every push to main publishes the debug APK to GitHub Releases
-- [ ] Release signing via GitHub secrets; signed APK / AAB in CI; add release SHA-1 to Firebase
+- [x] Release signing via GitHub secrets; signed APK / AAB in CI; add release SHA-1 to Firebase
 - [ ] Crash reporting that does not leak personal data

@@ -47,6 +47,7 @@ jobs:
         # recordRoborazziDebug runs every unit test and saves the screen pictures.
         run: ./gradlew --no-daemon recordRoborazziDebug assembleDebug
         env:
+          LIFEOS_VERSION_CODE: ${{ github.run_number }}
           # The chat server's address (docs/DEPLOY-SERVER.md); empty until it is set.
           LIFEOS_CHAT_SERVER: ${{ vars.LIFEOS_CHAT_SERVER }}
       - uses: actions/upload-artifact@v4
@@ -71,3 +72,63 @@ jobs:
           prerelease: true
           make_latest: true
           files: life-os-build-${{ github.run_number }}.apk
+
+  # Signed release APK + AAB for Google Play. Runs only once the owner has added the
+  # RELEASE_KEYSTORE_BASE64 secret (docs/RELEASE.md); until then it is skipped.
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: No release key yet
+        if: env.HAS_KEY != 'true'
+        run: echo "RELEASE_KEYSTORE_BASE64 is not set; skipping the signed release build."
+      - uses: actions/checkout@v5
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-java@v5
+        if: env.HAS_KEY == 'true'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Point Gradle at the runner's Android SDK
+        if: env.HAS_KEY == 'true'
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - uses: gradle/actions/setup-gradle@v4
+        if: env.HAS_KEY == 'true'
+      - name: Write the release key
+        if: env.HAS_KEY == 'true'
+        run: echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Signed APK and AAB
+        if: env.HAS_KEY == 'true'
+        run: ./gradlew --no-daemon assembleRelease bundleRelease
+        env:
+          LIFEOS_VERSION_CODE: ${{ github.run_number }}
+          LIFEOS_CHAT_SERVER: ${{ vars.LIFEOS_CHAT_SERVER }}
+          LIFEOS_RELEASE_STORE: ${{ runner.temp }}/release.jks
+          LIFEOS_RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          LIFEOS_RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          LIFEOS_RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      - name: Name the files and print the key's SHA-1 (add it to Firebase)
+        if: env.HAS_KEY == 'true'
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk life-os-${{ github.run_number }}.apk
+          cp app/build/outputs/bundle/release/app-release.aab life-os-${{ github.run_number }}.aab
+          keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "${{ secrets.RELEASE_STORE_PASSWORD }}" | grep -E "SHA1|SHA256" || true
+          rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          name: life-os-release
+          path: |
+            life-os-${{ github.run_number }}.apk
+            life-os-${{ github.run_number }}.aab
+      - name: Add the signed files to this build's release
+        if: env.HAS_KEY == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          files: |
+            life-os-${{ github.run_number }}.apk
+            life-os-${{ github.run_number }}.aab

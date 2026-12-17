@@ -20,8 +20,9 @@ android {
         applicationId = "com.lifeos.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes its run number so each build installs over the one before (Play needs this too).
+        versionCode = (System.getenv("LIFEOS_VERSION_CODE") ?: "1").toInt()
+        versionName = "0.9." + (System.getenv("LIFEOS_VERSION_CODE") ?: "0")
         // Phones in Pakistan are ARM. Leaving out x86 (emulator-only) halves the native
         // libraries (SQLCipher, ML Kit OCR). Newer x86 emulator images still run ARM apps.
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
@@ -40,10 +41,23 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // The real release key. It is never committed: CI writes it from the RELEASE_KEYSTORE_BASE64
+        // secret and passes the passwords as variables (docs/RELEASE.md). Without them release
+        // builds are left unsigned.
+        val releaseStore = System.getenv("LIFEOS_RELEASE_STORE")
+        if (releaseStore != null && file(releaseStore).exists()) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("LIFEOS_RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("LIFEOS_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("LIFEOS_RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
