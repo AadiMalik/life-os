@@ -44,6 +44,7 @@
         <receiver android:name=".data.reminders.AppointmentAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.reminders.BillAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.reminders.DocumentAlarmReceiver" android:exported="false" />
+        <receiver android:name=".data.prayer.PrayerAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.reminders.RescheduleReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

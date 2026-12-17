@@ -70,6 +70,8 @@ fun HomeScreen(
     accountName: String? = null,
     today: TodayState = TodayState(),
     onToggle: (PlanItem) -> Unit = {},
+    /** "Next prayer: Asr · 3:25 PM" when the user turned it on in Prayer times. */
+    prayerLine: String? = null,
 ) {
     val p = profile.profession
     val greeting = when (LocalTime.now().hour) {
@@ -111,6 +113,12 @@ fun HomeScreen(
                     Text(stringResource(R.string.ask_life_ai), color = LifeColors.Text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                     Text(stringResource(R.string.ask_life_ai_hint), color = LifeColors.TextMuted, fontSize = 12.sp)
                 }
+            }
+        }
+
+        prayerLine?.let { line ->
+            GlassCard(onClick = { onNavigate(Routes.Prayer) }, radius = 18.dp) {
+                Text("☾  $line", color = LifeColors.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 

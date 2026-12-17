@@ -81,7 +81,7 @@ import kotlinx.coroutines.launch
 
 /** Change name and profession. Saving re-themes the whole app at once. */
 @Composable
-fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> Unit, onAccount: () -> Unit, onBackup: () -> Unit = {}) {
+fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> Unit, onAccount: () -> Unit, onBackup: () -> Unit = {}, onPrayer: () -> Unit = {}) {
     var name by remember { mutableStateOf(profile.name) }
     var profession by remember { mutableStateOf(profile.profession) }
     val scope = rememberCoroutineScope()
@@ -114,6 +114,10 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
         GlassCard(onClick = onBackup) {
             SectionLabel(stringResource(R.string.backup))
             Text(stringResource(R.string.backup_hint), color = LifeColors.Text, fontSize = 14.sp)
+        }
+        GlassCard(onClick = onPrayer) {
+            SectionLabel(stringResource(R.string.prayer_times))
+            Text(stringResource(R.string.prayer_settings_hint), color = LifeColors.Text, fontSize = 14.sp)
         }
         DisplayCard(container, profile)
         LockCard(container)

@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import com.lifeos.app.R
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifeos.app.feature.account.WelcomeScreen
@@ -70,6 +72,7 @@ object Routes {
     fun docEdit(id: Long) = "doc-edit/$id"
     const val Money = "money"
     const val Calendar = "calendar"
+    const val Prayer = "prayer"
     const val Note = "note/{noteId}?kind={kind}"
     fun note(id: Long, kind: String) = "note/$id?kind=$kind"
     const val ChatThread = "chat/{peer}"
@@ -91,7 +94,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Prayer)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -129,9 +132,15 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             composable(Tab.Home.route) {
                 val vm: HomeViewModel = viewModel { HomeViewModel(container) }
                 val today by vm.state.collectAsStateWithLifecycle()
+                val prayer by container.prayer.prefs.collectAsStateWithLifecycle()
+                val prayerLine = if (!prayer.onHome) null else {
+                    val zone = java.time.ZoneId.of(prayer.place.zone)
+                    val (name, at) = remember(prayer, today.now) { com.lifeos.app.domain.PrayerTimes.next(java.time.LocalDateTime.now(zone), prayer.place, prayer.method, prayer.asr) }
+                    stringResource(R.string.prayer_home_line, com.lifeos.app.feature.prayer.prayerName(name), com.lifeos.app.domain.MedicineSchedule.format(at.toLocalTime()))
+                }
                 HomeScreen(
                     profile, onNavigate = { nav.go(it) }, accountName = account?.let { it.name ?: it.email },
-                    today = today, onToggle = vm::toggleDose,
+                    today = today, onToggle = vm::toggleDose, prayerLine = prayerLine,
                 )
             }
             composable(Tab.Health.route) { HealthScreen(container, onOpenRecords = { nav.navigate(Routes.records(it)) }, onOpenVitals = { nav.navigate(Routes.vitals(it)) }, onOpenAppointments = { nav.navigate(Routes.appointments(it)) }, onOpenVaccines = { nav.navigate(Routes.vaccines(it)) }, onOpenEmergency = { nav.navigate(Routes.emergency(it)) }) }
@@ -256,8 +265,9 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 )
             }
             composable(Routes.Calendar) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.go(it) }) }
+            composable(Routes.Prayer) { com.lifeos.app.feature.prayer.PrayerScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
-            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }) }
+            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }, onPrayer = { nav.navigate(Routes.Prayer) }) }
             composable(Routes.Backup) { com.lifeos.app.feature.settings.BackupScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Assistant) {

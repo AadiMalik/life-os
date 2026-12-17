@@ -63,6 +63,8 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     /** Lives as long as the app process (chat socket, notifications). */
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     val chatPresence = com.lifeos.app.data.chat.ChatPresence()
+    val prayer: com.lifeos.app.data.prayer.PrayerSettings by lazy { com.lifeos.app.data.prayer.PrayerSettings(app) }
+    val prayerReminders: com.lifeos.app.data.prayer.PrayerReminders by lazy { com.lifeos.app.data.prayer.PrayerReminders(app, prayer) }
     /** The Things tab to show next time it opens (the assistant's "Open bills"). */
     val openThingsTab = kotlinx.coroutines.flow.MutableStateFlow<com.lifeos.app.feature.things.ThingsTab?>(null)
     val pushTokens: com.lifeos.app.data.chat.PushTokens by lazy { com.lifeos.app.data.chat.PushTokens(chatApi) }
@@ -108,6 +110,7 @@ class LifeOsApp : Application() {
         com.lifeos.app.data.reminders.DocumentReminders.createChannel(this)
         EmergencyCard.createChannel(this)
         com.lifeos.app.data.chat.ChatNotifier.createChannel(this)
+        com.lifeos.app.data.prayer.PrayerReminders.createChannel(this)
         container.appScope.launch { container.chatEngine.incoming.collect { container.chatNotifier.onIncoming(it) } }
     }
 }

@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 8 — Prayer times and Qibla, offline
-- **Status:** starting — calendar done (Home > Calendar, `feature/calendar/CalendarScreen.kt`, `data/CalendarSource.kt`).
+- **Task:** Phase 8 — Elder mode (large text, simplified home)
+- **Status:** starting — prayer times and Qibla done (Settings > Prayer times, `domain/Prayer.kt`, `feature/prayer/PrayerScreen.kt`).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

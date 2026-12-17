@@ -535,6 +535,12 @@ class ScreensScreenshotTest {
         shoot("calendar", waitFor = "Dr. Saima (sugar check)") { Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}) } }
     }
 
+    @Test fun prayer() {
+        container.prayer.update { it.copy(place = com.lifeos.app.domain.PrayerCities.all.first { c -> c.name == "Lahore" }) }
+        val at = java.time.LocalDate.of(2026, 12, 17).atTime(14, 5)
+        shoot("prayer", waitFor = "Maghrib") { Frame(Profession.Teacher) { com.lifeos.app.feature.prayer.PrayerScreen(container, onBack = {}, nowFixed = at) } }
+    }
+
     @Test fun thingsBills() {
         seedBills()
         shoot("things_bills", waitFor = "SNGPL") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container, initialTab = com.lifeos.app.feature.things.ThingsTab.Bills) } }
