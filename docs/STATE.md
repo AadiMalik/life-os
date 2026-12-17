@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — Push notifications (FCM)
-- **Status:** starting — chat app side is complete (text, media, groups; DB v13). Plan: server sends a content-free "you have mail" FCM data message (HTTP v1, service account from the owner) to wake the phone; the app connects, fetches and shows a local notification with the decrypted text.
+- **Task:** Phase 5 — Backup / restore to the user's Google Drive
+- **Status:** starting — push notifications done (server FCM wake-up + app notifier).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
@@ -33,3 +33,6 @@ Update it when you start a task, after each meaningful step, and before you end.
 - When you want chat: put the chat server online with `docs/DEPLOY-SERVER.md` (free on Oracle
   Cloud + DuckDNS), then add the GitHub Actions variable `LIFEOS_CHAT_SERVER` with its https
   address. Until then the app works fully offline and chat shows that it is not connected.
+- Optional, with the chat server: chat notifications while the app is closed need the Firebase
+  service account key on the server (`docs/DEPLOY-SERVER.md`, "Notifications when the app is
+  closed"). Never commit that file.

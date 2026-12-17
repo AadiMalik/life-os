@@ -68,6 +68,8 @@ class ChatEngine(
 ) {
     private val dao = db.chatDao()
     private val lock = Mutex()
+    /** Every newly received message (text or file), for notifications. */
+    val incoming = kotlinx.coroutines.flow.MutableSharedFlow<ChatMessage>(extraBufferCapacity = 64)
     private val random = SecureRandom()
 
     companion object {
@@ -335,6 +337,7 @@ class ChatEngine(
                 Triple(s, s.decrypt(wire), null)
             }
             val payload = ChatPayload.decode(plain) ?: throw E2eException("unreadable content")
+            var fresh: ChatMessage? = null
             noteIdentity(from, session.theirIdentity)
             db.withTransaction {
                 dao.saveSession(ChatSession(from, session.serialize(), session.theirIdentity, now()))
@@ -344,19 +347,22 @@ class ChatEngine(
                 val thread = threadFor(from, payload.group) ?: return@withTransaction
                 val sender = if (payload.group != null) from else null
                 if (payload.type == ChatPayload.TEXT) {
-                    dao.insertMessage(ChatMessage(clientId = payload.id, peer = thread, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at, sender = sender))
+                    val m = ChatMessage(clientId = payload.id, peer = thread, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at, sender = sender)
+                    if (dao.insertMessage(m) > 0) fresh = m
                 } else if (payload.type == ChatPayload.GROUP && sender != null && payload.text in GROUP_EVENTS) {
                     dao.insertMessage(ChatMessage(clientId = payload.id, peer = thread, fromMe = false, kind = "notice", text = payload.text, status = MessageStatus.Received.name, atMillis = at, readAtMillis = at, sender = sender))
                 } else if (payload.type == ChatPayload.MEDIA && media != null) {
-                    dao.insertMessage(
+                    val m = (
                         ChatMessage(
                             clientId = payload.id, peer = thread, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at, sender = sender,
                             mediaType = media.type.name, mediaId = media.id, mediaKey = media.key, mime = media.mime, fileName = media.name,
                             size = media.size, durationMs = media.durationMs.takeIf { it > 0 },
-                        ),
+                        )
                     )
+                    if (dao.insertMessage(m) > 0) fresh = m
                 }
             }
+            fresh?.let { incoming.tryEmit(it) }
         } catch (_: Exception) {
             if (dao.contact(from) == null) dao.saveContact(ChatContact(from, from, null, now()))
             dao.insertMessage(ChatMessage(clientId = "bad-" + now() + "-" + random.nextInt(), peer = from, fromMe = false, kind = "undecryptable", status = MessageStatus.Received.name, atMillis = now()))

@@ -5,6 +5,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -29,7 +30,11 @@ class ChatConnection(
     private val engine: ChatEngine,
     private val http: OkHttpClient,
     private val scope: CoroutineScope,
+    /** Runs each time the server says ready (e.g. sending this phone's push token). */
+    private val onReady: suspend () -> Unit = {},
 ) {
+    /** When the socket last brought something in; [fetchNow] waits until it goes quiet. */
+    @Volatile private var lastActivity = 0L
     private val _state = MutableStateFlow(if (baseUrl.isBlank()) ChatLink.NotSetUp else ChatLink.Offline)
     val state: StateFlow<ChatLink> = _state
 
@@ -59,6 +64,20 @@ class ChatConnection(
         socket?.close(1000, "bye")
         socket = null
         if (_state.value != ChatLink.NotSetUp) _state.value = ChatLink.Offline
+    }
+
+    /**
+     * For a push wake-up while the app is closed: connect, wait until the waiting messages have
+     * come in (the socket is quiet for 2 seconds) or [timeoutMs] passes. The caller disconnects.
+     */
+    suspend fun fetchNow(timeoutMs: Long = 20_000) {
+        if (baseUrl.isBlank()) return
+        start()
+        kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            val s = state.first { it == ChatLink.Online || it == ChatLink.SignedOut }
+            if (s != ChatLink.Online) return@withTimeoutOrNull
+            while (System.currentTimeMillis() - lastActivity < 2_000) delay(250)
+        }
     }
 
     /** Something was queued: send it now if connected. */
@@ -98,12 +117,16 @@ class ChatConnection(
                 when (m.optString("type")) {
                     "ready" -> {
                         backoffMs = 2_000L
+                        lastActivity = System.currentTimeMillis()
                         _state.value = ChatLink.Online
                         engine.reconnected()
                         engine.flush(out)
+                        lastActivity = System.currentTimeMillis()
+                        runCatching { onReady() }
                         engine.autoDownload()
                     }
                     "msg" -> inbox.withLock {
+                        lastActivity = System.currentTimeMillis()
                         if (engine.receive(m.getString("from"), m.getString("body"))) {
                             webSocket.send(JSONObject().put("type", "ack").put("ids", JSONArray(listOf(m.getString("id")))).toString())
                         }

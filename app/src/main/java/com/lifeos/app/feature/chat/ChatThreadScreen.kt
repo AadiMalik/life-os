@@ -200,6 +200,12 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
     LaunchedEffect(list.size) { if (list.isNotEmpty()) listState.scrollToItem(list.size) }
     val context = LocalContext.current
     val notice by vm.notice.collectAsStateWithLifecycle()
+    // While this chat is on screen its messages do not ring, and its notification goes away.
+    androidx.compose.runtime.DisposableEffect(peer) {
+        container.chatPresence.openThread = peer
+        container.chatNotifier.cancel(peer)
+        onDispose { if (container.chatPresence.openThread == peer) container.chatPresence.openThread = null }
+    }
     var attach by remember { mutableStateOf(false) }
     val pickMedia = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let { u -> vm.sendPicked(context, u) } }
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let { u -> vm.sendPicked(context, u) } }

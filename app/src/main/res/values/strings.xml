@@ -681,4 +681,7 @@
         <item quantity="one">%d member</item>
         <item quantity="other">%d members</item>
     </plurals>
+    <string name="chat_new_message">New message</string>
+    <string name="chat_channel">Chat messages</string>
+    <string name="chat_channel_body">New messages from family and friends.</string>
 </resources>

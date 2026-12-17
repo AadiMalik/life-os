@@ -42,6 +42,8 @@ class HttpChatApi(
 
     suspend fun me(): JSONObject = call("GET", "/v1/me")!!
 
+    suspend fun setPushToken(token: String) { call("PUT", "/v1/push", JSONObject().put("token", token)) }
+
     suspend fun setName(name: String) { call("PUT", "/v1/profile", JSONObject().put("name", name)) }
 
     override suspend fun user(uid: String): ChatUser? = call("GET", "/v1/users/$uid")?.let { ChatUser(it.getString("uid"), it.getString("name")) }

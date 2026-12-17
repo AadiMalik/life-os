@@ -129,4 +129,38 @@ class ChatConnectionTest {
         assertEquals(null, api.bundle("nobody"))
         s.shutdown()
     }
+
+    @Test fun pushWakeUpFetchesThenReturns() = runBlocking {
+        val engine = ChatEngine(db, api, com.lifeos.app.data.records.RecordFiles(java.nio.file.Files.createTempDirectory("chat").toFile()) { null })
+        var readyCalls = 0
+        val conn = ChatConnection(server.url("").toString().trimEnd('/'), { "id-token" }, engine, http, scope) { readyCalls++ }
+        val started = System.currentTimeMillis()
+        conn.fetchNow(timeoutMs = 10_000)
+        // Connected, ran the ready hook (push token), waited for the quiet, and came back well before the timeout.
+        assertEquals(ChatLink.Online, conn.state.value)
+        assertEquals(1, readyCalls)
+        assertTrue(System.currentTimeMillis() - started in 1_900L..9_000L)
+        conn.stop()
+    }
+
+    @Test fun httpPushTokenAndMedia() = runBlocking {
+        val s = MockWebServer()
+        s.enqueue(MockResponse().setBody("""{"ok":true}"""))
+        s.enqueue(MockResponse().setBody("""{"id":"123e4567-e89b-12d3-a456-426614174000","size":3}"""))
+        s.enqueue(MockResponse().setBody(okio.Buffer().write(byteArrayOf(1, 2, 3))))
+        s.enqueue(MockResponse().setResponseCode(404).setBody("""{"error":"gone"}"""))
+        s.start()
+        val api = HttpChatApi(s.url("").toString().trimEnd('/'), { "tok" }, http)
+        api.setPushToken("fcm-token")
+        val put = s.takeRequest()
+        assertEquals("PUT", put.method); assertEquals("/v1/push", put.path)
+        assertEquals("fcm-token", JSONObject(put.body.readUtf8()).getString("token"))
+        assertEquals("123e4567-e89b-12d3-a456-426614174000", api.uploadMedia(byteArrayOf(9, 9, 9)))
+        val up = s.takeRequest()
+        assertEquals("application/octet-stream", up.getHeader("Content-Type"))
+        assertEquals(3L, up.bodySize)
+        assertTrue(api.downloadMedia("123e4567-e89b-12d3-a456-426614174000")!!.contentEquals(byteArrayOf(1, 2, 3)))
+        assertEquals(null, api.downloadMedia("123e4567-e89b-12d3-a456-426614174000"))
+        s.shutdown()
+    }
 }

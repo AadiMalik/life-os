@@ -102,6 +102,14 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
     LaunchedEffect(account) {
         if (account != null && !profile.signupAsked) container.prefs.markSignupAsked()
     }
+    // A tapped chat notification.
+    val openChat by container.openChat.collectAsStateWithLifecycle()
+    LaunchedEffect(openChat, route) {
+        val peer = openChat ?: return@LaunchedEffect
+        if (route == null || route == Routes.Welcome) return@LaunchedEffect
+        container.openChat.value = null
+        nav.navigate(Routes.chatThread(peer)) { launchSingleTop = true }
+    }
     Box(Modifier.fillMaxSize()) {
         ProfessionBackground(profile.profession)
         NavHost(nav, startDestination = start) {

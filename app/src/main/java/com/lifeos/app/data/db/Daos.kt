@@ -336,6 +336,10 @@ interface ChatDao {
     @Query("SELECT * FROM chat_messages WHERE id = :id")
     suspend fun message(id: Long): ChatMessage?
 
+    /** Newest unread messages of a thread, for its notification. */
+    @Query("SELECT * FROM chat_messages WHERE peer = :peer AND fromMe = 0 AND readAtMillis IS NULL AND kind != 'notice' ORDER BY atMillis DESC, id DESC LIMIT 6")
+    suspend fun unreadForNotice(peer: String): List<ChatMessage>
+
     @Query("SELECT * FROM chat_messages WHERE fromMe = 1 AND clientId = :clientId")
     suspend fun mine(clientId: String): ChatMessage?
 

@@ -15,6 +15,7 @@ import com.lifeos.app.data.prefs.LockStore
 import com.lifeos.app.domain.AccountDeleter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import com.lifeos.app.data.db.LifeOsDatabase
 import com.lifeos.app.data.prefs.UserPrefs
 
@@ -47,8 +48,15 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     /** Photos, voice notes and files from chat, sealed with the same key as medical records. */
     val chatFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "chat"), com.lifeos.app.data.chat.ChatEngine.MAX_MEDIA_BYTES) { recordKey } }
     val chat: com.lifeos.app.data.chat.ChatConnection by lazy {
-        com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO))
+        com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, appScope) { pushTokens.sync() }
     }
+    /** Lives as long as the app process (chat socket, notifications). */
+    val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+    val chatPresence = com.lifeos.app.data.chat.ChatPresence()
+    val pushTokens: com.lifeos.app.data.chat.PushTokens by lazy { com.lifeos.app.data.chat.PushTokens(chatApi) }
+    val chatNotifier: com.lifeos.app.data.chat.ChatNotifier by lazy { com.lifeos.app.data.chat.ChatNotifier(app, { database }, chatPresence) { lock.enabled } }
+    /** A chat to open, from a tapped notification. */
+    val openChat = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val chatDirectory: com.lifeos.app.data.chat.ChatDirectory by lazy { com.lifeos.app.data.chat.ChatDirectory(database, chatApi) }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
     val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
@@ -86,5 +94,7 @@ class LifeOsApp : Application() {
         com.lifeos.app.data.reminders.BillReminders.createChannel(this)
         com.lifeos.app.data.reminders.DocumentReminders.createChannel(this)
         EmergencyCard.createChannel(this)
+        com.lifeos.app.data.chat.ChatNotifier.createChannel(this)
+        container.appScope.launch { container.chatEngine.incoming.collect { container.chatNotifier.onIncoming(it) } }
     }
 }

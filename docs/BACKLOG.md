@@ -68,7 +68,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Server delete-account endpoint (all messages, media, keys for a uid); replace `NoServerYet` in the app
 - [x] App: chat list, threads, text, photos, video, voice notes, files, groups
 - [x] Offline queue: messages sent automatically when online
-- [ ] Push notifications (FCM)
+- [x] Push notifications (FCM)
 - [ ] Backup / restore to the user's Google Drive
 - [ ] Invite contacts who are not on Life OS
 - [ ] Optional "Open in WhatsApp / Meet" buttons (plain intents, no integration)

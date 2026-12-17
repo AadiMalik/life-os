@@ -680,4 +680,7 @@
         <item quantity="one">%d رکن</item>
         <item quantity="other">%d ارکان</item>
     </plurals>
+    <string name="chat_new_message">نیا پیغام</string>
+    <string name="chat_channel">چیٹ پیغامات</string>
+    <string name="chat_channel_body">گھر والوں اور دوستوں کے نئے پیغامات۔</string>
 </resources>

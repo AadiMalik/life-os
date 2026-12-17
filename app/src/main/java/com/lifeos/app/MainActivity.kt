@@ -67,6 +67,7 @@ class MainActivity : FragmentActivity() {
             combine(container.database.familyDao().observeAll(), container.database.medicineDao().observeAllActive(), container.emergency.contacts) { _, _, _ -> }
                 .collect { container.emergencyCard.refresh() }
         }
+        openChatFrom(intent)
         locked = container.lock.enabled && savedInstanceState?.getBoolean(KEY_UNLOCKED) != true
         setContent {
             val profile: UserProfile? by container.prefs.profile.collectAsStateWithLifecycle(initialValue = null)
@@ -97,8 +98,22 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openChatFrom(intent)
+    }
+
+    /** A tapped chat notification: open that chat (after the PIN, if the app is locked). */
+    private fun openChatFrom(intent: android.content.Intent?) {
+        if (intent?.action != com.lifeos.app.data.chat.ChatNotifier.ACTION_OPEN_CHAT) return
+        intent.getStringExtra(com.lifeos.app.data.chat.ChatNotifier.EXTRA_PEER)?.let { container.openChat.value = it }
+        intent.action = null
+    }
+
     override fun onStart() {
         super.onStart()
+        container.chatPresence.foreground = true
         container.chat.start()
         val away = backgroundedAt ?: return
         if (LockRules.shouldLock(container.lock.enabled, away, System.currentTimeMillis())) locked = true
@@ -107,7 +122,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) container.chat.stop()
+        if (!isChangingConfigurations) { container.chatPresence.foreground = false; container.chat.stop() }
         if (!isChangingConfigurations) backgroundedAt = System.currentTimeMillis()
     }
 
