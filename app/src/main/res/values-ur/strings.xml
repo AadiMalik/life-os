@@ -821,4 +821,7 @@
     <string name="qibla_no_compass">اس فون میں کمپاس نہیں؛ اوپر دی گئی سمت سورج یا نقشے کے ساتھ استعمال کریں۔</string>
     <string name="prayer_settings_hint">نماز کے اوقات اور قبلہ، اسی فون پر حساب</string>
     <string name="prayer_home_line">اگلی نماز: %1$s · %2$s</string>
+    <string name="elder_took_it">میں نے لے لی ✓</string>
+    <string name="elder_call_family">گھر والے</string>
+    <string name="elder_medicines">دوائیں</string>
 </resources>

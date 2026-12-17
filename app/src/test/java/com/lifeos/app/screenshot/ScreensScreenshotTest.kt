@@ -388,7 +388,12 @@ class ScreensScreenshotTest {
 
     /** Elder mode: the same Home with bigger text. */
     @Test fun homeElder() = shoot("home_elder") {
-        ElderScale(enabled = true) { Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}) } }
+        val doses = listOf(
+            DoseEntry(1, "Metformin", "500 mg", "Ayesha", true, LocalTime.of(8, 0), taken = true),
+            DoseEntry(3, "Vitamin D", "1 tab", "Ayesha", true, LocalTime.of(14, 0), taken = false),
+        )
+        val state = TodayState(TodayPlan.fromDoses(doses), now = LocalTime.of(13, 20))
+        ElderScale(enabled = true) { Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor).copy(elderMode = true), onNavigate = {}, today = state) } }
     }
 
     private fun seedChats() = runBlocking {

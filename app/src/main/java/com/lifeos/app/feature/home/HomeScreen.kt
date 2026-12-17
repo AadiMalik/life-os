@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -106,6 +107,14 @@ fun HomeScreen(
             }
         }
 
+        if (profile.elderMode) {
+            // Simplified Home: the one red button anyone can find, first on screen.
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(LifeColors.Danger).clickable { onNavigate(Routes.EmergencySelf) }.padding(vertical = 18.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(stringResource(R.string.sos), color = Color(0xFF1A0505), fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+        }
+
         GlassCard(onClick = { onNavigate(Routes.Assistant) }, radius = 24.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 GlowOrb(p, 54.dp)
@@ -144,6 +153,13 @@ fun HomeScreen(
                     }
                     Text(next.title, color = LifeColors.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                     Text(detailOf(next), color = LifeColors.TextMuted, fontSize = 13.sp)
+                    // Elder mode: one big button instead of finding the small tick in the list.
+                    if (profile.elderMode && next.kind == PlanItem.Kind.Dose) {
+                        Box(
+                            Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(18.dp)).background(p.accent).clickable { onToggle(next) }.padding(vertical = 14.dp),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(stringResource(R.string.elder_took_it), color = LifeColors.OnAccent, fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+                    }
                 }
                 today.items.isNotEmpty() -> Text(
                     stringResource(R.string.all_done), color = LifeColors.Success, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
@@ -163,7 +179,12 @@ fun HomeScreen(
         }
 
         SectionLabel(stringResource(R.string.quick_actions))
-        val actions = listOf(
+        val actions = if (profile.elderMode) listOf(
+            Triple(R.string.elder_call_family, LifeIcons.Family, Tab.Chat.route),
+            Triple(R.string.elder_medicines, LifeIcons.Heart, Tab.Health.route),
+            Triple(R.string.qa_scan, LifeIcons.Scan, Routes.Scan),
+            Triple(R.string.calendar, LifeIcons.Calendar, Routes.Calendar),
+        ) else listOf(
             Triple(R.string.qa_scan, LifeIcons.Scan, Routes.Scan),
             Triple(R.string.tab_health, LifeIcons.Heart, Tab.Health.route),
             Triple(R.string.calendar, LifeIcons.Calendar, Routes.Calendar),

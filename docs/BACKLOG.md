@@ -93,7 +93,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Notes, voice notes, to-do lists
 - [x] Calendar view of everything with dates
 - [x] Prayer times and Qibla, offline
-- [ ] Elder mode (large text, simplified home)
+- [x] Elder mode (large text, simplified home)
 - [ ] Profession tools: doctor patient list, student timetable, teacher attendance, business follow-ups, homemaker grocery/budget, engineer tasks
 
 ## Phase 9 — Release

@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifeos.app.feature.account.WelcomeScreen
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -73,6 +74,8 @@ object Routes {
     const val Money = "money"
     const val Calendar = "calendar"
     const val Prayer = "prayer"
+    /** Not a screen: Home's SOS button opens the emergency card of the person using the phone. */
+    const val EmergencySelf = "emergency-self"
     const val Note = "note/{noteId}?kind={kind}"
     fun note(id: Long, kind: String) = "note/$id?kind=$kind"
     const val ChatThread = "chat/{peer}"
@@ -138,8 +141,15 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                     val (name, at) = remember(prayer, today.now) { com.lifeos.app.domain.PrayerTimes.next(java.time.LocalDateTime.now(zone), prayer.place, prayer.method, prayer.asr) }
                     stringResource(R.string.prayer_home_line, com.lifeos.app.feature.prayer.prayerName(name), com.lifeos.app.domain.MedicineSchedule.format(at.toLocalTime()))
                 }
+                val homeScope = rememberCoroutineScope()
                 HomeScreen(
-                    profile, onNavigate = { nav.go(it) }, accountName = account?.let { it.name ?: it.email },
+                    profile,
+                    onNavigate = { route ->
+                        if (route == Routes.EmergencySelf) homeScope.launch {
+                            val me = container.database.familyDao().observeAll().first().firstOrNull()
+                            nav.navigate(if (me != null) Routes.emergency(me.id) else Tab.Health.route)
+                        } else nav.go(route)
+                    }, accountName = account?.let { it.name ?: it.email },
                     today = today, onToggle = vm::toggleDose, prayerLine = prayerLine,
                 )
             }
