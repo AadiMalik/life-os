@@ -31,5 +31,11 @@ class AssistantIntentParserTest {
     @Test fun bills() = assertEquals(AssistantIntent.BillsDue, p("is mahine ke bills kitne hain"))
     @Test fun scan() = assertEquals(AssistantIntent.OpenScan, p("scan a document"))
     @Test fun report() = assertEquals(AssistantIntent.LastReport, p("meri last sugar report kya thi"))
+
+    @Test fun vitals() {
+        assertEquals(AssistantIntent.LastVital(VitalType.Sugar), p("meri sugar kitni thi"))
+        assertEquals(AssistantIntent.LastVital(VitalType.BloodPressure), p("Ammi ka last BP"))
+        assertEquals(AssistantIntent.LastVital(VitalType.Weight), p("mera wazan"))
+    }
     @Test fun unknown() = assertTrue(p("hello there") is AssistantIntent.Unknown)
 }

@@ -1,0 +1,90 @@
+package com.lifeos.app.data
+
+import android.app.Application
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import com.lifeos.app.data.assistant.AssistantAnswer
+import com.lifeos.app.data.assistant.AssistantBrain
+import com.lifeos.app.data.db.Bill
+import com.lifeos.app.data.db.ChatContact
+import com.lifeos.app.data.db.DoseLog
+import com.lifeos.app.data.db.FamilyMember
+import com.lifeos.app.data.db.LifeOsDatabase
+import com.lifeos.app.data.db.MedicalRecord
+import com.lifeos.app.data.db.Medicine
+import com.lifeos.app.data.db.Vital
+import com.lifeos.app.domain.AssistantIntentParser
+import com.lifeos.app.domain.VitalType
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+
+@RunWith(RobolectricTestRunner::class)
+class AssistantBrainTest {
+    private val app: Application = ApplicationProvider.getApplicationContext()
+    private lateinit var db: LifeOsDatabase
+    private lateinit var brain: AssistantBrain
+    private val now = LocalDateTime.of(2026, 12, 17, 14, 0)
+    private var ammi = 0L
+
+    @Before fun setUp() = runBlocking {
+        db = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
+        brain = AssistantBrain { db }
+        ammi = db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
+    }
+
+    @After fun tearDown() = db.close()
+
+    private suspend fun ask(text: String) = brain.answer(AssistantIntentParser.parse(text), now)
+
+    @Test fun emptyPhoneGivesHelpfulAnswers() = runBlocking {
+        assertEquals(AssistantAnswer.NoBills, ask("bills this month"))
+        assertEquals(AssistantAnswer.NoMedicines, ask("meri dawai"))
+        assertEquals(AssistantAnswer.NoReports, ask("last report"))
+        assertEquals(AssistantAnswer.NoReading(VitalType.Sugar), ask("sugar kitni thi"))
+        assertEquals(AssistantAnswer.NotInChats("Bilal"), ask("call bilal"))
+        assertEquals(AssistantAnswer.OpenScan, ask("scan karo"))
+    }
+
+    @Test fun billsAreCountedAndTheFirstDueNamed() = runBlocking {
+        db.billDao().insert(Bill(kind = "Electricity", title = "LESCO", amount = 7_450, dueDate = "2026-12-15", addedAtMillis = 0))
+        db.billDao().insert(Bill(kind = "Gas", title = "SNGPL", amount = 2_100, dueDate = "2026-12-22", addedAtMillis = 0))
+        db.billDao().insert(Bill(kind = "Water", title = "WASA", dueDate = "2026-12-10", paidDate = "2026-12-09", addedAtMillis = 0))
+        assertEquals(AssistantAnswer.Bills(2, 9_550, 1, "LESCO", LocalDate.of(2026, 12, 15)), ask("bills"))
+    }
+
+    @Test fun nextDoseAndMissedOnes() = runBlocking {
+        val met = db.medicineDao().insert(Medicine(memberId = ammi, name = "Metformin", dose = "500 mg", instructions = "", times = "08:00,20:00"))
+        db.medicineDao().insert(Medicine(memberId = ammi, name = "Panadol", dose = "", instructions = "", times = "12:00"))
+        assertEquals(AssistantAnswer.NextDose("Metformin 500 mg", "Ammi", LocalTime.of(20, 0), 2), ask("medicine"))
+        db.medicineDao().logDose(DoseLog(medicineId = met, date = "2026-12-17", time = "08:00", takenAtMillis = 0))
+        assertEquals(AssistantAnswer.NextDose("Metformin 500 mg", "Ammi", LocalTime.of(20, 0), 1), ask("dawai"))
+        // A time means "add one": the user does it in Health and checks the dose themselves.
+        assertEquals(AssistantAnswer.AddMedicineAt(LocalTime.of(14, 0)), ask("Medicine at 2 PM"))
+    }
+
+    @Test fun lastReportAndReading() = runBlocking {
+        db.recordDao().insert(MedicalRecord(memberId = ammi, title = "CBC", kind = "Report", date = "2026-12-10", fileName = "a", mimeType = "image/jpeg", addedAtMillis = 1))
+        val id = db.recordDao().insert(MedicalRecord(memberId = ammi, title = "HbA1c", kind = "Report", date = "2026-12-12", fileName = "b", mimeType = "image/jpeg", addedAtMillis = 2))
+        assertEquals(AssistantAnswer.Report(id, "HbA1c", "Ammi", LocalDate.of(2026, 12, 12)), ask("meri last report"))
+
+        val at = LocalDateTime.of(2026, 12, 16, 9, 30)
+        db.vitalDao().insert(Vital(memberId = ammi, type = "BloodPressure", value = 128.0, value2 = 82.0, takenAtMillis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()))
+        assertEquals(AssistantAnswer.Reading(VitalType.BloodPressure, "128/82", "Ammi", ammi, at), ask("Ammi ka last BP"))
+    }
+
+    @Test fun callFindsTheChatByName() = runBlocking {
+        db.chatDao().saveContact(ChatContact("u-bilal", "Bilal Ahmed", null, 0))
+        db.chatDao().saveContact(ChatContact("u-x", "u-x", null, 0))
+        assertEquals(AssistantAnswer.ChatWith("u-bilal", "Bilal Ahmed", true), ask("video call bilal"))
+        assertEquals(AssistantAnswer.ChatWith("u-bilal", "Bilal Ahmed", false), ask("bilal ahmed ko call karo"))
+    }
+}

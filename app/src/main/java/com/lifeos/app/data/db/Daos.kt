@@ -86,6 +86,9 @@ interface RecordDao {
     @Query("SELECT * FROM medical_records WHERE id = :id")
     suspend fun get(id: Long): MedicalRecord?
 
+    @Query("SELECT * FROM medical_records ORDER BY date DESC, addedAtMillis DESC LIMIT 1")
+    suspend fun latest(): MedicalRecord?
+
     @Insert
     suspend fun insert(record: MedicalRecord): Long
 
@@ -97,6 +100,9 @@ interface RecordDao {
 interface VitalDao {
     @Query("SELECT * FROM vitals WHERE memberId = :memberId ORDER BY takenAtMillis DESC")
     fun observeForMember(memberId: Long): Flow<List<Vital>>
+
+    @Query("SELECT * FROM vitals WHERE type = :type ORDER BY takenAtMillis DESC LIMIT 1")
+    suspend fun latest(type: String): Vital?
 
     @Insert
     suspend fun insert(vital: Vital): Long

@@ -11,6 +11,8 @@ sealed interface AssistantIntent {
     data object BillsDue : AssistantIntent
     data object OpenScan : AssistantIntent
     data object LastReport : AssistantIntent
+    /** "sugar kitni thi", "last BP": the newest reading of [type]. */
+    data class LastVital(val type: VitalType) : AssistantIntent
     data class Unknown(val text: String) : AssistantIntent
 }
 
@@ -33,7 +35,10 @@ object AssistantIntentParser {
             has(t, "medicine", "dawai", "dawa", "tablet", "goli") -> AssistantIntent.MedicineReminder(parseTime(t))
             has(t, "bill") -> AssistantIntent.BillsDue
             has(t, "scan") -> AssistantIntent.OpenScan
-            has(t, "report", "sugar", "test result") -> AssistantIntent.LastReport
+            has(t, "report", "test result") -> AssistantIntent.LastReport
+            has(t, "sugar", "glucose") -> AssistantIntent.LastVital(VitalType.Sugar)
+            has(t, "bp", "blood pressure") -> AssistantIntent.LastVital(VitalType.BloodPressure)
+            has(t, "weight", "wazan", "wazn") -> AssistantIntent.LastVital(VitalType.Weight)
             else -> AssistantIntent.Unknown(input)
         }
     }

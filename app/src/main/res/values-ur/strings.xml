@@ -133,11 +133,6 @@
     <string name="send">بھیجیں</string>
     <string name="reply_who_called">کال ہسٹری کے لیے فون کی اجازت چاہیے۔ ترتیبات میں اجازت دیں، میں مسڈ کالز پڑھ کر سناؤں گا۔</string>
     <string name="reply_messages">پیغامات پڑھنے کے لیے نوٹیفکیشن تک رسائی چاہیے۔ ترتیبات میں اجازت دیں، میں نئے پیغامات سناؤں گا۔</string>
-    <string name="reply_call">ایپ میں %1$s کو کال کی جا رہی ہے۔</string>
-    <string name="reply_video_call">ایپ میں %1$s کو ویڈیو کال کی جا رہی ہے۔</string>
-    <string name="reply_reminder_at">ٹھیک ہے — %1$s پر دوا کی یاد دہانی۔ کون سی دوا؟</string>
-    <string name="reply_reminder_when">کس وقت یاد دلاؤں؟</string>
-    <string name="reply_bills">ابھی کوئی بل محفوظ نہیں۔ بل اسکین کریں، میں آخری تاریخ یاد رکھوں گا۔</string>
     <string name="reply_scan">اسکینر کھل رہا ہے۔</string>
     <string name="reply_report">ابھی کوئی رپورٹ محفوظ نہیں۔ رپورٹ اسکین کر کے ریکارڈ میں رکھیں۔</string>
     <string name="reply_unknown">معاف کیجیے، یہ ابھی سمجھ نہیں آیا۔ دی گئی تجاویز میں سے کوئی آزمائیں۔</string>
@@ -725,4 +720,29 @@
     <string name="caregiver_off">بند</string>
     <string name="caregiver_hint">اگر ایک گھنٹے میں خوراک لینے کا نشان نہ لگے تو اس شخص کو چیٹ پیغام جائے گا۔</string>
     <string name="caregiver_no_contacts">پہلے خاندان کے کسی فرد سے چیٹ شروع کریں۔</string>
+    <string name="ans_bills_late">تاخیر: %1$d۔</string>
+    <string name="ans_no_bills">کوئی بل باقی نہیں۔ بل اسکین کریں، میں اس کی آخری تاریخ یاد رکھوں گا۔</string>
+    <string name="ans_no_meds">ابھی کوئی دوا شامل نہیں۔ صحت میں شامل کریں۔</string>
+    <string name="ans_next_dose">اگلی: %2$s کی %1$s، %3$s بجے۔</string>
+    <string name="ans_next_dose_plain">اگلی: %1$s، %2$s بجے۔</string>
+    <string name="ans_missed">آج ابھی تک لینے کا نشان نہیں لگا: %1$d۔</string>
+    <string name="ans_doses_done">آج کی تمام خوراکیں ہو گئیں۔</string>
+    <string name="ans_add_med_at">دوا صحت میں شامل کریں اور %1$s کا وقت رکھیں۔ نام اور خوراک خود چیک کریں۔</string>
+    <string name="ans_report">آخری رپورٹ: %1$s (%2$s)، %3$s۔</string>
+    <string name="ans_no_reading">ابھی تک %1$s کی کوئی ریڈنگ محفوظ نہیں۔</string>
+    <string name="ans_reading">آخری %1$s: %2$s %3$s (%4$s)، %5$s۔</string>
+    <string name="ans_chat">%1$s کے ساتھ چیٹ تیار ہے۔ ایپ میں کالز جلد آ رہی ہیں۔</string>
+    <string name="ans_chat_video">%1$s کے ساتھ چیٹ تیار ہے۔ ایپ میں ویڈیو کال جلد آ رہی ہے؛ چیٹ مینو سے گوگل میٹ شروع کر سکتے ہیں۔</string>
+    <string name="ans_not_in_chats">%1$s ابھی آپ کی لائف او ایس چیٹس میں نہیں۔</string>
+    <string name="act_open_health">صحت کھولیں</string>
+    <string name="act_scan">اسکین</string>
+    <string name="act_open_bills">بل کھولیں</string>
+    <string name="act_open_report">رپورٹ کھولیں</string>
+    <string name="act_open_vitals">ریڈنگز دیکھیں</string>
+    <string name="act_open_chat">چیٹ کھولیں</string>
+    <string name="act_new_chat">نئی چیٹ</string>
+    <plurals name="ans_bills">
+        <item quantity="one">%1$d بل باقی، %2$s۔ آخری تاریخ: %3$s، %4$s۔</item>
+        <item quantity="other">%1$d بل باقی، کل %2$s۔ سب سے پہلے: %3$s، %4$s۔</item>
+    </plurals>
 </resources>

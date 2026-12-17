@@ -6,7 +6,6 @@ import androidx.compose.ui.res.stringResource
 
 import androidx.compose.ui.platform.LocalContext
 
-import android.content.res.Resources
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,7 +53,19 @@ import com.lifeos.app.core.theme.Sora
 import com.lifeos.app.core.theme.LocalProfession
 import com.lifeos.app.core.ui.GlassCard
 import com.lifeos.app.core.ui.GlowOrb
-import com.lifeos.app.domain.AssistantIntent
+import com.lifeos.app.AppContainer
+import com.lifeos.app.data.assistant.AssistantAnswer
+import com.lifeos.app.data.assistant.AssistantBrain
+import com.lifeos.app.domain.Rupees
+import com.lifeos.app.feature.vitals.label
+import com.lifeos.app.navigation.Routes
+import com.lifeos.app.core.ui.Tab
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.MedicineSchedule
 
@@ -63,19 +74,25 @@ private val suggestions = listOf("Who called me?", "Read my messages", "Medicine
 
 /** Offline assistant. Commands are understood on the phone; voice input arrives in a later phase. */
 @Composable
-fun AssistantScreen(onClose: () -> Unit) {
+fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (String) -> Unit = {}) {
     val p = LocalProfession.current
     var input by remember { mutableStateOf("") }
     var asked by remember { mutableStateOf<String?>(null) }
-    val res = LocalContext.current.resources
-    var answer by remember { mutableStateOf(res.getString(R.string.assistant_intro)) }
+    var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
+    val scope = rememberCoroutineScope()
+    val brain = remember { AssistantBrain { container.database } }
 
     fun submit(text: String) {
         if (text.isBlank()) return
         asked = text
-        answer = reply(AssistantIntentParser.parse(text), res)
         input = ""
+        scope.launch {
+            val a = brain.answer(AssistantIntentParser.parse(text))
+            answer = a
+            if (a == AssistantAnswer.OpenScan) onOpen(Routes.Scan)
+        }
     }
+    val said = answer?.words()
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(20.dp),
@@ -97,7 +114,15 @@ fun AssistantScreen(onClose: () -> Unit) {
                     modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(18.dp)).background(p.glass).padding(12.dp),
                 )
             }
-            GlassCard(strong = true) { Text(answer, color = LifeColors.Text, fontSize = 15.sp) }
+            GlassCard(strong = true) {
+                Text(said?.first ?: stringResource(R.string.assistant_intro), color = LifeColors.Text, fontSize = 15.sp)
+                said?.second?.let { (label, route) ->
+                    Text(
+                        label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).clickable { onOpen(route) }.padding(vertical = 6.dp),
+                    )
+                }
+            }
             suggestions.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { s ->
@@ -130,15 +155,35 @@ fun AssistantScreen(onClose: () -> Unit) {
     }
 }
 
-/** Replies until the real data sources (calls, messages, bills) are wired in. */
-internal fun reply(intent: AssistantIntent, res: Resources): String = when (intent) {
-    AssistantIntent.WhoCalled -> res.getString(R.string.reply_who_called)
-    AssistantIntent.ReadMessages -> res.getString(R.string.reply_messages)
-    is AssistantIntent.CallContact -> res.getString(if (intent.video) R.string.reply_video_call else R.string.reply_call, intent.name)
-    is AssistantIntent.MedicineReminder -> intent.time?.let { res.getString(R.string.reply_reminder_at, MedicineSchedule.format(it)) }
-        ?: res.getString(R.string.reply_reminder_when)
-    AssistantIntent.BillsDue -> res.getString(R.string.reply_bills)
-    AssistantIntent.OpenScan -> res.getString(R.string.reply_scan)
-    AssistantIntent.LastReport -> res.getString(R.string.reply_report)
-    is AssistantIntent.Unknown -> res.getString(R.string.reply_unknown)
+/** The answer in words (the chosen language) and the button that goes with it: (label, route). */
+@Composable
+internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
+    val locale = LocalConfiguration.current.locales[0]
+    val day = { d: LocalDate -> d.format(DateTimeFormatter.ofPattern("d MMM", locale)) }
+    val health = stringResource(R.string.act_open_health) to Tab.Health.route
+    val scan = stringResource(R.string.act_scan) to Routes.Scan
+    return when (this) {
+        AssistantAnswer.WhoCalled -> stringResource(R.string.reply_who_called) to null
+        AssistantAnswer.Messages -> stringResource(R.string.reply_messages) to null
+        AssistantAnswer.Unknown -> stringResource(R.string.reply_unknown) to null
+        AssistantAnswer.OpenScan -> stringResource(R.string.reply_scan) to scan
+        AssistantAnswer.NoBills -> stringResource(R.string.ans_no_bills) to scan
+        is AssistantAnswer.Bills -> {
+            val main = pluralStringResource(R.plurals.ans_bills, count, count, Rupees.full(total), nextTitle, day(nextDue))
+            (if (overdue > 0) main + " " + stringResource(R.string.ans_bills_late, overdue) else main) to (stringResource(R.string.act_open_bills) to Tab.Things.route)
+        }
+        AssistantAnswer.NoMedicines -> stringResource(R.string.ans_no_meds) to health
+        is AssistantAnswer.NextDose -> {
+            val main = if (who.isBlank()) stringResource(R.string.ans_next_dose_plain, medicine, MedicineSchedule.format(time)) else stringResource(R.string.ans_next_dose, medicine, who, MedicineSchedule.format(time))
+            (if (missed > 0) main + " " + stringResource(R.string.ans_missed, missed) else main) to health
+        }
+        is AssistantAnswer.DosesDone -> (if (missed > 0) stringResource(R.string.ans_missed, missed) else stringResource(R.string.ans_doses_done)) to health
+        is AssistantAnswer.AddMedicineAt -> stringResource(R.string.ans_add_med_at, time?.let(MedicineSchedule::format) ?: "") to health
+        AssistantAnswer.NoReports -> stringResource(R.string.reply_report) to scan
+        is AssistantAnswer.Report -> stringResource(R.string.ans_report, title, who, day(date)) to (stringResource(R.string.act_open_report) to Routes.record(id))
+        is AssistantAnswer.NoReading -> stringResource(R.string.ans_no_reading, type.label()) to health
+        is AssistantAnswer.Reading -> stringResource(R.string.ans_reading, type.label(), value, type.unit, who, day(at.toLocalDate())) to (stringResource(R.string.act_open_vitals) to Routes.vitals(memberId, type.name))
+        is AssistantAnswer.ChatWith -> stringResource(if (video) R.string.ans_chat_video else R.string.ans_chat, name) to (stringResource(R.string.act_open_chat) to Routes.chatThread(uid))
+        is AssistantAnswer.NotInChats -> stringResource(R.string.ans_not_in_chats, name) to (stringResource(R.string.act_new_chat) to Routes.ChatNew)
+    }
 }

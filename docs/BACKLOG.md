@@ -83,7 +83,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 ## Phase 7 — AI assistant
 - [x] Offline rule-based command parser (English + Roman Urdu) with tests
 - [x] Assistant screen with suggestions and typed commands
-- [ ] Wire intents to real actions (create reminder, open scan, start call, bills summary, last report)
+- [x] Wire intents to real actions (create reminder, open scan, start call, bills summary, last report)
 - [ ] Offline voice input (speech-to-text, Urdu + English) and spoken replies
 - [ ] Missed calls (READ_CALL_LOG) and message reading (NotificationListenerService) with clear permission screens
 - [ ] "Hey Life" hotword (optional, battery-aware)

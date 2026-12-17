@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 7 — Wire assistant intents to real actions
-- **Status:** starting — caregiver mode done (Health > member > "Missed dose alerts"). Phase 6 (calls) is skipped for now: it needs the chat server online and a TURN server, so it can only be checked once the owner deploys.
+- **Task:** Phase 8 — Notes, voice notes, to-do lists
+- **Status:** starting — assistant answers from real data now (`data/assistant/AssistantBrain.kt`). Previously: — caregiver mode done (Health > member > "Missed dose alerts"). Phase 6 (calls) is skipped for now: it needs the chat server online and a TURN server, so it can only be checked once the owner deploys.
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

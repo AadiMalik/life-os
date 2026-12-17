@@ -134,11 +134,6 @@
     <string name="send">Send</string>
     <string name="reply_who_called">Call history needs phone permission. Turn it on in Settings and I\'ll read out missed calls.</string>
     <string name="reply_messages">Message reading needs notification access. Turn it on in Settings and I\'ll read new messages aloud.</string>
-    <string name="reply_call">Calling %1$s in the app.</string>
-    <string name="reply_video_call">Calling %1$s on video in the app.</string>
-    <string name="reply_reminder_at">OK — a medicine reminder for %1$s. Which medicine?</string>
-    <string name="reply_reminder_when">Which time should I remind you?</string>
-    <string name="reply_bills">No bills saved yet. Scan a bill and I\'ll track its due date.</string>
     <string name="reply_scan">Opening the scanner.</string>
     <string name="reply_report">No reports saved yet. Scan a report to keep it in your record.</string>
     <string name="reply_unknown">Sorry, I didn\'t get that yet. Try one of the suggestions.</string>
@@ -726,4 +721,29 @@
     <string name="caregiver_off">Off</string>
     <string name="caregiver_hint">If a dose is not marked taken within an hour, this person gets a chat message.</string>
     <string name="caregiver_no_contacts">Start a chat with a family member first.</string>
+    <string name="ans_bills_late">Late: %1$d.</string>
+    <string name="ans_no_bills">No unpaid bills. Scan a bill and I\'ll keep its due date.</string>
+    <string name="ans_no_meds">No medicines added yet. Add one in Health.</string>
+    <string name="ans_next_dose">Next: %1$s for %2$s at %3$s.</string>
+    <string name="ans_next_dose_plain">Next: %1$s at %2$s.</string>
+    <string name="ans_missed">Not marked taken yet today: %1$d.</string>
+    <string name="ans_doses_done">All of today\'s doses are done.</string>
+    <string name="ans_add_med_at">Add the medicine in Health and set it for %1$s. You check the name and dose yourself.</string>
+    <string name="ans_report">Last report: %1$s (%2$s), %3$s.</string>
+    <string name="ans_no_reading">No %1$s readings saved yet.</string>
+    <string name="ans_reading">Last %1$s: %2$s %3$s (%4$s), %5$s.</string>
+    <string name="ans_chat">Your chat with %1$s is ready. Calls in the app are coming soon.</string>
+    <string name="ans_chat_video">Your chat with %1$s is ready. Video calls in the app are coming soon; you can start a Google Meet from the chat menu.</string>
+    <string name="ans_not_in_chats">%1$s is not in your Life OS chats yet.</string>
+    <string name="act_open_health">Open Health</string>
+    <string name="act_scan">Scan</string>
+    <string name="act_open_bills">Open bills</string>
+    <string name="act_open_report">Open report</string>
+    <string name="act_open_vitals">See readings</string>
+    <string name="act_open_chat">Open chat</string>
+    <string name="act_new_chat">New chat</string>
+    <plurals name="ans_bills">
+        <item quantity="one">%1$d unpaid bill, %2$s. Due: %3$s on %4$s.</item>
+        <item quantity="other">%1$d unpaid bills, %2$s in total. First due: %3$s on %4$s.</item>
+    </plurals>
 </resources>

@@ -182,7 +182,9 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 })
             }
             composable(Tab.Things.route) {
-                ThingsScreen(container, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) },
+                val want by container.openThingsTab.collectAsStateWithLifecycle()
+                androidx.compose.runtime.LaunchedEffect(want) { if (want != null) container.openThingsTab.value = null }
+                ThingsScreen(container, initialTab = want, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) },
                     onOpenBill = { nav.navigate(Routes.bill(it)) }, onAddBill = { nav.navigate(Routes.billEdit(0)) },
                     onOpenDoc = { nav.navigate(Routes.doc(it)) }, onAddDoc = { nav.navigate(Routes.docEdit(0)) }, onOpenMoney = { nav.navigate(Routes.Money) }, onOpenWorth = { nav.navigate(Routes.Worth) })
             }
@@ -246,7 +248,13 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }) }
             composable(Routes.Backup) { com.lifeos.app.feature.settings.BackupScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }
-            composable(Routes.Assistant) { AssistantScreen(onClose = { nav.popBackStack() }) }
+            composable(Routes.Assistant) {
+                AssistantScreen(container, onClose = { nav.popBackStack() }) { route ->
+                    if (route == Tab.Things.route) container.openThingsTab.value = com.lifeos.app.feature.things.ThingsTab.Bills
+                    nav.popBackStack()
+                    nav.go(route)
+                }
+            }
         }
         if (route !in fullScreen) {
             Box(Modifier.align(Alignment.BottomCenter)) {

@@ -61,6 +61,8 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     /** Lives as long as the app process (chat socket, notifications). */
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     val chatPresence = com.lifeos.app.data.chat.ChatPresence()
+    /** The Things tab to show next time it opens (the assistant's "Open bills"). */
+    val openThingsTab = kotlinx.coroutines.flow.MutableStateFlow<com.lifeos.app.feature.things.ThingsTab?>(null)
     val pushTokens: com.lifeos.app.data.chat.PushTokens by lazy { com.lifeos.app.data.chat.PushTokens(chatApi) }
     val chatNotifier: com.lifeos.app.data.chat.ChatNotifier by lazy { com.lifeos.app.data.chat.ChatNotifier(app, { database }, chatPresence) { lock.enabled } }
     /** A chat to open, from a tapped notification. */

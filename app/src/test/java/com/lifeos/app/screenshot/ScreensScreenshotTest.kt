@@ -324,7 +324,7 @@ class ScreensScreenshotTest {
         shoot("scan_page") { scan(com.lifeos.app.feature.scan.ScanStep.Page(page, text, com.lifeos.app.domain.DocTypes.guess(text.text).type)) }
     }
 
-    @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(onClose = {}) } }
+    @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(container, onClose = {}) } }
 
     @Test fun onboarding() = shoot("onboarding") { Frame(Profession.Homemaker) { ProfileScreen(container) } }
 
