@@ -55,6 +55,11 @@ import com.lifeos.app.core.ui.SectionLabel
 import com.lifeos.app.data.chat.ChatDirectory
 import com.lifeos.app.data.chat.FoundPerson
 import com.lifeos.app.domain.chat.ChatText
+import com.lifeos.app.domain.chat.Invites
+import com.lifeos.app.domain.chat.PhoneContact
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import com.lifeos.app.feature.things.Header
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,11 +70,11 @@ sealed interface FindState {
     data object Idle : FindState
     data object Searching : FindState
     data object BadEmail : FindState
-    data object NotFound : FindState
-    data object NoneInContacts : FindState
+    data class NotFound(val email: String) : FindState
     data object Denied : FindState
     data object NoServer : FindState
-    data class Found(val people: List<FoundPerson>) : FindState
+    /** [people] are on Life OS; [invite] are contacts who are not (yet). */
+    data class Found(val people: List<FoundPerson>, val invite: List<PhoneContact> = emptyList()) : FindState
 }
 
 class NewChatViewModel(private val directory: ChatDirectory) : ViewModel() {
@@ -80,13 +85,13 @@ class NewChatViewModel(private val directory: ChatDirectory) : ViewModel() {
         if (!ChatText.isEmail(email)) { state.value = FindState.BadEmail; return }
         search {
             val found = directory.find(listOf(email))
-            if (found.isEmpty()) FindState.NotFound else { onFound(found.first().uid); FindState.Idle }
+            if (found.isEmpty()) FindState.NotFound(ChatText.normalizeEmail(email)) else { onFound(found.first().uid); FindState.Idle }
         }
     }
 
-    fun findContacts(emails: List<String>) = search {
-        val found = directory.find(emails)
-        if (found.isEmpty()) FindState.NoneInContacts else FindState.Found(found)
+    fun findContacts(contacts: List<PhoneContact>) = search {
+        val found = directory.find(contacts.map { it.email })
+        FindState.Found(found, Invites.notOnLifeOs(contacts, found.map { it.email }))
     }
 
     fun denied() { state.value = FindState.Denied }
@@ -97,13 +102,28 @@ class NewChatViewModel(private val directory: ChatDirectory) : ViewModel() {
     }
 }
 
-/** Every email address in the phone's contacts (read only on the phone). */
-private fun contactEmails(context: Context): List<String> {
-    val out = mutableListOf<String>()
-    context.contentResolver.query(ContactsContract.CommonDataKinds.Email.CONTENT_URI, arrayOf(ContactsContract.CommonDataKinds.Email.ADDRESS), null, null, null)?.use { c ->
-        while (c.moveToNext()) c.getString(0)?.let(out::add)
+/** Every contact with an email address (read only on the phone). */
+private fun contactEmails(context: Context): List<PhoneContact> {
+    val out = mutableListOf<PhoneContact>()
+    val cols = arrayOf(ContactsContract.CommonDataKinds.Email.ADDRESS, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY)
+    context.contentResolver.query(ContactsContract.CommonDataKinds.Email.CONTENT_URI, cols, null, null, null)?.use { c ->
+        while (c.moveToNext()) c.getString(0)?.let { out += PhoneContact(c.getString(1).orEmpty(), it) }
     }
     return out
+}
+
+/** Opens the user's email app (to one person) or the share sheet (to anyone), with the invite text. */
+internal fun invite(context: Context, email: String? = null) {
+    val text = context.getString(R.string.invite_text, Invites.LINK)
+    val intent = if (email != null) {
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + Uri.encode(email)))
+            .putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.invite_subject)).putExtra(Intent.EXTRA_TEXT, text)
+    } else {
+        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), context.getString(R.string.invite))
+    }
+    try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
+        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), context.getString(R.string.invite)))
+    }
 }
 
 @Composable
@@ -133,6 +153,10 @@ fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) 
             Text(stringResource(R.string.chat_new_group), color = p.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.chat_new_group_body), color = LifeColors.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
         }
+        GlassCard(onClick = { invite(context) }) {
+            Text(stringResource(R.string.invite_friends), color = p.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.invite_friends_body), color = LifeColors.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        }
         SectionLabel(stringResource(R.string.chat_by_email))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(email, { email = it }, label = { Text(stringResource(R.string.chat_email_hint)) }, singleLine = true, modifier = Modifier.weight(1f))
@@ -147,12 +171,15 @@ fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) 
             FindState.Idle -> {}
             FindState.Searching -> Msg(stringResource(R.string.chat_searching))
             FindState.BadEmail -> Msg(stringResource(R.string.chat_bad_email), LifeColors.Danger)
-            FindState.NotFound -> Msg(stringResource(R.string.chat_not_found))
-            FindState.NoneInContacts -> Msg(stringResource(R.string.chat_found_none))
+            is FindState.NotFound -> {
+                Msg(stringResource(R.string.chat_not_found))
+                InviteRow(s.email, s.email) { invite(context, s.email) }
+            }
             FindState.Denied -> Msg(stringResource(R.string.chat_contacts_denied))
             FindState.NoServer -> Msg(stringResource(R.string.chat_no_internet), LifeColors.Danger)
             is FindState.Found -> {
-                SectionLabel(stringResource(R.string.chat_on_life_os))
+                if (s.people.isEmpty()) Msg(stringResource(R.string.chat_found_none))
+                else SectionLabel(stringResource(R.string.chat_on_life_os))
                 s.people.forEach { f ->
                     GlassCard(onClick = { onOpen(f.uid) }, radius = 18.dp) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,6 +191,10 @@ fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) 
                             }
                         }
                     }
+                }
+                if (s.invite.isNotEmpty()) {
+                    SectionLabel(stringResource(R.string.invite_not_on))
+                    s.invite.forEach { c -> InviteRow(c.name, c.email) { invite(context, c.email) } }
                 }
             }
         }
@@ -226,5 +257,24 @@ fun NewGroupScreen(container: AppContainer, onBack: () -> Unit, onCreated: (Stri
                 .clickable { vm.create(name, picked.toSet(), onCreated) },
             contentAlignment = Alignment.Center,
         ) { Text(stringResource(R.string.chat_create_group), color = Color(0xFF071018), fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun InviteRow(name: String, email: String, onInvite: () -> Unit) {
+    val p = LocalProfession.current
+    GlassCard(radius = 18.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(email, name, 40)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, color = LifeColors.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                if (name != email) Text(email, color = LifeColors.TextMuted, fontSize = 12.sp, maxLines = 1)
+            }
+            Text(
+                stringResource(R.string.invite), color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onInvite).padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+        }
     }
 }

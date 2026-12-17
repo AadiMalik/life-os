@@ -709,4 +709,10 @@
     <string name="restore_too_new">یہ بیک اپ نئے لائف او ایس کا ہے۔ پہلے ایپ اپ ڈیٹ کریں۔</string>
     <string name="restore_failed">واپس نہیں لا سکا۔ کچھ نہیں بدلا۔</string>
     <string name="backup_chat_note">چیٹس بھی واپس آتی ہیں، مگر ان کی انکرپشن کلیدیں نہیں: جن سے آپ بات کرتے ہیں انہیں نظر آئے گا کہ آپ کی سیکیورٹی کلید بدل گئی۔</string>
+    <string name="invite">دعوت</string>
+    <string name="invite_friends">دوستوں کو لائف او ایس کی دعوت دیں</string>
+    <string name="invite_friends_body">مفت ڈاؤن لوڈ لنک واٹس ایپ، ایس ایم ایس یا ای میل سے بھیجیں۔</string>
+    <string name="invite_not_on">ابھی لائف او ایس پر نہیں</string>
+    <string name="invite_subject">لائف او ایس پر میرے ساتھ آئیں</string>
+    <string name="invite_text">السلام علیکم! میں دوا کی یاد دہانی، دستاویزات اور پرائیویٹ چیٹ کے لیے لائف او ایس استعمال کرتا/کرتی ہوں۔ یہ مفت ہے اور آف لائن چلتی ہے: %1$s</string>
 </resources>

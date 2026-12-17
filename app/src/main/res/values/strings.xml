@@ -710,4 +710,10 @@
     <string name="restore_too_new">This backup is from a newer Life OS. Update the app first.</string>
     <string name="restore_failed">Could not restore. Nothing was changed.</string>
     <string name="backup_chat_note">Chats come back too. Their encryption keys do not: people you chat with will see that your security key changed.</string>
+    <string name="invite">Invite</string>
+    <string name="invite_friends">Invite friends to Life OS</string>
+    <string name="invite_friends_body">Send the free download link by WhatsApp, SMS or email.</string>
+    <string name="invite_not_on">Not on Life OS yet</string>
+    <string name="invite_subject">Join me on Life OS</string>
+    <string name="invite_text">Assalam o Alaikum! I use Life OS for medicine reminders, documents and private chat. It is free and works offline: %1$s</string>
 </resources>

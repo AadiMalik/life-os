@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — Invite contacts who are not on Life OS
-- **Status:** starting — backup / restore done (Settings > Backup, `data/backup/Backup.kt`).
+- **Task:** Phase 5 — Optional "Open in WhatsApp / Meet" buttons
+- **Status:** starting — invites done (New chat screen, `domain/chat/Invites.kt`).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
