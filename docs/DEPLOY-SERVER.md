@@ -52,6 +52,20 @@ connects, fetches the encrypted message and shows the notification itself.
 3. In `.env` add `FCM_SERVICE_ACCOUNT_FILE=/secrets/fcm.json` and run `docker compose up -d`.
    The log no longer says "FCM_SERVICE_ACCOUNT_FILE not set".
 
+## Calls through difficult networks (optional, free)
+
+Calls connect phone-to-phone. Most of the time free public STUN is enough. Some mobile
+networks block that; then a TURN relay on the same VPS carries the call (still end-to-end
+encrypted by WebRTC — the relay cannot hear or see it).
+
+1. Open in the VPS firewall: `3478/udp`, `3478/tcp`, `49160-49200/udp`.
+2. In `.env`: `TURN_SECRET=` (run `openssl rand -hex 32`) and
+   `TURN_URLS=turn:chat.example.com:3478?transport=udp,turn:chat.example.com:3478?transport=tcp`.
+3. `docker compose --profile calls up -d --build`
+
+The chat server hands phones credentials that expire after 12 hours; nothing is stored.
+About 40 relay ports allow ~20 calls at once on a small VPS, which is plenty to start.
+
 ## Point the app at it
 
 The address is built into the app. In GitHub: repository **Settings > Secrets and variables >

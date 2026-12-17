@@ -6,9 +6,10 @@ import { MediaFiles } from './media.ts';
 import type { Pusher } from './push.ts';
 import { DAY_MS, Store, type Envelope, type OneTimeKey } from './store.ts';
 import { randomUUID } from 'node:crypto';
+import { iceServers, type TurnConfig } from './turn.ts';
 import { BODY_LEN, isB64, isClientId, isHash, isKeyId, isUid, KEY_LEN, SIG_LEN } from './validate.ts';
 
-export type AppOptions = { store: Store; verify: Verifier; media: MediaFiles; push?: Pusher; now?: () => number; log?: (msg: string) => void };
+export type AppOptions = { store: Store; verify: Verifier; media: MediaFiles; push?: Pusher; turn?: TurnConfig; now?: () => number; log?: (msg: string) => void };
 
 /** One encrypted photo, video, voice note or file. */
 export const MAX_MEDIA = 25 * 1024 * 1024;
@@ -99,6 +100,8 @@ export function createApp(opts: AppOptions): App {
       const u = store.user(me.uid)!;
       return { uid: u.uid, name: u.name, discoverable: u.emailHash !== null, oneTimePreKeys: store.oneTimeCount(me.uid) };
     }
+    // Where calls find each other: public STUN, plus short-lived TURN credentials when coturn is set up.
+    if (path === '/v1/turn' && method === 'GET') return iceServers(me.uid, now(), opts.turn);
     if (path === '/v1/push' && method === 'PUT') {
       const b = await json(req);
       if (typeof b.token !== 'string' || !PUSH_TOKEN.test(b.token)) throw new HttpError(400, 'token: an FCM registration token');
