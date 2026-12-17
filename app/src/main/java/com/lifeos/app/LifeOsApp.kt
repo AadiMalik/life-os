@@ -31,7 +31,27 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val prefs: UserPrefs by lazy { UserPrefs(app) }
     val auth: AuthRepository by lazy { AuthRepository(app) }
     val lock: LockStore by lazy { LockStore(app) }
-    val serverData: ServerAccountData by lazy { com.lifeos.app.data.account.ChatServerAccountData.forBuild(com.lifeos.app.BuildConfig.CHAT_SERVER) { auth.idToken() } }
+    /** Chat goes through our own server when this build names one, otherwise through Firebase Firestore. */
+    val useChatServer: Boolean get() = BuildConfig.CHAT_SERVER.isNotBlank()
+    /** Firestore without a disk cache (messages are stored, encrypted, in our own database). null without Firebase. */
+    val firestore: com.google.firebase.firestore.FirebaseFirestore? by lazy {
+        if (!auth.isConfigured) null else runCatching {
+            com.google.firebase.firestore.FirebaseFirestore.getInstance().also {
+                it.firestoreSettings = com.google.firebase.firestore.FirebaseFirestoreSettings.Builder()
+                    .setLocalCacheSettings(com.google.firebase.firestore.MemoryCacheSettings.newBuilder().build()).build()
+            }
+        }.getOrNull()
+    }
+    val firestoreChat: com.lifeos.app.data.chat.FirestoreChatApi by lazy { com.lifeos.app.data.chat.FirestoreChatApi({ firestore ?: error("Firebase is not set up") }, { auth.uid() }) }
+    val serverData: ServerAccountData by lazy {
+        when {
+            useChatServer -> com.lifeos.app.data.account.ChatServerAccountData.forBuild(BuildConfig.CHAT_SERVER) { auth.idToken() }
+            firestore == null -> com.lifeos.app.data.account.NoServerYet
+            else -> object : ServerAccountData {
+                override suspend fun deleteAll() = runCatching { firestoreChat.deleteAll(auth.current()?.email) }
+            }
+        }
+    }
     /** Record files are encrypted exactly when the database is. */
     private val recordKey: SecretKey? by lazy {
         if (databaseEncrypted) RecordFiles.keyFromPassphrase(DatabaseKey.passphrase(app)) else null
@@ -51,14 +71,17 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val documentReminders: com.lifeos.app.data.reminders.DocumentReminders by lazy { com.lifeos.app.data.reminders.DocumentReminders(app) { database } }
     /** Chat (phase 5): one HTTP client, the encryption engine and the socket to the chat server. */
     val http: okhttp3.OkHttpClient by lazy { okhttp3.OkHttpClient.Builder().pingInterval(java.time.Duration.ofSeconds(30)).build() }
-    val chatApi: com.lifeos.app.data.chat.HttpChatApi by lazy { com.lifeos.app.data.chat.HttpChatApi(BuildConfig.CHAT_SERVER, { auth.idToken() }, http) }
+    val chatApi: com.lifeos.app.data.chat.ChatBackend by lazy {
+        if (useChatServer) com.lifeos.app.data.chat.HttpChatApi(BuildConfig.CHAT_SERVER, { auth.idToken() }, http) else firestoreChat
+    }
     val chatEngine: com.lifeos.app.data.chat.ChatEngine by lazy { com.lifeos.app.data.chat.ChatEngine(database, chatApi, chatFiles, { auth.uid() }) }
     /** Photos, voice notes and files from chat, sealed with the same key as medical records. */
     val noteFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "notes"), 64L * 1024 * 1024) { recordKey } }
     val notes: com.lifeos.app.data.notes.NoteStore by lazy { com.lifeos.app.data.notes.NoteStore({ database }, noteFiles) }
     val chatFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "chat"), com.lifeos.app.data.chat.ChatEngine.MAX_MEDIA_BYTES) { recordKey } }
-    val chat: com.lifeos.app.data.chat.ChatConnection by lazy {
-        com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, appScope) { pushTokens.sync() }
+    val chat: com.lifeos.app.data.chat.ChatLine by lazy {
+        if (useChatServer) com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, appScope) { pushTokens.sync() }
+        else com.lifeos.app.data.chat.FirestoreChatConnection({ firestore }, firestoreChat, { auth.current() }, chatEngine, appScope)
     }
     /** Lives as long as the app process (chat socket, notifications). */
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
@@ -131,5 +154,7 @@ class LifeOsApp : Application() {
         container.appScope.launch { container.chatEngine.incoming.collect { container.chatNotifier.onIncoming(it) } }
         com.lifeos.app.data.call.CallNotices.createChannels(this)
         container.calls // listens for incoming calls from now on
+        // No server push without our own server: check the inbox now and then while the app is closed.
+        if (!container.useChatServer && container.auth.isConfigured) runCatching { com.lifeos.app.data.chat.ChatCheckWorker.schedule(this) }
     }
 }

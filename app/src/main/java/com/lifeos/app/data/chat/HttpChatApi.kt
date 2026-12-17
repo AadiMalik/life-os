@@ -21,7 +21,7 @@ class HttpChatApi(
     private val baseUrl: String,
     private val token: suspend () -> String?,
     private val http: OkHttpClient,
-) : ChatApi, ChatPeople {
+) : ChatBackend {
     private val json = "application/json; charset=utf-8".toMediaType()
 
     private suspend fun call(method: String, path: String, body: JSONObject? = null): JSONObject? {
@@ -43,7 +43,7 @@ class HttpChatApi(
     suspend fun me(): JSONObject = call("GET", "/v1/me")!!
 
     /** STUN / TURN for a call (server/src/turn.ts). */
-    suspend fun iceServers(): List<com.lifeos.app.data.call.IceServer> {
+    override suspend fun iceServers(): List<com.lifeos.app.data.call.IceServer> {
         val arr = call("GET", "/v1/turn")?.optJSONArray("iceServers") ?: return PUBLIC_STUN
         return (0 until arr.length()).map { i ->
             val o = arr.getJSONObject(i)
@@ -56,7 +56,7 @@ class HttpChatApi(
         val PUBLIC_STUN = listOf(com.lifeos.app.data.call.IceServer(listOf("stun:stun.l.google.com:19302")))
     }
 
-    suspend fun setPushToken(token: String) { call("PUT", "/v1/push", JSONObject().put("token", token)) }
+    override suspend fun setPushToken(token: String) { call("PUT", "/v1/push", JSONObject().put("token", token)) }
 
     suspend fun setName(name: String) { call("PUT", "/v1/profile", JSONObject().put("name", name)) }
 

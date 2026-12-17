@@ -1,0 +1,73 @@
+rules_version = '2';
+// Life OS chat over Firestore (docs/CHAT-FIREBASE.md). Every message body and file is
+// end-to-end encrypted on the phone before it is written; these rules decide only who may
+// put or take which sealed bytes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function b64(v, max) { return v is string && v.size() <= max; }
+
+    // Name and public keys. Anyone signed in may read one user (no listing); only the owner writes.
+    match /users/{uid} {
+      allow get: if signedIn();
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['name', 'seenAt', 'registrationId', 'identityKey', 'signedPreKey', 'keysAt'])
+        && (!('name' in request.resource.data) || b64(request.resource.data.name, 80))
+        && (!('identityKey' in request.resource.data) || b64(request.resource.data.identityKey, 100));
+      allow delete: if isMe(uid);
+
+      // One-time prekeys: the owner adds them; whoever starts a chat takes (deletes) one.
+      match /otk/{keyId} {
+        allow create, update: if isMe(uid) && request.resource.data.keys().hasOnly(['key']) && b64(request.resource.data.key, 100);
+        allow list: if isMe(uid) || (signedIn() && request.query.limit <= 1);
+        allow get, delete: if signedIn();
+      }
+    }
+
+    // Finding friends by email: the id is sha256 of the lower-case email. Only the owner of a
+    // verified email may claim its entry; nobody can list the directory.
+    match /directory/{hash} {
+      allow get: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.token.email_verified == true
+        && hash == hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+        && request.resource.data.keys().hasOnly(['uid', 'name'])
+        && request.resource.data.uid == request.auth.uid
+        && b64(request.resource.data.name, 80);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Sealed messages waiting for {uid}. Only {uid} reads and deletes them; a sender writes
+    // under their own uid, only to people who use Life OS chat.
+    match /inbox/{uid}/msgs/{id} {
+      function okMessage() {
+        return request.resource.data.keys().hasOnly(['from', 'body', 'at', 'expireAt'])
+          && request.resource.data.from == request.auth.uid
+          && b64(request.resource.data.body, 100000)
+          && exists(/databases/$(database)/documents/users/$(uid));
+      }
+      allow read, delete: if isMe(uid);
+      allow create: if signedIn() && okMessage();
+      allow update: if signedIn() && resource.data.from == request.auth.uid && okMessage();
+    }
+
+    // Sealed files in parts. The id is random; only its owner may delete it.
+    match /media/{id} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.owner == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['owner', 'parts', 'size', 'expireAt']);
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+
+      match /parts/{n} {
+        allow get: if signedIn();
+        allow list: if signedIn() && resource.data.owner == request.auth.uid;
+        allow create: if signedIn() && request.resource.data.owner == request.auth.uid
+          && request.resource.data.keys().hasOnly(['owner', 'data', 'expireAt'])
+          && request.resource.data.data is bytes && request.resource.data.data.size() <= 950000;
+        allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+      }
+    }
+  }
+}

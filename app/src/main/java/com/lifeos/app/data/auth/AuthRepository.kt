@@ -37,6 +37,9 @@ class AuthRepository(private val context: Context) {
     /** The signed-in user's id, or null. */
     fun uid(): String? = auth?.currentUser?.uid
 
+    /** The signed-in user now, or null. */
+    fun current(): AuthUser? = auth?.currentUser?.toUser()
+
     /** False until app/google-services.json is added to the project. */
     val isConfigured: Boolean get() = auth != null
 

@@ -4,11 +4,11 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** chat over Firebase Firestore (owner chose it on 2026-12-17: no VPS server)
-- **Status:** in progress — assistant upgrade is done and pushed; Firestore transport not started
+- **Task:** none in progress. Chat over Firebase Firestore is done (owner must switch on Firestore, see below)
+- **Status:** waiting for the owner: Firestore setup and testing chat on two phones; owner may send design issues seen in build 82 (screenshots asked for)
 - **Branch with unfinished work:** none
-- **Files being changed:** app/src/main/java/com/lifeos/app/data/chat/* (new FirestoreChatApi), firestore.rules, docs/SETUP-FIREBASE.md
-- **Next step:** write a Firestore implementation of the chat API (keys, directory by email hash, inbox with listener, delete as ack, media in chunks, call signals as messages); use it when `LIFEOS_CHAT_SERVER` is empty; owner enables Firestore and pastes `firestore.rules`.
+- **Files being changed:** —
+- **Next step:** fix design issues the owner reports; check chat once Firestore is on
 - **Last updated:** 2026-12-17 (session 3)
 
 ## How to resume
@@ -20,6 +20,7 @@ Update it when you start a task, after each meaningful step, and before you end.
 3. Otherwise take the next unticked item in `docs/BACKLOG.md`.
 
 ## Owner actions waiting
+- **Chat:** switch on Firestore in Firebase project chat-box-d33c0 and paste `firestore.rules` (5 minutes, steps in `docs/CHAT-FIREBASE.md`). No server needed any more.
 - Calls: optional TURN relay on the server (`docker compose --profile calls up -d`, see docs/DEPLOY-SERVER.md); then try a voice and a video call between two phones.
 - Make a release key and add the four `RELEASE_*` secrets on GitHub (`docs/RELEASE.md`); then add the release SHA-1 to Firebase.
 - Fill the Play Console from `docs/PLAY-LISTING.md` (privacy policy: `docs/PRIVACY.md`).

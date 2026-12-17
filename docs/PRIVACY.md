@@ -75,6 +75,12 @@ policy: https://policies.google.com/privacy
 The server cannot read your messages or files. Push notifications carry no message
 content, only "something new is waiting".
 
+When this build has no chat server of its own, the same things (without the push token)
+are kept in **Google Firebase Firestore** instead, under the rules in `firestore.rules`:
+only sealed messages and files, public keys, your display name and the hash of your
+verified email. Messages are deleted as soon as your phone has stored them, and anything
+undelivered after 7 days. Google's privacy policy applies to Firebase.
+
 **Calls.** Voice and video calls go directly between the two phones, encrypted by WebRTC
 (DTLS-SRTP). The call setup is sent as an end-to-end encrypted chat message. To find a
 route between phones, the app asks a public STUN server (Google's) for its own internet

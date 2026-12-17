@@ -106,7 +106,7 @@ class ChatNotifier(
 }
 
 /** Sends this phone's FCM token to the chat server (once per app run, and when it changes). */
-class PushTokens(private val api: HttpChatApi) {
+class PushTokens(private val api: ChatBackend) {
     @Volatile private var sent: String? = null
 
     suspend fun sync(fresh: String? = null) {

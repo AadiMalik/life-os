@@ -32,11 +32,11 @@ class ChatConnection(
     private val scope: CoroutineScope,
     /** Runs each time the server says ready (e.g. sending this phone's push token). */
     private val onReady: suspend () -> Unit = {},
-) {
+) : ChatLine {
     /** When the socket last brought something in; [fetchNow] waits until it goes quiet. */
     @Volatile private var lastActivity = 0L
     private val _state = MutableStateFlow(if (baseUrl.isBlank()) ChatLink.NotSetUp else ChatLink.Offline)
-    val state: StateFlow<ChatLink> = _state
+    override val state: StateFlow<ChatLink> = _state
 
     private var socket: WebSocket? = null
     private var wanted = false
@@ -51,21 +51,21 @@ class ChatConnection(
     }
 
     /** Connect (app came to the foreground, or the user signed in). */
-    fun start() {
+    override fun start() {
         if (baseUrl.isBlank()) return
         wanted = true
         if (socket == null) connect()
     }
 
     /** True while a call rings or is on: the app going to the background must not drop the line. */
-    @Volatile var holdOpen = false
+    @Volatile override var holdOpen = false
         set(v) { field = v; if (v) start() }
 
     /** Sends a call signal now (not queued). */
-    suspend fun sendSignal(peer: String, signal: com.lifeos.app.domain.chat.CallSignal): Boolean = engine.sendSignal(peer, signal, out)
+    override suspend fun sendSignal(peer: String, signal: com.lifeos.app.domain.chat.CallSignal): Boolean = engine.sendSignal(peer, signal, out)
 
     /** Disconnect (app went to the background). */
-    fun stop() {
+    override fun stop() {
         if (holdOpen) return
         wanted = false
         retryJob?.cancel()
@@ -78,7 +78,7 @@ class ChatConnection(
      * For a push wake-up while the app is closed: connect, wait until the waiting messages have
      * come in (the socket is quiet for 2 seconds) or [timeoutMs] passes. The caller disconnects.
      */
-    suspend fun fetchNow(timeoutMs: Long = 20_000) {
+    override suspend fun fetchNow(timeoutMs: Long) {
         if (baseUrl.isBlank()) return
         start()
         kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
@@ -89,7 +89,7 @@ class ChatConnection(
     }
 
     /** Something was queued: send it now if connected. */
-    fun kick() { if (_state.value == ChatLink.Online) scope.launch { engine.flush(out) } }
+    override fun kick() { if (_state.value == ChatLink.Online) scope.launch { engine.flush(out) } }
 
     private fun connect() {
         retryJob?.cancel()
