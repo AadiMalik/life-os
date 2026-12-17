@@ -720,4 +720,9 @@
     <string name="chat_no_number">آپ کے کانٹیکٹس میں ان کا فون نمبر نہیں ملا۔</string>
     <string name="chat_no_link_app">اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔</string>
     <string name="chat_resend_asked">کچھ پیغامات کھل نہیں سکے، اس لیے نیا محفوظ سیشن شروع کیا گیا اور انہیں دوبارہ بھیجنے کا کہا گیا۔</string>
+    <string name="caregiver_message">⏰ لائف او ایس: %1$s نے ابھی تک %2$s (%3$s) لینے کا نشان نہیں لگایا۔</string>
+    <string name="caregiver">چھوٹی خوراک کی اطلاع</string>
+    <string name="caregiver_off">بند</string>
+    <string name="caregiver_hint">اگر ایک گھنٹے میں خوراک لینے کا نشان نہ لگے تو اس شخص کو چیٹ پیغام جائے گا۔</string>
+    <string name="caregiver_no_contacts">پہلے خاندان کے کسی فرد سے چیٹ شروع کریں۔</string>
 </resources>

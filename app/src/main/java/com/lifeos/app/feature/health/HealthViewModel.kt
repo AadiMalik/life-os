@@ -103,6 +103,16 @@ class HealthViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    /** People this user chats with one-to-one: who can be told about missed doses. */
+    val chatContacts: StateFlow<List<com.lifeos.app.data.db.ChatContact>> =
+        container.database.chatDao().observeContacts().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Caregiver mode: [uid] gets a chat message when this member's dose is missed; null turns it off. */
+    fun setCaregiver(member: FamilyMember, uid: String?) = viewModelScope.launch {
+        family.setCaregiver(member.id, uid)
+        container.reminders.rescheduleAll()
+    }
+
     /** Stopping keeps the medicine and its history; it can be started again. */
     fun setActive(medicine: Medicine, active: Boolean) = viewModelScope.launch { meds.setActive(medicine.id, active) }
 

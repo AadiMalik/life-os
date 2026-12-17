@@ -37,7 +37,15 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
         if (databaseEncrypted) RecordFiles.keyFromPassphrase(DatabaseKey.passphrase(app)) else null
     }
     val recordFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "records")) { recordKey } }
-    val reminders: DoseReminders by lazy { DoseReminders(app) { database } }
+    val reminders: DoseReminders by lazy {
+        DoseReminders(app) { database }.also { r ->
+            r.sendMissedDose = { to, text, id ->
+                chatEngine.sendText(to, text, id)
+                // The app is usually closed when this runs: connect for a moment to send it (it stays queued if offline).
+                if (chatPresence.foreground) chat.kick() else { chat.fetchNow(8_000); chat.stop() }
+            }
+        }
+    }
     val appointmentReminders: AppointmentReminders by lazy { AppointmentReminders(app) { database } }
     val billReminders: com.lifeos.app.data.reminders.BillReminders by lazy { com.lifeos.app.data.reminders.BillReminders(app) { database } }
     val documentReminders: com.lifeos.app.data.reminders.DocumentReminders by lazy { com.lifeos.app.data.reminders.DocumentReminders(app) { database } }

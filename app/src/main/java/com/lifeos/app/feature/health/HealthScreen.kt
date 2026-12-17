@@ -177,12 +177,14 @@ fun HealthScreen(
         state.selected?.let { m ->
             val ctx = LocalContext.current
             val failed = stringResource(R.string.share_history_failed)
+            val contacts by vm.chatContacts.collectAsStateWithLifecycle()
             MemberCard(m, onEdit = { editingMember = m }, onShare = {
                 vm.exportHistory(m.id) { file ->
                     if (file == null) android.widget.Toast.makeText(ctx, failed, android.widget.Toast.LENGTH_SHORT).show()
                     else ctx.startActivity(vm.shareIntent(file))
                 }
             })
+            CaregiverCard(m, contacts) { vm.setCaregiver(m, it) }
         }
 
         state.selected?.let { m ->
@@ -464,5 +466,26 @@ private fun VaccinesCard(birth: LocalDate?, doses: List<VaccineDose>, onOpen: ()
             )
         }
         Text(stringResource(R.string.see_all), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+    }
+}
+
+/** Caregiver mode: who is told over chat when this member's dose is not taken within an hour. */
+@Composable
+private fun CaregiverCard(m: FamilyMember, contacts: List<com.lifeos.app.data.db.ChatContact>, onPick: (String?) -> Unit) {
+    val p = LocalProfession.current
+    var open by remember { mutableStateOf(false) }
+    val current = m.caregiver?.let { uid -> contacts.firstOrNull { it.uid == uid }?.name ?: uid }
+    GlassCard(onClick = { open = true }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.caregiver), color = LifeColors.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text(current ?: stringResource(R.string.caregiver_off), color = if (current != null) p.accent else LifeColors.TextMuted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Text(stringResource(R.string.caregiver_hint), color = LifeColors.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        androidx.compose.material3.DropdownMenu(open, { open = false }) {
+            val people = contacts.filter { it.name != it.uid }
+            if (people.isEmpty()) Text(stringResource(R.string.caregiver_no_contacts), color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            people.forEach { c -> androidx.compose.material3.DropdownMenuItem(text = { Text(c.name) }, onClick = { open = false; onPick(c.uid) }) }
+            androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.caregiver_off)) }, onClick = { open = false; onPick(null) })
+        }
     }
 }

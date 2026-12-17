@@ -48,6 +48,35 @@ class DoseRemindersTest {
 
     @After fun tearDown() = db.close()
 
+    @Test fun caregiverIsToldOnceWhenADoseIsMissed() = runBlocking {
+        val sent = mutableListOf<Triple<String, String, String>>()
+        reminders.sendMissedDose = { to, text, id -> sent += Triple(to, text, id) }
+        val ammi = db.medicineDao().get(medId)!!.memberId
+        val t = LocalTime.of(8, 0)
+        val day = LocalDate.of(2026, 12, 17)
+
+        // Off by default: the alarm sets no check and nothing is sent.
+        reminders.ring(medId, t, today)
+        assertTrue(alarms.scheduledAlarms.none { it.operation?.let { op -> shadowOf(op).savedIntent.action } == DoseReminders.ACTION_CHECK })
+        reminders.checkMissed(medId, t, day, day.atTime(9, 0))
+        assertTrue(sent.isEmpty())
+
+        db.familyDao().setCaregiver(ammi, "u-bilal")
+        reminders.ring(medId, t, today)
+        assertTrue(alarms.scheduledAlarms.any { it.operation?.let { op -> shadowOf(op).savedIntent.action } == DoseReminders.ACTION_CHECK })
+        reminders.checkMissed(medId, t, day, day.atTime(9, 0))
+        val (to, text, id) = sent.single()
+        assertEquals("u-bilal", to)
+        assertTrue(text, text.contains("Ammi") && text.contains("Metformin 500 mg") && text.contains("8:00 AM"))
+        assertEquals("missed-$medId-20261217-0800", id)
+
+        // Taken (even late) or far too old: nothing more.
+        reminders.takeDose(medId, LocalTime.of(20, 0), day)
+        reminders.checkMissed(medId, LocalTime.of(20, 0), day, day.atTime(21, 0))
+        reminders.checkMissed(medId, t, day, day.plusDays(1).atTime(9, 0))
+        assertEquals(1, sent.size)
+    }
+
     @Test fun oneAlarmPerDoseTime() = runBlocking {
         reminders.rescheduleAll()
         assertEquals(2, alarms.scheduledAlarms.size)

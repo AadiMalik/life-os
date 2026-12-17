@@ -18,6 +18,9 @@ interface FamilyDao {
     @Query("SELECT * FROM family_members WHERE id = :id")
     suspend fun get(id: Long): FamilyMember?
 
+    @Query("UPDATE family_members SET caregiver = :uid WHERE id = :id")
+    suspend fun setCaregiver(id: Long, uid: String?)
+
     @Insert
     suspend fun insert(member: FamilyMember): Long
 

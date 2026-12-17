@@ -70,7 +70,7 @@ class DatabaseMigrationTest {
             db.chatDao().saveContact(com.lifeos.app.data.db.ChatContact("u1", "Bilal", null, 0))
             db.moneyDao().insert(com.lifeos.app.data.db.MoneyEntry(income = false, amount = 1200, category = "Grocery", date = "2026-12-10", addedAtMillis = 0))
         }
-        assertEquals(14, db.openHelper.readableDatabase.version)
+        assertEquals(15, db.openHelper.readableDatabase.version)
         db.close()
     }
 }

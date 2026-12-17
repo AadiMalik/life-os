@@ -721,4 +721,9 @@
     <string name="chat_no_number">No phone number for them in your contacts.</string>
     <string name="chat_no_link_app">No app on this phone can open it.</string>
     <string name="chat_resend_asked">Some messages could not be opened, so a new secure session was started and they were asked to send them again.</string>
+    <string name="caregiver_message">⏰ Life OS: %1$s has not marked %2$s (%3$s) as taken yet.</string>
+    <string name="caregiver">Missed dose alerts</string>
+    <string name="caregiver_off">Off</string>
+    <string name="caregiver_hint">If a dose is not marked taken within an hour, this person gets a chat message.</string>
+    <string name="caregiver_no_contacts">Start a chat with a family member first.</string>
 </resources>

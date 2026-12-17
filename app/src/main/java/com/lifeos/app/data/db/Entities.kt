@@ -18,6 +18,8 @@ data class FamilyMember(
     val isSelf: Boolean = false,
     /** ISO date; lets the app show a child's vaccination schedule. Added in database version 5. */
     val birthDate: String? = null,
+    /** Chat id of the family member told over chat when a dose is missed (caregiver mode); null = off. Added in version 15. */
+    val caregiver: String? = null,
 )
 
 /**

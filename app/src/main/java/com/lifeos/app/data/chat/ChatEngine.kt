@@ -127,8 +127,9 @@ class ChatEngine(
     }
 
     /** Saves the message as Queued; [flush] sends it when connected. */
-    suspend fun sendText(peer: String, text: String): ChatMessage {
-        val m = ChatMessage(clientId = newId(), peer = peer, fromMe = true, text = text.trim().take(ChatPayload.MAX_TEXT), status = MessageStatus.Queued.name, atMillis = now())
+    /** Queues a text; a fixed [id] makes sending the same thing twice a no-op. */
+    suspend fun sendText(peer: String, text: String, id: String = newId()): ChatMessage {
+        val m = ChatMessage(clientId = id, peer = peer, fromMe = true, text = text.trim().take(ChatPayload.MAX_TEXT), status = MessageStatus.Queued.name, atMillis = now())
         return queue(m)
     }
 

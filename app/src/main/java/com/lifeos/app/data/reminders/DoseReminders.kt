@@ -23,6 +23,7 @@ import com.lifeos.app.data.db.Medicine
 import com.lifeos.app.domain.RefillAlert
 import androidx.room.withTransaction
 import com.lifeos.app.domain.AlarmSlot
+import com.lifeos.app.domain.CaregiverAlert
 import com.lifeos.app.domain.DoseAlarmPlan
 import com.lifeos.app.domain.MedicineSchedule
 import java.time.LocalDate
@@ -44,6 +45,9 @@ class DoseReminders(
     private val alarms = context.getSystemService(AlarmManager::class.java)
     private val store = context.getSharedPreferences("dose_alarms", Context.MODE_PRIVATE)
     private val notifications = NotificationManagerCompat.from(context)
+
+    /** Caregiver mode: sends a chat message (to, text, fixed id). Set by the app container. */
+    var sendMissedDose: (suspend (to: String, text: String, id: String) -> Unit)? = null
 
     /** Strings in the language chosen in Settings, not only the phone's. */
     private val text: Context get() = LanguageStore.wrap(context)
@@ -80,8 +84,9 @@ class DoseReminders(
             val med = db().medicineDao().get(medicineId) ?: return
             if (!med.active || MedicineSchedule.parseTimes(med.times).none { it == time }) return
             if (db().medicineDao().logsForDate(date.toString()).any { it.medicineId == medicineId && it.time == time.toString() }) return
-            if (!canNotify()) return
             val member = db().familyDao().get(med.memberId)
+            if (member?.caregiver != null) setCheck(medicineId, time, date)
+            if (!canNotify()) return
             val code = DoseAlarmPlan.requestCode(medicineId, time)
             val title = text.getString(R.string.dose_notif_title, member?.name ?: "", "${med.name} ${med.dose}".trim())
             val body = listOf(text.getString(R.string.dose_notif_body, MedicineSchedule.format(time)), med.instructions)
@@ -108,6 +113,26 @@ class DoseReminders(
         } finally {
             rescheduleAll()
         }
+    }
+
+    private fun setCheck(medicineId: Long, time: LocalTime, date: LocalDate, now: LocalDateTime = LocalDateTime.now()) {
+        val at = CaregiverAlert.checkAt(date, time, now).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        // Same request code as the dose alarm, but another action, so it is a separate alarm.
+        val pi = pending(DoseAlarmPlan.requestCode(medicineId, time), intent(ACTION_CHECK, medicineId, time, date))
+        if (canRingExactly()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+    }
+
+    /** An hour after a dose: if it is still not taken, tell the member's caregiver over chat (once). */
+    suspend fun checkMissed(medicineId: Long, time: LocalTime, date: LocalDate, now: LocalDateTime = LocalDateTime.now()) {
+        val med = db().medicineDao().get(medicineId) ?: return
+        if (!med.active || MedicineSchedule.parseTimes(med.times).none { it == time }) return
+        if (db().medicineDao().logsForDate(date.toString()).any { it.medicineId == medicineId && it.time == time.toString() }) return
+        if (CaregiverAlert.tooLate(date, time, now)) return
+        val member = db().familyDao().get(med.memberId) ?: return
+        val to = member.caregiver ?: return
+        val what = "${med.name} ${med.dose}".trim()
+        sendMissedDose?.invoke(to, text.getString(R.string.caregiver_message, member.name, what, MedicineSchedule.format(time)), CaregiverAlert.messageId(medicineId, date, time))
     }
 
     private suspend fun speak(who: String?, medicine: String) {
@@ -208,6 +233,7 @@ class DoseReminders(
         const val ACTION_RING = "com.lifeos.app.DOSE_RING"
         const val ACTION_TAKEN = "com.lifeos.app.DOSE_TAKEN"
         const val ACTION_SNOOZE = "com.lifeos.app.DOSE_SNOOZE"
+        const val ACTION_CHECK = "com.lifeos.app.DOSE_CHECK"
         const val EXTRA_MEDICINE = "medicine"
         const val EXTRA_TIME = "time"
         const val EXTRA_DATE = "date"
