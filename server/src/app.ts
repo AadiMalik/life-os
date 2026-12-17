@@ -3,11 +3,12 @@ import { WebSocketServer, WebSocket, type RawData } from 'ws';
 import { bearer, type Identity, type Verifier } from './auth.ts';
 import { RateLimit } from './limits.ts';
 import { MediaFiles } from './media.ts';
+import type { Pusher } from './push.ts';
 import { DAY_MS, Store, type Envelope, type OneTimeKey } from './store.ts';
 import { randomUUID } from 'node:crypto';
 import { BODY_LEN, isB64, isClientId, isHash, isKeyId, isUid, KEY_LEN, SIG_LEN } from './validate.ts';
 
-export type AppOptions = { store: Store; verify: Verifier; media: MediaFiles; now?: () => number; log?: (msg: string) => void };
+export type AppOptions = { store: Store; verify: Verifier; media: MediaFiles; push?: Pusher; now?: () => number; log?: (msg: string) => void };
 
 /** One encrypted photo, video, voice note or file. */
 export const MAX_MEDIA = 25 * 1024 * 1024;
@@ -26,6 +27,8 @@ class HttpError extends Error {
 
 const MAX_JSON = 256 * 1024;
 const HELLO_TIMEOUT_MS = 10_000;
+export const WAKE_GAP_MS = 20_000;
+const PUSH_TOKEN = /^[A-Za-z0-9:_-]{20,4096}$/;
 /** Written straight to the response (a media download). */
 const STREAMED = Symbol('streamed');
 
@@ -39,6 +42,8 @@ export function createApp(opts: AppOptions): App {
   const matchLimit = new RateLimit(20, 60 * 60_000);
   const bundleLimit = new RateLimit(60, 60 * 60_000);
   const uploadLimit = new RateLimit(300, 60 * 60_000);
+  /** When each offline user was last woken: one push per [WAKE_GAP_MS] is enough to bring the phone online. */
+  const lastWake = new Map<string, number>();
 
   async function identity(req: IncomingMessage, register = true): Promise<Identity> {
     const token = bearer(req.headers.authorization);
@@ -93,6 +98,16 @@ export function createApp(opts: AppOptions): App {
     if (path === '/v1/me' && method === 'GET') {
       const u = store.user(me.uid)!;
       return { uid: u.uid, name: u.name, discoverable: u.emailHash !== null, oneTimePreKeys: store.oneTimeCount(me.uid) };
+    }
+    if (path === '/v1/push' && method === 'PUT') {
+      const b = await json(req);
+      if (typeof b.token !== 'string' || !PUSH_TOKEN.test(b.token)) throw new HttpError(400, 'token: an FCM registration token');
+      store.setPushToken(me.uid, b.token, now());
+      return { ok: true };
+    }
+    if (path === '/v1/push' && method === 'DELETE') {
+      store.clearPushToken(me.uid);
+      return { ok: true };
     }
     if (path === '/v1/profile' && method === 'PUT') {
       const b = await json(req);
@@ -177,8 +192,24 @@ export function createApp(opts: AppOptions): App {
     wss.handleUpgrade(req, socket, head, (ws) => connection(ws));
   });
 
+  /** The recipient's phone is not connected: a content-free push makes it connect and fetch. */
+  function wake(uid: string) {
+    const pusher = opts.push;
+    const token = pusher && store.pushToken(uid);
+    if (!pusher || !token) return;
+    const t = now();
+    if (t - (lastWake.get(uid) ?? -Infinity) < WAKE_GAP_MS) return;
+    lastWake.set(uid, t);
+    pusher.wake(token).then((r) => {
+      if (r === 'gone') store.clearPushToken(uid, token);
+      else if (r === 'error') { lastWake.delete(uid); log(`push to ${uid} failed`); }
+    }, () => lastWake.delete(uid));
+  }
+
   function deliver(e: Envelope) {
-    for (const ws of sockets.get(e.to) ?? []) push(ws, { type: 'msg', id: e.id, from: e.from, sentAt: e.sentAt, body: e.body });
+    const open = sockets.get(e.to);
+    if (!open || open.size === 0) { wake(e.to); return; }
+    for (const ws of open) push(ws, { type: 'msg', id: e.id, from: e.from, sentAt: e.sentAt, body: e.body });
   }
 
   function connection(ws: WebSocket) {
@@ -200,6 +231,7 @@ export function createApp(opts: AppOptions): App {
           store.signIn(id.uid, id.name, id.emailVerified ? id.email : undefined, now());
           if (!sockets.has(uid)) sockets.set(uid, new Set());
           sockets.get(uid)!.add(ws);
+          lastWake.delete(uid);
           push(ws, { type: 'ready', uid });
           for (const e of store.pending(uid)) push(ws, { type: 'msg', id: e.id, from: e.from, sentAt: e.sentAt, body: e.body });
         }, () => ws.close(4003, 'sign-in expired or not valid'));

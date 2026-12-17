@@ -6,8 +6,12 @@ services:
     restart: unless-stopped
     environment:
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?set FIREBASE_PROJECT_ID in .env}
+      # Optional push wake-ups: put the Firebase service account JSON in ./secrets/fcm.json
+      # and set FCM_SERVICE_ACCOUNT_FILE=/secrets/fcm.json in .env.
+      FCM_SERVICE_ACCOUNT_FILE: ${FCM_SERVICE_ACCOUNT_FILE:-}
     volumes:
       - lifeos-data:/data
+      - ./secrets:/secrets:ro
     expose:
       - "8080"
 

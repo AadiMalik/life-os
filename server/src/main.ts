@@ -4,6 +4,8 @@ import { firebaseVerifier } from './auth.ts';
 import { createApp } from './app.ts';
 import { MediaFiles } from './media.ts';
 import { Store } from './store.ts';
+import { fcmPusher, type ServiceAccount } from './push.ts';
+import { readFileSync } from 'node:fs';
 
 const projectId = process.env.FIREBASE_PROJECT_ID;
 if (!projectId) {
@@ -15,7 +17,11 @@ const port = Number(process.env.PORT ?? 8080);
 mkdirSync(dirname(dbPath), { recursive: true });
 
 const mediaDir = process.env.MEDIA_DIR ?? join(dirname(dbPath), 'media');
-const app = createApp({ store: new Store(dbPath), verify: firebaseVerifier(projectId), media: new MediaFiles(mediaDir), log: (m) => console.error(m) });
+// Optional: wake phones with a content-free push when a message waits (Firebase service account JSON).
+const saFile = process.env.FCM_SERVICE_ACCOUNT_FILE;
+const push = saFile ? fcmPusher(JSON.parse(readFileSync(saFile, 'utf8')) as ServiceAccount) : undefined;
+if (!push) console.log('FCM_SERVICE_ACCOUNT_FILE not set: no push wake-ups (chat still works while the app is open)');
+const app = createApp({ store: new Store(dbPath), verify: firebaseVerifier(projectId), media: new MediaFiles(mediaDir), push, log: (m) => console.error(m) });
 app.server.listen(port, () => console.log(`Life OS server on :${port}`));
 
 // The 7-day rule, checked every hour (and once at start).

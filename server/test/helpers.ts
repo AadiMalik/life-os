@@ -32,11 +32,11 @@ export async function tokenMaker() {
 
 export type Running = { app: App; base: string; ws: string; token: (uid: string, claims?: Record<string, unknown>) => Promise<string>; clock: { t: number }; media: MediaFiles };
 
-export async function start(): Promise<Running> {
+export async function start(opts: { push?: import('../src/push.ts').Pusher } = {}): Promise<Running> {
   const t = await tokenMaker();
   const clock = { t: Date.now() };
   const media = new MediaFiles(mkdtempSync(join(tmpdir(), 'lifeos-media-')));
-  const app = createApp({ store: new Store(), verify: t.verify, media, now: () => clock.t });
+  const app = createApp({ store: new Store(), verify: t.verify, media, push: opts.push, now: () => clock.t });
   await new Promise<void>((r) => app.server.listen(0, '127.0.0.1', r));
   const port = (app.server.address() as AddressInfo).port;
   return { app, base: `http://127.0.0.1:${port}`, ws: `ws://127.0.0.1:${port}/v1/ws`, token: t.token, clock, media };

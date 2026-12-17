@@ -54,6 +54,9 @@ export class Store {
       );
       CREATE INDEX IF NOT EXISTS media_age ON media(created_at);
       CREATE INDEX IF NOT EXISTS media_owner ON media(owner_uid);
+      CREATE TABLE IF NOT EXISTS push_tokens (
+        uid TEXT PRIMARY KEY, token TEXT NOT NULL, updated_at INTEGER NOT NULL
+      );
     `);
   }
 
@@ -169,8 +172,25 @@ export class Store {
       this.db.prepare('DELETE FROM one_time_keys WHERE uid = ?').run(uid);
       this.db.prepare('DELETE FROM identity_keys WHERE uid = ?').run(uid);
       this.db.prepare('DELETE FROM users WHERE uid = ?').run(uid);
+      this.db.prepare('DELETE FROM push_tokens WHERE uid = ?').run(uid);
       return media;
     });
+  }
+
+  /** The phone's FCM token, for waking it when a message waits (one phone per user). */
+  setPushToken(uid: string, token: string, now: number) {
+    this.db.prepare(`INSERT INTO push_tokens (uid, token, updated_at) VALUES (?, ?, ?)
+      ON CONFLICT(uid) DO UPDATE SET token = excluded.token, updated_at = excluded.updated_at`).run(uid, token, now);
+  }
+
+  pushToken(uid: string): string | undefined {
+    return (this.db.prepare('SELECT token FROM push_tokens WHERE uid = ?').get(uid) as { token: string } | undefined)?.token;
+  }
+
+  /** Forgets the token (signed out), or only when it is still [token] (FCM said it is dead). */
+  clearPushToken(uid: string, token?: string) {
+    if (token === undefined) this.db.prepare('DELETE FROM push_tokens WHERE uid = ?').run(uid);
+    else this.db.prepare('DELETE FROM push_tokens WHERE uid = ? AND token = ?').run(uid, token);
   }
 
   addMedia(id: string, owner: string, size: number, now: number) {

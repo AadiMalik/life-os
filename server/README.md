@@ -26,7 +26,7 @@ FIREBASE_PROJECT_ID=chat-box-d33c0 npm start
 ```
 
 Settings (environment variables): `FIREBASE_PROJECT_ID` (required), `PORT` (8080),
-`DB_PATH` (`data/life-os.db`), `MEDIA_DIR` (`data/media`). Put it behind HTTPS (a reverse proxy such as Caddy) in production.
+`DB_PATH` (`data/life-os.db`), `MEDIA_DIR` (`data/media`), `FCM_SERVICE_ACCOUNT_FILE` (optional: a Firebase service account JSON, for push wake-ups). Put it behind HTTPS (a reverse proxy such as Caddy) in production.
 
 ## API
 
@@ -44,6 +44,7 @@ keys and message bodies are base64.
 | `GET /v1/users/:uid` | `{uid, name}` |
 | `POST /v1/media` (raw encrypted bytes) | `{id, size, expiresAt}`; up to 25 MB a file, 1 GB per user at a time |
 | `GET /v1/media/:id` | The encrypted bytes (any signed-in user with the id; the key travels inside the message) |
+| `PUT /v1/push` `{token}` / `DELETE /v1/push` | The phone's FCM token. When a message waits for a phone that is not connected, the server sends it a content-free "wake" push (at most one per 20 s); the phone then connects and fetches. Needs `FCM_SERVICE_ACCOUNT_FILE` |
 | `DELETE /v1/account` | Deletes the profile, keys, messages to and from the user, and their media. Safe to repeat |
 | `POST /v1/contacts/match` `{emailHashes: [sha256 hex]}` | `{matches: [{emailHash, uid, name}]}`, up to 1000 hashes, 20 calls an hour |
 

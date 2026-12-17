@@ -39,6 +39,19 @@ sudo iptables -I INPUT 6 -p tcp --dport 443 -j ACCEPT
 sudo netfilter-persistent save
 ```
 
+## Notifications when the app is closed (optional, free)
+
+Without this, messages arrive whenever the app is open. With it, the server sends the phone a
+tiny "wake up" push through Firebase Cloud Messaging (no names or text in it); the phone then
+connects, fetches the encrypted message and shows the notification itself.
+
+1. Firebase console > Project settings > **Service accounts** > **Generate new private key**.
+   A JSON file downloads. Keep it secret (never commit it).
+2. Copy it to the server as `life-os/server/secrets/fcm.json` (for example with `scp`), then
+   `chmod 644 secrets/fcm.json` so the server process can read it.
+3. In `.env` add `FCM_SERVICE_ACCOUNT_FILE=/secrets/fcm.json` and run `docker compose up -d`.
+   The log no longer says "FCM_SERVICE_ACCOUNT_FILE not set".
+
 ## Point the app at it
 
 The address is built into the app. In GitHub: repository **Settings > Secrets and variables >
