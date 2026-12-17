@@ -43,7 +43,7 @@
     <string name="good_evening">شام بخیر</string>
     <string name="signed_in_as">سائن اِن · %1$s</string>
     <string name="ask_life_ai">لائف اے آئی سے پوچھیں</string>
-    <string name="ask_life_ai_hint">ٹیپ کریں یا کہیں “Hey Life” · انٹرنیٹ کے بغیر</string>
+    <string name="ask_life_ai_hint">لکھیں یا بولیں · انٹرنیٹ کے بغیر</string>
     <string name="next_up">اگلا کام</string>
     <string name="next_badge">اگلا</string>
     <string name="all_done">آج کے سب کام مکمل ✓</string>
@@ -775,4 +775,16 @@
     <string name="note_delete_q">یہ نوٹ حذف کریں؟</string>
     <string name="note_tap_to_record">ریکارڈ کرنے کے لیے دبائیں</string>
     <string name="note_voice_limit">زیادہ سے زیادہ %1$d منٹ۔ صرف اسی فون پر محفوظ۔</string>
+    <string name="calendar">کیلنڈر</string>
+    <string name="calendar_free_day">اس دن کچھ نہیں۔</string>
+    <string name="cal_birthday">%1$s کی سالگرہ</string>
+    <string name="cal_expires">%1$s کی میعاد ختم</string>
+    <string name="cal_vaccine">ٹیکے: %1$s</string>
+    <string name="cal_paid">ادا شدہ</string>
+    <string name="cal_done">ہو گیا</string>
+    <string name="cal_kind_appointment">اپوائنٹمنٹ</string>
+    <string name="cal_kind_bill">بل کی آخری تاریخ</string>
+    <string name="cal_kind_document">دستاویز</string>
+    <string name="cal_kind_vaccine">ویکسینیشن</string>
+    <string name="cal_kind_birthday">سالگرہ</string>
 </resources>

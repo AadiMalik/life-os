@@ -158,7 +158,7 @@ fun HomeScreen(
         val actions = listOf(
             Triple(R.string.qa_scan, LifeIcons.Scan, Routes.Scan),
             Triple(R.string.tab_health, LifeIcons.Heart, Tab.Health.route),
-            Triple(R.string.tab_things, LifeIcons.Wallet, Tab.Things.route),
+            Triple(R.string.calendar, LifeIcons.Calendar, Routes.Calendar),
             Triple(R.string.qa_family, LifeIcons.Family, Tab.Chat.route),
         )
         // Big text (elder mode or the phone's own setting) gets a 2 x 2 grid so labels never break.

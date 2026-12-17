@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 8 — Calendar view of everything with dates
-- **Status:** starting — notes / lists / voice notes done (Things > Notes, `feature/things/NoteScreens.kt`, `data/notes/NoteStore.kt`).
+- **Task:** Phase 8 — Prayer times and Qibla, offline
+- **Status:** starting — calendar done (Home > Calendar, `feature/calendar/CalendarScreen.kt`, `data/CalendarSource.kt`).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

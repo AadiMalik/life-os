@@ -91,7 +91,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 
 ## Phase 8 — Everyday extras
 - [x] Notes, voice notes, to-do lists
-- [ ] Calendar view of everything with dates
+- [x] Calendar view of everything with dates
 - [ ] Prayer times and Qibla, offline
 - [ ] Elder mode (large text, simplified home)
 - [ ] Profession tools: doctor patient list, student timetable, teacher attendance, business follow-ups, homemaker grocery/budget, engineer tasks

@@ -69,6 +69,7 @@ object Routes {
     fun doc(id: Long) = "doc/$id"
     fun docEdit(id: Long) = "doc-edit/$id"
     const val Money = "money"
+    const val Calendar = "calendar"
     const val Note = "note/{noteId}?kind={kind}"
     fun note(id: Long, kind: String) = "note/$id?kind=$kind"
     const val ChatThread = "chat/{peer}"
@@ -90,7 +91,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -254,6 +255,7 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                     onCreated = { newId -> nav.popBackStack(); nav.navigate(Routes.note(newId, "Voice")) },
                 )
             }
+            composable(Routes.Calendar) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.go(it) }) }
             composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }) }
             composable(Routes.Backup) { com.lifeos.app.feature.settings.BackupScreen(container, onBack = { nav.popBackStack() }) }

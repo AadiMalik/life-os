@@ -523,6 +523,18 @@ class ScreensScreenshotTest {
         shoot("note_list", waitFor = "Chai patti") { Frame(Profession.Homemaker) { com.lifeos.app.feature.things.NoteScreen(container, id, com.lifeos.app.domain.NoteKind.List, onBack = {}) } }
     }
 
+    @Test fun calendar() {
+        seedBills()
+        val today = java.time.LocalDate.now()
+        runBlocking {
+            val ammi = container.database.familyDao().insert(com.lifeos.app.data.db.FamilyMember(name = "Ammi", relation = "Mother", birthDate = today.plusDays(5).withYear(1965).toString()))
+            val at = today.atTime(17, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            container.database.appointmentDao().insert(com.lifeos.app.data.db.Appointment(memberId = ammi, title = "Dr. Saima (sugar check)", place = "Shifa", atMillis = at))
+            container.database.documentDao().insert(com.lifeos.app.data.db.SavedDocument(kind = "Cnic", title = "CNIC", holder = "Ammi", expiryDate = today.plusDays(9).toString(), addedAtMillis = 0))
+        }
+        shoot("calendar", waitFor = "Dr. Saima (sugar check)") { Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}) } }
+    }
+
     @Test fun thingsBills() {
         seedBills()
         shoot("things_bills", waitFor = "SNGPL") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container, initialTab = com.lifeos.app.feature.things.ThingsTab.Bills) } }

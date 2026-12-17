@@ -44,7 +44,7 @@
     <string name="good_evening">Good evening</string>
     <string name="signed_in_as">Signed in · %1$s</string>
     <string name="ask_life_ai">Ask Life AI</string>
-    <string name="ask_life_ai_hint">Tap or say “Hey Life” · works offline</string>
+    <string name="ask_life_ai_hint">Type or speak · works offline</string>
     <string name="next_up">Next up</string>
     <string name="next_badge">NEXT</string>
     <string name="all_done">All done for today ✓</string>
@@ -776,4 +776,16 @@
     <string name="note_delete_q">Delete this note?</string>
     <string name="note_tap_to_record">Tap to record</string>
     <string name="note_voice_limit">Up to %1$d minutes. Kept only on this phone.</string>
+    <string name="calendar">Calendar</string>
+    <string name="calendar_free_day">Nothing on this day.</string>
+    <string name="cal_birthday">%1$s\'s birthday</string>
+    <string name="cal_expires">%1$s expires</string>
+    <string name="cal_vaccine">Vaccines: %1$s</string>
+    <string name="cal_paid">Paid</string>
+    <string name="cal_done">Done</string>
+    <string name="cal_kind_appointment">Appointment</string>
+    <string name="cal_kind_bill">Bill due</string>
+    <string name="cal_kind_document">Document</string>
+    <string name="cal_kind_vaccine">Vaccination</string>
+    <string name="cal_kind_birthday">Birthday</string>
 </resources>

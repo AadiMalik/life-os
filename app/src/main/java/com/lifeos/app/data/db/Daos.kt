@@ -144,6 +144,9 @@ interface VaccineDao {
     @Query("SELECT * FROM vaccine_doses WHERE memberId = :memberId")
     fun observeForMember(memberId: Long): Flow<List<VaccineDose>>
 
+    @Query("SELECT * FROM vaccine_doses")
+    fun observeAll(): Flow<List<VaccineDose>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(dose: VaccineDose)
 
@@ -218,6 +221,10 @@ interface BillDao {
 
     @Query("SELECT * FROM bills WHERE dueDate BETWEEN :from AND :to AND paidDate IS NULL ORDER BY dueDate")
     fun observeDueBetween(from: String, to: String): Flow<List<Bill>>
+
+    /** Paid or not, for the calendar. */
+    @Query("SELECT * FROM bills WHERE dueDate BETWEEN :from AND :to ORDER BY dueDate")
+    fun observeAllDueBetween(from: String, to: String): Flow<List<Bill>>
 
     @Query("SELECT * FROM bills WHERE paidDate BETWEEN :from AND :to ORDER BY paidDate DESC")
     fun observePaidBetween(from: String, to: String): Flow<List<Bill>>
