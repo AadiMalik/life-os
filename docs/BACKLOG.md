@@ -107,8 +107,8 @@ Bugs first, then the bigger items. Each one: code + tests + screenshots + docs.
 - [x] Smart scan: picking an image from the gallery gives an error (fix, test on photo picker and old file pickers)
 - [x] Reports/records: "add file" sometimes does not open or pick a file; every image add asks "Take photo or Choose from gallery"
 - [x] Prescription scan → all medicines read from it are listed as editable rows (name, dose, times); save all at once or one by one; nothing is saved without the user confirming (medical safety)
-- [ ] Smart scan: "Save to" choice — Medicines (prescription), Bill, Report, Document, Task list, Grocery list / Note; each opens the right review screen
-- [ ] Profession tools for everyone: tasks, meetings, attendance (classes/tuition), patients, follow-ups, timetable, grocery list available in every profession; the profession only picks what Home shows first
+- [x] Smart scan: "Save to" choice — Medicines (prescription), Bill, Report, Document, Task list, Grocery list / Note; each opens the right review screen
+- [x] Profession tools for everyone: tasks, meetings, attendance (classes/tuition), patients, follow-ups, timetable, grocery list available in every profession; the profession only picks what Home shows first
 - [ ] Assistant: keeps the conversation history (saved on the phone, can be cleared); suggestions sit above the text box and hide while typing; voice "try again" loop fixed
 - [ ] Settings: assistant reply language (English / Roman Urdu / Urdu) and voice language, separate from the app language
 - [ ] Settings: date format; every date field uses a date picker (no free typing)

@@ -979,4 +979,26 @@
     <string name="scan_saved_tasks">%1$d ٹاسک شامل ہو گئے۔</string>
     <string name="scan_saved_note">نوٹس میں محفوظ ہو گیا۔</string>
     <string name="scan_list_title">عنوان، مثلاً سودا</string>
+    <string name="tool_meetings">میٹنگز</string>
+    <string name="tool_f_meeting">کس سے / کس بارے میں</string>
+    <string name="tool_f_agenda">ایجنڈا / نوٹ</string>
+    <string name="tool_f_place">جگہ یا لنک</string>
+    <string name="tool_not_marked_held">گزر گئیں، ہونے کا نشان نہیں لگا</string>
+    <string name="tool_held">ہو چکیں</string>
+    <string name="hub_all">سب ٹولز</string>
+    <string name="hub_title">سب ٹولز</string>
+    <string name="hub_intro">ہر کوئی ہر ٹول استعمال کر سکتا ہے — ٹیوشن پڑھانے والا کاروباری، سودے کی فہرست والا ڈاکٹر۔ پیشہ صرف ہوم کا شارٹ کٹ چنتا ہے۔</string>
+    <string name="hub_work">کام اور پڑھائی</string>
+    <string name="hub_home">گھر اور زندگی</string>
+    <string name="hub_tasks">تاریخ کے ساتھ کام</string>
+    <string name="hub_meetings">کس سے، کہاں، کب</string>
+    <string name="hub_followups">کالز اور لوگ جن کو جواب دینا ہے</string>
+    <string name="hub_attendance">کلاس یا ٹیوشن: حاضر / غیر حاضر</string>
+    <string name="hub_timetable">ہفتے کے دن کے حساب سے کلاسیں</string>
+    <string name="hub_patients">مریض، وزٹ اور بیماری</string>
+    <string name="hub_grocery">سودے کی فہرست</string>
+    <string name="hub_grocery_about">فہرستیں اور نوٹس، خریدتے جائیں نشان لگاتے جائیں</string>
+    <string name="hub_budget_about">اس مہینے کا خرچ اور آمدن</string>
+    <string name="hub_calendar_about">تاریخ والی ہر چیز</string>
+    <string name="hub_prayer_about">اوقات اور یاد دہانی</string>
 </resources>

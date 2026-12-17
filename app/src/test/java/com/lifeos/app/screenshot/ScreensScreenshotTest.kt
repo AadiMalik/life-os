@@ -535,6 +535,21 @@ class ScreensScreenshotTest {
         shoot("scan_large_text") { BigText { scan(com.lifeos.app.feature.scan.ScanStep.Page(photo, text, com.lifeos.app.domain.DocType.Prescription)) } }
     }
 
+    @Test fun toolsHub() = shoot("tools_hub") { Frame(Profession.Business) { com.lifeos.app.feature.tools.ToolsHubScreen(onBack = {}, onOpen = {}) } }
+
+    @Test fun scanNote() {
+        val draft = com.lifeos.app.domain.ReviewDraft.Note("Grocery", "Atta 5 kg\nDaal masoor\nMilk 2 litre\nEggs")
+        shoot("scan_note") {
+            Frame(Profession.Homemaker) {
+                com.lifeos.app.feature.scan.ScanContent(
+                    step = com.lifeos.app.feature.scan.ScanStep.Review(billPhoto(), com.lifeos.app.domain.DocType.Note, draft, null),
+                    error = false, hasCamera = true, onBack = {}, onAllowCamera = {}, onGallery = {},
+                    camera = {}, onMoveCorner = { _, _ -> }, onWholePhoto = {}, onConfirm = {}, onRetake = {},
+                )
+            }
+        }
+    }
+
     @Test fun worth() {
         seedAssets()
         runBlocking { container.database.billDao().insert(com.lifeos.app.data.db.Bill(kind = "Electricity", title = "LESCO", amount = 7450, dueDate = java.time.LocalDate.now().plusDays(2).toString(), addedAtMillis = 0)) }

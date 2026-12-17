@@ -142,6 +142,7 @@ fun toolTitle(kind: ToolKind): String = stringResource(
         ToolKind.Pupils -> R.string.tool_attendance
         ToolKind.FollowUps -> R.string.tool_followups
         ToolKind.Tasks -> R.string.tool_tasks
+        ToolKind.Meetings -> R.string.tool_meetings
     },
 )
 
@@ -223,6 +224,15 @@ fun ToolScreen(container: AppContainer, kind: ToolKind, onBack: () -> Unit) {
                         }
                     }
                 }
+            }
+            ToolKind.Meetings -> {
+                val upcoming = lines.filter { !it.done && (it.date == null || !it.date.isBefore(today)) }.sortedWith(compareBy({ it.date ?: java.time.LocalDate.MAX }, { it.time }))
+                val missed = lines.filter { !it.done && it.date != null && it.date.isBefore(today) }.sortedByDescending { it.date }
+                val held = lines.filter { it.done }.sortedByDescending { it.date }
+                val tick: (ToolLine) -> Unit = { vm.setDone(byId.getValue(it.id), !it.done) }
+                Section(stringResource(R.string.upcoming), upcoming, locale, today, open, byId, onDone = tick)
+                Section(stringResource(R.string.tool_not_marked_held), missed, locale, today, open, byId, onDone = tick)
+                Section(stringResource(R.string.tool_held), held, locale, today, open, byId, onDone = tick)
             }
             ToolKind.FollowUps, ToolKind.Tasks -> {
                 val due = ProfessionTools.dueBy(lines, today)
@@ -350,6 +360,7 @@ private fun ToolDialog(
         ToolKind.Pupils -> Triple(R.string.tool_f_pupil, R.string.tool_f_note, R.string.tool_f_class)
         ToolKind.FollowUps -> Triple(R.string.tool_f_followup, R.string.tool_f_note, R.string.tool_f_group)
         ToolKind.Tasks -> Triple(R.string.tool_f_task, R.string.tool_f_note, R.string.tool_f_project)
+        ToolKind.Meetings -> Triple(R.string.tool_f_meeting, R.string.tool_f_agenda, R.string.tool_f_place)
     }
     AlertDialog(
         onDismissRequest = onCancel,

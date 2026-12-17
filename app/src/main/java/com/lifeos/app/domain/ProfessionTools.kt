@@ -4,7 +4,11 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** The tools behind each profession's Home card. Grocery and budget use Notes and Money. */
+/**
+ * Everyday tools. Every profession can use every tool (a business owner may also teach, a doctor
+ * also keeps tasks); the profession only decides which one Home shows first. Grocery and budget
+ * use Notes and Money.
+ */
 enum class ToolKind(
     /** Which fields the add / edit form shows. */
     val phone: Boolean = false, val group: Boolean = false, val date: Boolean = false, val time: Boolean = false,
@@ -15,6 +19,8 @@ enum class ToolKind(
     Pupils(group = true),
     FollowUps(phone = true, date = true, done = true),
     Tasks(group = true, date = true, done = true),
+    /** Meetings: who / what, place, date and time; ticked when held. */
+    Meetings(group = true, date = true, time = true, done = true),
 }
 
 /** A tool line in plain values, so the rules below need no database. */

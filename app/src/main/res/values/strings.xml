@@ -980,4 +980,26 @@
     <string name="scan_saved_tasks">Added %1$d tasks.</string>
     <string name="scan_saved_note">Saved in Notes.</string>
     <string name="scan_list_title">Title, e.g. Grocery</string>
+    <string name="tool_meetings">Meetings</string>
+    <string name="tool_f_meeting">Meeting with / about</string>
+    <string name="tool_f_agenda">Agenda / notes</string>
+    <string name="tool_f_place">Place or link</string>
+    <string name="tool_not_marked_held">Past, not marked as held</string>
+    <string name="tool_held">Held</string>
+    <string name="hub_all">All tools</string>
+    <string name="hub_title">All tools</string>
+    <string name="hub_intro">Everyone can use every tool — a business owner who teaches tuition, a doctor with a grocery list. Your profession only picks the Home shortcut.</string>
+    <string name="hub_work">Work and study</string>
+    <string name="hub_home">Home and life</string>
+    <string name="hub_tasks">To-dos with due dates</string>
+    <string name="hub_meetings">Who, where and when</string>
+    <string name="hub_followups">Calls and people to get back to</string>
+    <string name="hub_attendance">Classes or tuition: present / absent</string>
+    <string name="hub_timetable">Classes by weekday</string>
+    <string name="hub_patients">Visits and conditions</string>
+    <string name="hub_grocery">Grocery list</string>
+    <string name="hub_grocery_about">Lists and notes, tick as you buy</string>
+    <string name="hub_budget_about">Spending and income this month</string>
+    <string name="hub_calendar_about">Everything with a date</string>
+    <string name="hub_prayer_about">Times and reminders</string>
 </resources>
