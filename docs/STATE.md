@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — Chat: recover after a reinstall
-- **Status:** starting — WhatsApp / Meet buttons done (thread menu, `data/chat/OtherApps.kt`).
+- **Task:** Phase 1 — Caregiver mode (missed dose → chat message to a chosen family member)
+- **Status:** starting — Phase 5 chat items all done (reinstall recovery in `ChatEngine.askToResend`).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

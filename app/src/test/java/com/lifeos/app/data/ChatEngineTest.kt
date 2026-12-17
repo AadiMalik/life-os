@@ -140,7 +140,43 @@ class ChatEngineTest {
     @Test fun garbageIsAckedAndShownAsUnreadable() = runBlocking {
         b.ensureKeys()
         assertTrue(b.receive("mallory", ChatEngine.enc(byteArrayOf(1, 2, 3, 4))))
-        assertEquals("undecryptable", dbB.chatDao().observeThread("mallory").first().single().kind)
+        assertEquals("undecryptable", dbB.chatDao().observeThread("mallory").first().first { !it.fromMe }.kind)
+    }
+
+    private suspend fun allSent(db: LifeOsDatabase, engine: ChatEngine, peer: String) =
+        db.chatDao().observeThread(peer).first().filter { it.fromMe && it.status == MessageStatus.Sending.name }.forEach { engine.onSent(it.clientId) }
+
+    @Test fun afterAReinstallMissedMessagesAreSentAgain() = runBlocking {
+        a.ensureKeys(); b.ensureKeys()
+        a.sendText("bilal", "one"); a.flush(dir.out("ayesha")); allSent(dbA, a, "bilal")
+        dir.deliver("bilal", b)
+        b.sendText("ayesha", "two"); b.flush(dir.out("bilal"))
+        dir.deliver("ayesha", a)
+
+        // Bilal reinstalls: new keys, no sessions. Ayesha still writes on the old session.
+        val dbB2 = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val b2 = ChatEngine(dbB2, dir.api("bilal"), RecordFiles(tmp.newFolder("b2")) { null }, { "bilal" })
+            b2.ensureKeys()
+            a.sendText("bilal", "three"); a.sendText("bilal", "four"); a.flush(dir.out("ayesha")); allSent(dbA, a, "bilal")
+            dir.deliver("bilal", b2)
+            val asked = dbB2.chatDao().observeThread("ayesha").first()
+            assertEquals(listOf("undecryptable", "undecryptable"), asked.filter { !it.fromMe }.map { it.kind })
+            assertEquals(1, asked.count { it.fromMe && it.text == ChatEngine.RESEND_ASKED }) // asked once, not per message
+
+            b2.flush(dir.out("bilal"))
+            dir.deliver("ayesha", a)
+            // Ayesha sees the new key and sends everything again on a new session; nothing shows twice.
+            assertTrue(dbA.chatDao().observeThread("bilal").first().any { it.kind == "notice" && it.text == "security_changed" })
+            assertEquals(3, dbA.chatDao().queued().size)
+            a.flush(dir.out("ayesha"))
+            dir.deliver("bilal", b2)
+            assertEquals(listOf("them: one", "them: three", "them: four"), dbB2.chatDao().observeThread("ayesha").first().filter { it.kind == "text" && !it.fromMe }.map { "them: " + it.text })
+
+            // And they can carry on both ways.
+            b2.sendText("ayesha", "back"); b2.flush(dir.out("bilal")); dir.deliver("ayesha", a)
+            assertEquals("back", dbA.chatDao().observeThread("bilal").first().last().text)
+        } finally { dbB2.close() }
     }
 
     @Test fun oneTimeKeysAreToppedUp() = runBlocking {

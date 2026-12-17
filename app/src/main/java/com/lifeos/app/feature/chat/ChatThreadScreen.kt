@@ -455,6 +455,7 @@ internal fun noticeText(code: String, who: String?): String {
         "group_renamed" -> stringResource(R.string.chat_group_renamed, w)
         "group_added" -> stringResource(R.string.chat_group_added, w)
         "group_left" -> stringResource(R.string.chat_group_left, w)
+        com.lifeos.app.data.chat.ChatEngine.RESEND_ASKED -> stringResource(R.string.chat_resend_asked)
         else -> stringResource(R.string.chat_security_changed, w)
     }
 }

@@ -88,6 +88,12 @@ class ChatEngine(
         fun groupPeer(id: String) = "g:$id"
         /** Group changes shown as notices in the thread. */
         val GROUP_EVENTS = setOf("group_created", "group_renamed", "group_added", "group_left")
+        /** Own notice in a 1:1 chat: this phone asked the other one to send again (and is sent as [ChatPayload.RESEND]). */
+        const val RESEND_ASKED = "resend_asked"
+        /** At most one ask per person in this time, so two phones can never loop. */
+        const val RESEND_GAP_MS = 10 * 60_000L
+        /** Messages older than this are not sent again. */
+        const val RESEND_MAX_AGE_MS = 7 * 24 * 3_600_000L
         private fun newId() = UUID.randomUUID().toString().replace("-", "")
     }
 
@@ -203,6 +209,8 @@ class ChatEngine(
         for (m in dao.queued()) {
             val gid = groupId(m.peer)
             val payload = when {
+                m.kind == "notice" && m.text == RESEND_ASKED ->
+                    ChatPayload(ChatPayload.RESEND, m.clientId, (dao.lastReadableFrom(m.peer) ?: 0).coerceAtMost(m.atMillis).toString(), m.atMillis)
                 m.kind == "notice" -> ChatPayload(ChatPayload.GROUP, m.clientId, m.text, m.atMillis)
                 m.mediaType == null -> ChatPayload.text(m.clientId, m.text, m.atMillis)
                 else -> {
@@ -322,6 +330,7 @@ class ChatEngine(
         val me = IdentityKeys.deserialize(keys.identity)
         val wire = runCatching { dec(body) }.getOrNull() ?: return@withLock true
         val existing = dao.session(from)?.let { Session.deserialize(it.state) }
+        var opened = false
         try {
             val (session, plain, usedOneTime) = if (PreKeyMessage.isPreKey(wire)) {
                 val pm = PreKeyMessage.parse(wire)
@@ -336,6 +345,7 @@ class ChatEngine(
                 val s = existing ?: throw E2eException("no session")
                 Triple(s, s.decrypt(wire), null)
             }
+            opened = true
             val payload = ChatPayload.decode(plain) ?: throw E2eException("unreadable content")
             var fresh: ChatMessage? = null
             noteIdentity(from, session.theirIdentity)
@@ -346,7 +356,12 @@ class ChatEngine(
                 val media = payload.media
                 val thread = threadFor(from, payload.group) ?: return@withTransaction
                 val sender = if (payload.group != null) from else null
-                if (payload.type == ChatPayload.TEXT) {
+                if (payload.type == ChatPayload.RESEND && payload.group == null) {
+                    val since = maxOf(payload.text.toLongOrNull() ?: 0, now() - RESEND_MAX_AGE_MS)
+                    dao.requeueSentTo(from, since)
+                    dao.requeueDeliveriesTo(from, since)
+                    dao.queueMessagesWithDeliveriesTo(from)
+                } else if (payload.type == ChatPayload.TEXT) {
                     val m = ChatMessage(clientId = payload.id, peer = thread, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at, sender = sender)
                     if (dao.insertMessage(m) > 0) fresh = m
                 } else if (payload.type == ChatPayload.GROUP && sender != null && payload.text in GROUP_EVENTS) {
@@ -366,8 +381,22 @@ class ChatEngine(
         } catch (_: Exception) {
             if (dao.contact(from) == null) dao.saveContact(ChatContact(from, from, null, now()))
             dao.insertMessage(ChatMessage(clientId = "bad-" + now() + "-" + random.nextInt(), peer = from, fromMe = false, kind = "undecryptable", status = MessageStatus.Received.name, atMillis = now()))
+            if (!opened) askToResend(from)
         }
         true
+    }
+
+    /**
+     * [from]'s message could not be opened: usually this phone was reinstalled (or restored) and
+     * lost the session they still use. Start a new one and ask them to send again what was missed.
+     */
+    private suspend fun askToResend(from: String) {
+        val last = dao.lastOwnNoticeAt(from, RESEND_ASKED)
+        if (last != null && now() - last < RESEND_GAP_MS) return
+        db.withTransaction {
+            dao.deleteSession(from)
+            dao.insertMessage(ChatMessage(clientId = newId(), peer = from, fromMe = true, kind = "notice", text = RESEND_ASKED, status = MessageStatus.Queued.name, atMillis = now(), readAtMillis = now()))
+        }
     }
 
     /**

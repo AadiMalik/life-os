@@ -719,4 +719,5 @@
     <string name="chat_open_meet">گوگل میٹ پر ویڈیو کال</string>
     <string name="chat_no_number">آپ کے کانٹیکٹس میں ان کا فون نمبر نہیں ملا۔</string>
     <string name="chat_no_link_app">اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔</string>
+    <string name="chat_resend_asked">کچھ پیغامات کھل نہیں سکے، اس لیے نیا محفوظ سیشن شروع کیا گیا اور انہیں دوبارہ بھیجنے کا کہا گیا۔</string>
 </resources>

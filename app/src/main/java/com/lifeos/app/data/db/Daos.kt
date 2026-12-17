@@ -392,6 +392,29 @@ interface ChatDao {
     @Query("UPDATE chat_messages SET status = 'Queued' WHERE fromMe = 1 AND status = 'Sending'")
     suspend fun requeueSending()
 
+    @Query("DELETE FROM chat_sessions WHERE peer = :peer")
+    suspend fun deleteSession(peer: String)
+
+    @Query("SELECT MAX(atMillis) FROM chat_messages WHERE peer = :peer AND fromMe = 1 AND kind = 'notice' AND text = :text")
+    suspend fun lastOwnNoticeAt(peer: String, text: String): Long?
+
+    /** When the newest message that could be read from [uid] was written (their clock), alone or in a group. */
+    @Query("SELECT MAX(atMillis) FROM chat_messages WHERE fromMe = 0 AND kind != 'undecryptable' AND kind != 'notice' AND (peer = :uid OR sender = :uid)")
+    suspend fun lastReadableFrom(uid: String): Long?
+
+    /** Sends [peer] again what this phone already sent them after [since] (they could not open it). Same ids, so no duplicates. */
+    @Query("UPDATE chat_messages SET status = 'Queued' WHERE fromMe = 1 AND peer = :peer AND kind != 'notice' AND status = 'Sent' AND atMillis > :since")
+    suspend fun requeueSentTo(peer: String, since: Long)
+
+    @Query(
+        """UPDATE chat_deliveries SET status = 'Queued' WHERE member = :member AND status = 'Sent'
+        AND clientId IN (SELECT clientId FROM chat_messages WHERE fromMe = 1 AND peer LIKE 'g:%' AND atMillis > :since)""",
+    )
+    suspend fun requeueDeliveriesTo(member: String, since: Long)
+
+    @Query("UPDATE chat_messages SET status = 'Queued' WHERE fromMe = 1 AND clientId IN (SELECT clientId FROM chat_deliveries WHERE member = :member AND status = 'Queued')")
+    suspend fun queueMessagesWithDeliveriesTo(member: String)
+
     @Query("UPDATE chat_messages SET readAtMillis = :at WHERE peer = :peer AND fromMe = 0 AND readAtMillis IS NULL")
     suspend fun markRead(peer: String, at: Long)
 

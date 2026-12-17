@@ -44,6 +44,8 @@ data class ChatPayload(val type: String, val id: String, val text: String = "", 
         const val MEDIA = "media"
         /** A group change (created, renamed, people added, someone left); [text] says which. */
         const val GROUP = "group"
+        /** "I could not open your messages; I made a new session — send me again what you sent after [text] (millis)." */
+        const val RESEND = "resend"
         const val MAX_GROUP = 64
         private val groupId = Regex("[0-9a-f]{32}")
         private val uid = Regex("[A-Za-z0-9_-]{1,128}")

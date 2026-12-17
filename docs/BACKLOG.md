@@ -70,7 +70,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Offline queue: messages sent automatically when online
 - [x] Push notifications (FCM)
 - [x] Backup / restore to the user's Google Drive
-- [ ] Chat: recover after a reinstall (the other phone still uses the old session; ask it to start a new one)
+- [x] Chat: recover after a reinstall (the other phone still uses the old session; ask it to start a new one)
 - [x] Invite contacts who are not on Life OS
 - [x] Optional "Open in WhatsApp / Meet" buttons (plain intents, no integration)
 - [x] Deployment guide for the server (one VPS, Docker Compose)

@@ -130,7 +130,8 @@ class ChatConnection(
                         if (engine.receive(m.getString("from"), m.getString("body"))) {
                             webSocket.send(JSONObject().put("type", "ack").put("ids", JSONArray(listOf(m.getString("id")))).toString())
                         }
-                        scope.launch { engine.autoDownload() }
+                        // A message can queue replies of its own (asking to resend, or sending again what they missed).
+                        scope.launch { engine.flush(out); engine.autoDownload() }
                     }
                     "sent" -> engine.onSent(m.getString("id"))
                     "error" -> m.optString("id").takeIf { it.isNotEmpty() }?.let { engine.onRejected(it) }
