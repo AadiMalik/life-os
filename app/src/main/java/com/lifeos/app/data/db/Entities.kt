@@ -341,3 +341,33 @@ data class NoteItem(
     val done: Boolean = false,
     val position: Int,
 )
+
+/**
+ * One line in a profession tool ([tool] is a [com.lifeos.app.domain.ToolKind] name): a patient,
+ * a class in the timetable, a pupil, a business follow-up or a work task. Which fields mean what
+ * is set by the tool: [group] is a class or project, [date] an ISO date, [time] / [endTime] "HH:mm",
+ * [weekday] 1 (Monday) to 7.
+ */
+@Entity(tableName = "tool_entries", indices = [Index("tool")])
+data class ToolEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tool: String,
+    val title: String,
+    val detail: String = "",
+    val phone: String = "",
+    val group: String = "",
+    val date: String? = null,
+    val time: String? = null,
+    val endTime: String? = null,
+    val weekday: Int? = null,
+    val done: Boolean = false,
+    val createdAtMillis: Long,
+)
+
+/** A pupil marked present or absent on a day (teacher's attendance). */
+@Entity(
+    tableName = "attendance",
+    primaryKeys = ["entryId", "date"],
+    foreignKeys = [ForeignKey(ToolEntry::class, ["id"], ["entryId"], onDelete = ForeignKey.CASCADE)],
+)
+data class Attendance(val entryId: Long, val date: String, val present: Boolean)

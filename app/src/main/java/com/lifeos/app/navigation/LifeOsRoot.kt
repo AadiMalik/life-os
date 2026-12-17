@@ -73,6 +73,10 @@ object Routes {
     fun docEdit(id: Long) = "doc-edit/$id"
     const val Money = "money"
     const val Calendar = "calendar"
+    const val Tool = "tool/{kind}"
+    fun tool(kind: com.lifeos.app.domain.ToolKind) = "tool/${kind.name}"
+    /** Not a screen: opens Things on its Notes tab. */
+    const val ThingsNotes = "things-notes"
     const val Prayer = "prayer"
     /** Not a screen: Home's SOS button opens the emergency card of the person using the phone. */
     const val EmergencySelf = "emergency-self"
@@ -97,7 +101,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Prayer)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Prayer, Routes.Tool)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -148,6 +152,9 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                         if (route == Routes.EmergencySelf) homeScope.launch {
                             val me = container.database.familyDao().observeAll().first().firstOrNull()
                             nav.navigate(if (me != null) Routes.emergency(me.id) else Tab.Health.route)
+                        } else if (route == Routes.ThingsNotes) {
+                            container.openThingsTab.value = com.lifeos.app.feature.things.ThingsTab.Notes
+                            nav.go(Tab.Things.route)
                         } else nav.go(route)
                     }, accountName = account?.let { it.name ?: it.email },
                     today = today, onToggle = vm::toggleDose, prayerLine = prayerLine,
@@ -275,6 +282,10 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 )
             }
             composable(Routes.Calendar) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.go(it) }) }
+            composable(Routes.Tool, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
+                val kind = com.lifeos.app.domain.ToolKind.entries.firstOrNull { it.name == e.arguments?.getString("kind") } ?: com.lifeos.app.domain.ToolKind.Tasks
+                com.lifeos.app.feature.tools.ToolScreen(container, kind, onBack = { nav.popBackStack() })
+            }
             composable(Routes.Prayer) { com.lifeos.app.feature.prayer.PrayerScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }, onPrayer = { nav.navigate(Routes.Prayer) }) }

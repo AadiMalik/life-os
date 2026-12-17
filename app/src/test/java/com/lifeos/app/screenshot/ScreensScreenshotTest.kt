@@ -1,5 +1,6 @@
 package com.lifeos.app.screenshot
 
+import kotlinx.coroutines.flow.first
 import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.Image
@@ -538,6 +539,52 @@ class ScreensScreenshotTest {
             container.database.documentDao().insert(com.lifeos.app.data.db.SavedDocument(kind = "Cnic", title = "CNIC", holder = "Ammi", expiryDate = today.plusDays(9).toString(), addedAtMillis = 0))
         }
         shoot("calendar", waitFor = "Dr. Saima (sugar check)") { Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}) } }
+    }
+
+    private fun tool(kind: com.lifeos.app.domain.ToolKind, vararg e: com.lifeos.app.data.db.ToolEntry) = runBlocking {
+        e.forEach { container.database.toolDao().insert(it.copy(tool = kind.name)) }
+    }
+    private fun entry(title: String, detail: String = "", phone: String = "", group: String = "", date: java.time.LocalDate? = null, time: String? = null, end: String? = null, day: Int? = null, done: Boolean = false) =
+        com.lifeos.app.data.db.ToolEntry(tool = "", title = title, detail = detail, phone = phone, group = group, date = date?.toString(), time = time, endTime = end, weekday = day, done = done, createdAtMillis = 0)
+
+    @Test fun toolPatients() {
+        val t = java.time.LocalDate.now()
+        tool(com.lifeos.app.domain.ToolKind.Patients,
+            entry("Bilal Ahmed", "BP follow-up", "03001234567", date = t, time = "10:30"),
+            entry("Sara Khan", "Sugar, new insulin", "03217654321", date = t, time = "12:00"),
+            entry("Nadia Iqbal", "Thyroid report", date = t.plusDays(3), time = "17:00"),
+            entry("Usman Ali", "Asthma"))
+        shoot("tool_patients", waitFor = "Nadia Iqbal") { Frame(Profession.Doctor) { com.lifeos.app.feature.tools.ToolScreen(container, com.lifeos.app.domain.ToolKind.Patients, onBack = {}) } }
+    }
+
+    @Test fun toolTimetable() {
+        val d = java.time.LocalDate.now().dayOfWeek.value
+        tool(com.lifeos.app.domain.ToolKind.Timetable,
+            entry("Mathematics", "Room 12 · Sir Asif", time = "08:00", end = "08:45", day = d),
+            entry("Physics lab", "Lab 2", time = "09:00", end = "10:30", day = d),
+            entry("English", "Room 12", time = "11:00", end = "11:45", day = d),
+            entry("Urdu", "Room 9", time = "08:00", end = "08:45", day = d % 7 + 1))
+        shoot("tool_timetable", waitFor = "Physics lab") { Frame(Profession.Student) { com.lifeos.app.feature.tools.ToolScreen(container, com.lifeos.app.domain.ToolKind.Timetable, onBack = {}) } }
+    }
+
+    @Test fun toolAttendance() {
+        tool(com.lifeos.app.domain.ToolKind.Pupils, *listOf("Ali Raza", "Ayesha", "Hamza", "Hina", "Zoya").map { entry(it, group = "7-B") }.toTypedArray(), entry("Ahmed", group = "8-A"))
+        runBlocking {
+            val dao = container.database.toolDao()
+            val today = java.time.LocalDate.now().toString()
+            dao.observe("Pupils").let { it.first() }.filter { it.group == "7-B" }.take(3).forEachIndexed { i, e -> dao.mark(com.lifeos.app.data.db.Attendance(e.id, today, i != 1)) }
+        }
+        shoot("tool_attendance", waitFor = "Zoya") { Frame(Profession.Teacher) { com.lifeos.app.feature.tools.ToolScreen(container, com.lifeos.app.domain.ToolKind.Pupils, onBack = {}) } }
+    }
+
+    @Test fun toolFollowUps() {
+        val t = java.time.LocalDate.now()
+        tool(com.lifeos.app.domain.ToolKind.FollowUps,
+            entry("Rashid Traders", "Payment of Rs 45,000", "03001112223", date = t.minusDays(2)),
+            entry("Send quote to Hamid", "20 chairs", date = t),
+            entry("Call new supplier", date = t.plusDays(4)),
+            entry("Bank statement", date = t.minusDays(5), done = true))
+        shoot("tool_followups", waitFor = "Call new supplier") { Frame(Profession.Business) { com.lifeos.app.feature.tools.ToolScreen(container, com.lifeos.app.domain.ToolKind.FollowUps, onBack = {}) } }
     }
 
     @Test fun prayer() {

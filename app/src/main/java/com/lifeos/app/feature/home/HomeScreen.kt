@@ -166,6 +166,11 @@ fun HomeScreen(
                 )
                 else -> Text(stringResource(R.string.plan_empty), color = LifeColors.TextMuted, fontSize = 13.sp)
             }
+            // The profession's own tool, one tap away (homemaker also gets the budget).
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ToolButton(stringResource(p.homeCardAction), p) { onNavigate(professionTool(p)) }
+                if (p == com.lifeos.app.core.theme.Profession.Homemaker) ToolButton(stringResource(R.string.home_budget), p) { onNavigate(Routes.Money) }
+            }
         }
 
         if (today.items.isNotEmpty()) {
@@ -198,7 +203,12 @@ fun HomeScreen(
                     GlassCard(Modifier.weight(1f), radius = 20.dp, onClick = { onNavigate(route) }) {
                         Icon(icon, contentDescription = null, tint = p.accent, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(label), color = LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                        // Shrinks a long label ("Calendar", Urdu words) instead of cutting it off.
+                        androidx.compose.foundation.text.BasicText(
+                            stringResource(label), maxLines = 1,
+                            style = androidx.compose.ui.text.TextStyle(color = LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 13.sp),
+                        )
                     }
                 }
             }
@@ -266,4 +276,23 @@ private fun TimelineRow(item: PlanItem, status: PlanStatus, last: Boolean, onTog
             }
         }
     }
+}
+
+/** Where a profession's Home button goes. Grocery lists and "Other" use Notes. */
+fun professionTool(p: com.lifeos.app.core.theme.Profession): String = when (p) {
+    com.lifeos.app.core.theme.Profession.Doctor -> Routes.tool(com.lifeos.app.domain.ToolKind.Patients)
+    com.lifeos.app.core.theme.Profession.Engineer -> Routes.tool(com.lifeos.app.domain.ToolKind.Tasks)
+    com.lifeos.app.core.theme.Profession.Student -> Routes.tool(com.lifeos.app.domain.ToolKind.Timetable)
+    com.lifeos.app.core.theme.Profession.Business -> Routes.tool(com.lifeos.app.domain.ToolKind.FollowUps)
+    com.lifeos.app.core.theme.Profession.Teacher -> Routes.tool(com.lifeos.app.domain.ToolKind.Pupils)
+    com.lifeos.app.core.theme.Profession.Homemaker, com.lifeos.app.core.theme.Profession.Other -> Routes.ThingsNotes
+}
+
+@Composable
+private fun ToolButton(text: String, p: com.lifeos.app.core.theme.Profession, onClick: () -> Unit) {
+    Text(
+        "$text  →", color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(12.dp)).border(1.dp, p.accent.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }

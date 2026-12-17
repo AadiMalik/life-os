@@ -489,3 +489,36 @@ interface NoteDao {
     @Query("UPDATE notes SET updatedAtMillis = :at WHERE id = :id")
     suspend fun touch(id: Long, at: Long)
 }
+
+@Dao
+interface ToolDao {
+    @Query("SELECT * FROM tool_entries WHERE tool = :tool ORDER BY done, `group`, COALESCE(date, '9999'), weekday, time, title")
+    fun observe(tool: String): Flow<List<ToolEntry>>
+
+    @Query("SELECT * FROM tool_entries WHERE id = :id")
+    suspend fun get(id: Long): ToolEntry?
+
+    @Insert
+    suspend fun insert(e: ToolEntry): Long
+
+    @Update
+    suspend fun update(e: ToolEntry)
+
+    @Query("DELETE FROM tool_entries WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("UPDATE tool_entries SET done = :done WHERE id = :id")
+    suspend fun setDone(id: Long, done: Boolean)
+
+    @Query("SELECT * FROM attendance WHERE date = :date")
+    fun observeAttendance(date: String): Flow<List<Attendance>>
+
+    @Query("SELECT * FROM attendance WHERE entryId = :entryId ORDER BY date DESC")
+    fun observeAttendanceOf(entryId: Long): Flow<List<Attendance>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun mark(a: Attendance)
+
+    @Query("DELETE FROM attendance WHERE entryId = :entryId AND date = :date")
+    suspend fun unmark(entryId: Long, date: String)
+}

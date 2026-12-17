@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 8 — Profession tools
-- **Status:** starting — elder mode done (simplified Home in `HomeScreen.kt`).
+- **Task:** Phase 9 — privacy policy, Play listing, data-safety form
+- **Status:** starting — profession tools done (`feature/tools/ToolScreen.kt`, DB v17)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
