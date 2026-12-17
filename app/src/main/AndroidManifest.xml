@@ -56,6 +56,7 @@
         <receiver android:name=".data.reminders.AppointmentAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.reminders.BillAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.reminders.DocumentAlarmReceiver" android:exported="false" />
+        <receiver android:name=".data.reminders.ReminderAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.prayer.PrayerAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.call.CallActionReceiver" android:exported="false" />
         <service android:name=".data.call.CallService" android:exported="false" android:foregroundServiceType="microphone|camera" />

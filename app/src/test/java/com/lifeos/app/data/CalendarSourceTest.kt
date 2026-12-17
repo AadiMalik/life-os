@@ -52,4 +52,29 @@ class CalendarSourceTest {
         // A baby's first birthday is next year, not the day it was born.
         assertEquals(0, items.count { it.kind == CalKind.Birthday && it.title == "Ali" })
     }
+
+    @Test fun dosesRemindersAndToolsWithTheirStatus() = runBlocking {
+        val today = java.time.LocalDate.now(ZoneOffset.UTC)
+        val ammi = db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
+        val med = db.medicineDao().insert(com.lifeos.app.data.db.Medicine(memberId = ammi, name = "Metformin", dose = "500 mg", instructions = "", times = "08:00,20:00"))
+        db.medicineDao().logDose(com.lifeos.app.data.db.DoseLog(medicineId = med, date = today.minusDays(1).toString(), time = "08:00", takenAtMillis = 0))
+        val r = db.reminderDao().insert(com.lifeos.app.data.db.Reminder(title = "Plants", startDate = today.minusDays(1).toString(), repeat = "Daily", untilDate = today.plusDays(1).toString(), createdAtMillis = 0))
+        db.reminderDao().markDone(com.lifeos.app.data.db.ReminderDone(r, today.toString()))
+        db.toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = "Tasks", title = "Report", date = today.toString(), done = true, createdAtMillis = 0))
+        db.toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = "Timetable", title = "Maths", weekday = today.dayOfWeek.value, time = "09:00", createdAtMillis = 0))
+        db.toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = "Pupils", title = "Ahmed", createdAtMillis = 0))
+
+        val items = CalendarSource(db, ZoneOffset.UTC).range(today.minusDays(3), today.plusDays(3)).first()
+        val doses = items.filter { it.kind == CalKind.Medicine }
+        // Doses start on the first day one was ticked: yesterday and on, two a day.
+        assertEquals(10, doses.size)
+        assertEquals(1, doses.count { it.done })
+        assertEquals(3, items.count { it.kind == CalKind.Reminder })
+        assertEquals(listOf(today), items.filter { it.kind == CalKind.Reminder && it.done }.map { it.date })
+        assertEquals(1, items.count { it.kind == CalKind.Task && it.done })
+        assertEquals(1, items.count { it.kind == CalKind.Class })
+        assertEquals(0, items.count { it.title == "Ahmed" })
+        // The assistant's agenda leaves doses out.
+        assertEquals(0, CalendarSource(db, ZoneOffset.UTC).range(today, today, withDoses = false).first().count { it.kind == CalKind.Medicine })
+    }
 }

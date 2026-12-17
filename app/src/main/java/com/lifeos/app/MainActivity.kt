@@ -55,6 +55,7 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch { container.database.appointmentDao().observeOpen().collect { container.appointmentReminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.billDao().observeUnpaid().collect { container.billReminders.rescheduleAll() } }
         lifecycleScope.launch { container.database.documentDao().observeAll().collect { container.documentReminders.rescheduleAll() } }
+        lifecycleScope.launch { container.database.reminderDao().observeAll().collect { container.reminderAlarms.rescheduleAll() } }
         // Chat follows sign-in: connect when someone signs in while the app is open, drop on sign-out.
         lifecycleScope.launch {
             container.auth.currentUser.map { it?.uid }.distinctUntilChanged().collect { uid ->

@@ -32,4 +32,28 @@ class CalendarPlanTest {
         ).getValue(d)
         assertEquals(listOf("Lab", "Dr. Saima", "LESCO"), day.map { it.title })
     }
+
+    @Test fun statusIsDoneMissedUpcomingOrInfo() {
+        val now = java.time.LocalDateTime.of(2026, 12, 17, 13, 0)
+        val d = LocalDate.of(2026, 12, 17)
+        assertEquals(CalStatus.Done, CalendarPlan.status(CalItem(d, CalKind.Medicine, "M", time = LocalTime.of(8, 0), done = true), now))
+        assertEquals(CalStatus.Missed, CalendarPlan.status(CalItem(d, CalKind.Medicine, "M", time = LocalTime.of(8, 0)), now))
+        // An hour of grace after the time, and untimed items only after their day.
+        assertEquals(CalStatus.Upcoming, CalendarPlan.status(CalItem(d, CalKind.Reminder, "R", time = LocalTime.of(12, 30)), now))
+        assertEquals(CalStatus.Upcoming, CalendarPlan.status(CalItem(d, CalKind.Task, "T"), now))
+        assertEquals(CalStatus.Missed, CalendarPlan.status(CalItem(d.minusDays(1), CalKind.Task, "T"), now))
+        assertEquals(CalStatus.Info, CalendarPlan.status(CalItem(d.minusDays(1), CalKind.Birthday, "B"), now))
+        assertEquals(CalStatus.Info, CalendarPlan.status(CalItem(d.minusDays(1), CalKind.Class, "C", time = LocalTime.of(9, 0)), now))
+    }
+
+    @Test fun viewsCoverTheRightDays() {
+        val d = LocalDate.of(2026, 12, 17) // Thursday
+        assertEquals(d to d, CalendarPlan.range(CalView.Day, d))
+        assertEquals(LocalDate.of(2026, 12, 14) to LocalDate.of(2026, 12, 20), CalendarPlan.range(CalView.Week, d))
+        assertEquals(LocalDate.of(2026, 12, 13) to LocalDate.of(2026, 12, 19), CalendarPlan.range(CalView.Week, d, DayOfWeek.SUNDAY))
+        assertEquals(LocalDate.of(2026, 12, 1) to LocalDate.of(2026, 12, 31), CalendarPlan.range(CalView.Month, d))
+        assertEquals(LocalDate.of(2026, 12, 24), CalendarPlan.shift(CalView.Week, d, 1))
+        assertEquals(LocalDate.of(2027, 1, 1), CalendarPlan.shift(CalView.Month, d, 1))
+        assertEquals(LocalDate.of(2026, 12, 16), CalendarPlan.shift(CalView.Day, d, -1))
+    }
 }

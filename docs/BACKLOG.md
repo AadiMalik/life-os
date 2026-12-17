@@ -112,7 +112,7 @@ Bugs first, then the bigger items. Each one: code + tests + screenshots + docs.
 - [x] Assistant: keeps the conversation history (saved on the phone, can be cleared); suggestions sit above the text box and hide while typing; voice "try again" loop fixed
 - [x] Settings: assistant reply language (English / Roman Urdu / Urdu) and voice language, separate from the app language
 - [x] Settings: date format; every date field uses a date picker (no free typing)
-- [ ] Calendar: day / week / month views with routine, reminders, done (green ✓), missed (red), upcoming; colour and icon per kind; past and future
-- [ ] Reminders for anything (custom reminder with date, time, repeat) from the calendar and from the assistant
+- [x] Calendar: day / week / month views with routine, reminders, done (green ✓), missed (red), upcoming; colour and icon per kind; past and future
+- [x] Reminders for anything (custom reminder with date, time, repeat) from the calendar and from the assistant
 - [ ] Assistant can add and remove things in the app (reminder, task, grocery item, appointment, note, medicine with confirmation)
 - [ ] Chat sign-in and finding people by phone number (Firebase phone auth: check the free-plan SMS limits first; no paid services)

@@ -383,3 +383,27 @@ data class AssistantTurn(
     val actionLabel: String = "",
     val actionRoute: String = "",
 )
+
+/**
+ * A reminder the user set for anything: [startDate] ISO, [time] "HH:mm" (null = all day),
+ * [repeat] a [com.lifeos.app.domain.Repeat] name, [untilDate] the last day it repeats (optional).
+ */
+@Entity(tableName = "reminders")
+data class Reminder(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val note: String = "",
+    val startDate: String,
+    val time: String? = null,
+    val repeat: String = "None",
+    val untilDate: String? = null,
+    val createdAtMillis: Long,
+)
+
+/** One day of a reminder marked done. */
+@Entity(
+    tableName = "reminder_done",
+    primaryKeys = ["reminderId", "date"],
+    foreignKeys = [ForeignKey(Reminder::class, ["id"], ["reminderId"], onDelete = ForeignKey.CASCADE)],
+)
+data class ReminderDone(val reminderId: Long, val date: String)

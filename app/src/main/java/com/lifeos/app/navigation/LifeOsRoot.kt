@@ -76,6 +76,8 @@ object Routes {
     fun docEdit(id: Long) = "doc-edit/$id"
     const val Money = "money"
     const val Calendar = "calendar"
+    const val Reminder = "reminder?id={id}&date={date}"
+    fun reminder(id: Long = 0, date: java.time.LocalDate? = null) = "reminder?id=$id" + (date?.let { "&date=$it" } ?: "")
     const val Tool = "tool/{kind}"
     const val Consult = "consult"
     /** Every tool, for every profession. */
@@ -107,7 +109,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.ScanFor, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Prayer, Routes.Tool, Routes.Tools, Routes.Consult)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.ScanFor, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Reminder, Routes.Prayer, Routes.Tool, Routes.Tools, Routes.Consult)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -305,6 +307,15 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 )
             }
             composable(Routes.Calendar) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = { nav.popBackStack() }, onOpen = { nav.go(it) }) }
+            composable(
+                Routes.Reminder,
+                arguments = listOf(
+                    androidx.navigation.navArgument("id") { type = androidx.navigation.NavType.LongType; defaultValue = 0L },
+                    androidx.navigation.navArgument("date") { nullable = true; defaultValue = null },
+                ),
+            ) { e ->
+                com.lifeos.app.feature.reminders.ReminderEditScreen(container, e.arguments?.getLong("id") ?: 0L, e.arguments?.getString("date"), onBack = { nav.popBackStack() })
+            }
             composable(Routes.Tool, arguments = listOf(navArgument("kind") { type = NavType.StringType })) { e ->
                 val kind = com.lifeos.app.domain.ToolKind.entries.firstOrNull { it.name == e.arguments?.getString("kind") } ?: com.lifeos.app.domain.ToolKind.Tasks
                 com.lifeos.app.feature.tools.ToolScreen(container, kind, onBack = { nav.popBackStack() })

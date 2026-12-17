@@ -57,6 +57,13 @@ interface MedicineDao {
     @Query("SELECT * FROM dose_logs WHERE date = :date")
     suspend fun logsForDate(date: String): List<DoseLog>
 
+    @Query("SELECT * FROM dose_logs WHERE date BETWEEN :from AND :to")
+    fun observeLogsBetween(from: String, to: String): Flow<List<DoseLog>>
+
+    /** The first day each medicine was ticked: the calendar counts missed doses only from then on. */
+    @Query("SELECT medicineId, MIN(date) AS date FROM dose_logs GROUP BY medicineId")
+    fun observeFirstLogs(): Flow<List<FirstLog>>
+
     @Query("SELECT * FROM medicines WHERE id = :id")
     suspend fun get(id: Long): Medicine?
 
@@ -498,6 +505,10 @@ interface ToolDao {
     @Query("SELECT * FROM tool_entries WHERE id = :id")
     suspend fun get(id: Long): ToolEntry?
 
+    /** Dated entries in a range, and every weekly one (timetable), for the calendar. */
+    @Query("SELECT * FROM tool_entries WHERE (date BETWEEN :from AND :to) OR weekday IS NOT NULL")
+    fun observeForCalendar(from: String, to: String): Flow<List<ToolEntry>>
+
     @Insert
     suspend fun insert(e: ToolEntry): Long
 
@@ -538,3 +549,41 @@ interface AssistantDao {
     @Query("DELETE FROM assistant_turns")
     suspend fun clear()
 }
+
+@Dao
+interface ReminderDao {
+    @Query("SELECT * FROM reminders ORDER BY startDate, time")
+    fun observeAll(): Flow<List<Reminder>>
+
+    @Query("SELECT * FROM reminders")
+    suspend fun all(): List<Reminder>
+
+    @Query("SELECT * FROM reminders WHERE id = :id")
+    suspend fun get(id: Long): Reminder?
+
+    @Insert
+    suspend fun insert(r: Reminder): Long
+
+    @Update
+    suspend fun update(r: Reminder)
+
+    @Query("DELETE FROM reminders WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM reminder_done WHERE date BETWEEN :from AND :to")
+    fun observeDone(from: String, to: String): Flow<List<ReminderDone>>
+
+    @Query("SELECT * FROM reminder_done")
+    fun observeAllDone(): Flow<List<ReminderDone>>
+
+    @Query("SELECT date FROM reminder_done WHERE reminderId = :id")
+    suspend fun doneDates(id: Long): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun markDone(d: ReminderDone)
+
+    @Query("DELETE FROM reminder_done WHERE reminderId = :id AND date = :date")
+    suspend fun unmarkDone(id: Long, date: String)
+}
+
+data class FirstLog(val medicineId: Long, val date: String)

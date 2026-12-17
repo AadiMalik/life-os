@@ -122,9 +122,7 @@ class AssistantBrain(
     private suspend fun calendar(from: LocalDate, days: Int): List<CalItem> {
         val to = from.plusDays(days.toLong() - 1)
         val source = CalendarSource(db(), zone)
-        var m = YearMonth.from(from)
-        val all = mutableListOf<CalItem>()
-        while (!m.isAfter(YearMonth.from(to))) { all += source.month(m).first(); m = m.plusMonths(1) }
+        val all = source.range(from, to, withDoses = false).first()
         return all.filter { !it.date.isBefore(from) && !it.date.isAfter(to) }
             .sortedWith(compareBy<CalItem>({ it.date }, { it.time == null }, { it.time }, { it.kind.ordinal }))
     }

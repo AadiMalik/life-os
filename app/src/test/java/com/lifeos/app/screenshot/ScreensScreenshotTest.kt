@@ -611,9 +611,46 @@ class ScreensScreenshotTest {
             val at = today.atTime(17, 30).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
             container.database.appointmentDao().insert(com.lifeos.app.data.db.Appointment(memberId = ammi, title = "Dr. Saima (sugar check)", place = "Shifa", atMillis = at))
             container.database.documentDao().insert(com.lifeos.app.data.db.SavedDocument(kind = "Cnic", title = "CNIC", holder = "Ammi", expiryDate = today.plusDays(9).toString(), addedAtMillis = 0))
+            seedRoutine(ammi, today)
         }
-        shoot("calendar", waitFor = "Dr. Saima (sugar check)") { Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}) } }
+        shoot("calendar", waitFor = "Dr. Saima (sugar check)") { Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}, now = today.atTime(13, 0)) } }
     }
+
+    /** A medicine (one dose taken this morning, last night's missed), a reminder, a task and a class. */
+    private suspend fun seedRoutine(member: Long, today: java.time.LocalDate) {
+        val db = container.database
+        val med = db.medicineDao().insert(com.lifeos.app.data.db.Medicine(memberId = member, name = "Metformin", dose = "500 mg", instructions = "", times = "08:00,20:00"))
+        db.medicineDao().logDose(com.lifeos.app.data.db.DoseLog(medicineId = med, date = today.minusDays(1).toString(), time = "08:00", takenAtMillis = 0))
+        db.medicineDao().logDose(com.lifeos.app.data.db.DoseLog(medicineId = med, date = today.toString(), time = "08:00", takenAtMillis = 0))
+        db.reminderDao().insert(com.lifeos.app.data.db.Reminder(title = "Pay school fee", startDate = today.toString(), time = "10:00", createdAtMillis = 0))
+        db.reminderDao().insert(com.lifeos.app.data.db.Reminder(title = "Water the plants", startDate = today.minusDays(3).toString(), repeat = "Daily", createdAtMillis = 0))
+        db.toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = "Tasks", title = "Send lab report", group = "Clinic", date = today.toString(), done = true, createdAtMillis = 0))
+        db.toolDao().insert(com.lifeos.app.data.db.ToolEntry(tool = "Meetings", title = "Hospital board", group = "Admin", date = today.toString(), time = "16:00", createdAtMillis = 0))
+    }
+
+    @Test fun calendarDay() {
+        val today = java.time.LocalDate.now()
+        runBlocking {
+            val ammi = container.database.familyDao().insert(com.lifeos.app.data.db.FamilyMember(name = "Ammi", relation = "Mother"))
+            seedRoutine(ammi, today)
+        }
+        shoot("calendar_day", waitFor = "Hospital board") {
+            Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}, now = today.atTime(13, 0), initialView = com.lifeos.app.domain.CalView.Day) }
+        }
+    }
+
+    @Test fun calendarWeek() {
+        val today = java.time.LocalDate.now()
+        runBlocking {
+            val ammi = container.database.familyDao().insert(com.lifeos.app.data.db.FamilyMember(name = "Ammi", relation = "Mother"))
+            seedRoutine(ammi, today)
+        }
+        shoot("calendar_week", waitFor = "Hospital board") {
+            Frame(Profession.Doctor) { com.lifeos.app.feature.calendar.CalendarScreen(container, onBack = {}, onOpen = {}, now = today.atTime(13, 0), initialView = com.lifeos.app.domain.CalView.Week) }
+        }
+    }
+
+    @Test fun reminderEdit() = shoot("reminder_edit") { Frame(Profession.Teacher) { com.lifeos.app.feature.reminders.ReminderEditScreen(container, 0, "2026-12-20", onBack = {}) } }
 
     private fun tool(kind: com.lifeos.app.domain.ToolKind, vararg e: com.lifeos.app.data.db.ToolEntry) = runBlocking {
         e.forEach { container.database.toolDao().insert(it.copy(tool = kind.name)) }

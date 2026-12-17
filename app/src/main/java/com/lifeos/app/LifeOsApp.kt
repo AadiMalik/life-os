@@ -67,6 +67,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
         }
     }
     val appointmentReminders: AppointmentReminders by lazy { AppointmentReminders(app) { database } }
+    val reminderAlarms: com.lifeos.app.data.reminders.ReminderAlarms by lazy { com.lifeos.app.data.reminders.ReminderAlarms(app) { database } }
     val billReminders: com.lifeos.app.data.reminders.BillReminders by lazy { com.lifeos.app.data.reminders.BillReminders(app) { database } }
     val documentReminders: com.lifeos.app.data.reminders.DocumentReminders by lazy { com.lifeos.app.data.reminders.DocumentReminders(app) { database } }
     /** Chat (phase 5): one HTTP client, the encryption engine and the socket to the chat server. */
@@ -127,6 +128,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
                 appointmentReminders.rescheduleAll()
                 billReminders.rescheduleAll()
                 documentReminders.rescheduleAll()
+                reminderAlarms.rescheduleAll()
                 emergency.clear()
                 emergencyCard.refresh()
                 prefs.clear()
@@ -148,6 +150,7 @@ class LifeOsApp : Application() {
         com.lifeos.app.data.assistant.AssistantPrefs.load(this)
         DoseReminders.createChannel(this)
         AppointmentReminders.createChannel(this)
+        com.lifeos.app.data.reminders.ReminderAlarms.createChannel(this)
         com.lifeos.app.data.reminders.BillReminders.createChannel(this)
         com.lifeos.app.data.reminders.DocumentReminders.createChannel(this)
         EmergencyCard.createChannel(this)
