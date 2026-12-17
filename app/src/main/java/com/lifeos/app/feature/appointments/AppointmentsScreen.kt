@@ -218,7 +218,11 @@ private fun AppointmentDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.field_doctor)) }, singleLine = true)
                 OutlinedTextField(place, { place = it }, label = { Text(stringResource(R.string.field_place)) }, singleLine = true)
-                OutlinedTextField(time, { time = it }, label = { Text(stringResource(R.string.field_when)) }, singleLine = true)
+                // Date and time from pickers; kept together as "yyyy-MM-dd HH:mm" for the form's check.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.lifeos.app.core.ui.DateField(time.substringBefore(' '), { d -> time = d + " " + time.substringAfter(' ', "10:00") }, stringResource(R.string.field_day), modifier = Modifier.weight(1.2f), clearable = false)
+                    com.lifeos.app.core.ui.TimeField(time.substringAfter(' ', ""), { t -> time = time.substringBefore(' ') + " " + t }, stringResource(R.string.field_time), modifier = Modifier.weight(1f), clearable = false)
+                }
                 Text(stringResource(R.string.remind_me), color = LifeColors.TextMuted, fontSize = 12.sp)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Appointments.REMIND_OPTIONS.forEach { m ->

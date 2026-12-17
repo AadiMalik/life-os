@@ -321,8 +321,8 @@ fun DocumentEditScreen(container: AppContainer, docId: Long, onBack: () -> Unit,
         OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.doc_title_hint)) }, placeholder = { Text(kindName) }, singleLine = true, isError = err == Documents.DocProblem.NameMissing, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(number, { number = it }, label = { Text(stringResource(R.string.sf_number)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(holder, { holder = it }, label = { Text(stringResource(R.string.doc_holder_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(issued, { issued = it }, label = { Text(stringResource(R.string.doc_issued)) }, singleLine = true, isError = err == Documents.DocProblem.BadDate, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(expiry, { expiry = it }, label = { Text(stringResource(R.string.doc_expiry_hint)) }, singleLine = true, isError = err != null && err != Documents.DocProblem.NameMissing, modifier = Modifier.fillMaxWidth())
+        com.lifeos.app.core.ui.DateField(issued, { issued = it }, stringResource(R.string.doc_issued), isError = err == Documents.DocProblem.BadDate)
+        com.lifeos.app.core.ui.DateField(expiry, { expiry = it }, stringResource(R.string.doc_expiry_hint), isError = err != null && err != Documents.DocProblem.NameMissing)
         Text(stringResource(R.string.remind_me), color = LifeColors.TextMuted, fontSize = 12.sp)
         Chips(Documents.REMIND_OPTIONS, remind, { stringResource(R.string.days_before, it) }) { remind = it }
         OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.asset_note)) }, modifier = Modifier.fillMaxWidth())

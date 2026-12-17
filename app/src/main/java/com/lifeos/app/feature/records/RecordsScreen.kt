@@ -173,7 +173,7 @@ private fun SaveRecordDialog(
                         )
                     }
                 }
-                OutlinedTextField(date, { date = it }, label = { Text(stringResource(R.string.field_date)) }, singleLine = true)
+                com.lifeos.app.core.ui.DateField(date, { date = it }, stringResource(R.string.field_date), clearable = false)
                 problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
             }
         },

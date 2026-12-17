@@ -111,7 +111,7 @@ Bugs first, then the bigger items. Each one: code + tests + screenshots + docs.
 - [x] Profession tools for everyone: tasks, meetings, attendance (classes/tuition), patients, follow-ups, timetable, grocery list available in every profession; the profession only picks what Home shows first
 - [ ] Assistant: keeps the conversation history (saved on the phone, can be cleared); suggestions sit above the text box and hide while typing; voice "try again" loop fixed
 - [ ] Settings: assistant reply language (English / Roman Urdu / Urdu) and voice language, separate from the app language
-- [ ] Settings: date format; every date field uses a date picker (no free typing)
+- [x] Settings: date format; every date field uses a date picker (no free typing)
 - [ ] Calendar: day / week / month views with routine, reminders, done (green ✓), missed (red), upcoming; colour and icon per kind; past and future
 - [ ] Reminders for anything (custom reminder with date, time, repeat) from the calendar and from the assistant
 - [ ] Assistant can add and remove things in the app (reminder, task, grocery item, appointment, note, medicine with confirmation)

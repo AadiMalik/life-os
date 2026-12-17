@@ -180,7 +180,7 @@ fun VaccinesScreen(container: AppContainer, memberId: Long, onBack: () -> Unit, 
             title = { Text(code) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(date, { date = it }, label = { Text(stringResource(R.string.edit_given_date)) }, singleLine = true, isError = bad)
+                    com.lifeos.app.core.ui.DateField(date, { date = it }, stringResource(R.string.edit_given_date), isError = bad, clearable = false)
                     if (bad) Text(stringResource(R.string.err_date), color = LifeColors.Danger, fontSize = 13.sp)
                     if (code in given) TextButton(onClick = { vm.remove(code); editing = null }) { Text(stringResource(R.string.remove_dose), color = LifeColors.Danger) }
                 }

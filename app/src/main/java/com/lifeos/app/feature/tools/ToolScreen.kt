@@ -378,9 +378,9 @@ private fun ToolDialog(
                         ) { Text(d.getDisplayName(TextStyle.SHORT, locale), fontSize = 12.sp, color = if (sel) LifeColors.OnAccent else LifeColors.Text) }
                     }
                 }
-                if (kind.date) OutlinedTextField(date, { date = it }, label = { Text(stringResource(if (kind == ToolKind.Patients) R.string.tool_f_next_visit else R.string.tool_f_due)) }, singleLine = true)
-                if (kind.time) OutlinedTextField(time, { time = it }, label = { Text(stringResource(if (kind.endTime) R.string.tool_f_start else R.string.tool_f_time)) }, singleLine = true)
-                if (kind.endTime) OutlinedTextField(end, { end = it }, label = { Text(stringResource(R.string.tool_f_end)) }, singleLine = true)
+                if (kind.date) com.lifeos.app.core.ui.DateField(date, { date = it }, stringResource(if (kind == ToolKind.Patients) R.string.tool_f_next_visit else if (kind == ToolKind.Meetings) R.string.field_day else R.string.tool_f_due))
+                if (kind.time) com.lifeos.app.core.ui.TimeField(time, { time = it }, stringResource(if (kind.endTime) R.string.tool_f_start else R.string.tool_f_time))
+                if (kind.endTime) com.lifeos.app.core.ui.TimeField(end, { end = it }, stringResource(R.string.tool_f_end))
                 OutlinedTextField(detail, { detail = it }, label = { Text(stringResource(detailLabel)) })
                 problem?.let {
                     Text(

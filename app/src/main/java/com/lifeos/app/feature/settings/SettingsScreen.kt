@@ -52,6 +52,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -200,6 +201,30 @@ private fun DisplayCard(container: AppContainer, profile: UserProfile) {
             stringResource(R.string.rtl_note),
             color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp),
         )
+    }
+    val dateStyle by com.lifeos.app.core.ui.DateStyles.current.collectAsState()
+    val sample = java.time.LocalDate.now()
+    GlassCard {
+        SectionLabel(stringResource(R.string.date_format))
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            com.lifeos.app.domain.DateStyle.entries.forEach { style ->
+                val selected = style == dateStyle
+                Text(
+                    style.format(sample),
+                    color = if (selected) LifeColors.OnAccent else LifeColors.Text,
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) p.accent else p.glass)
+                        .clickable { com.lifeos.app.core.ui.DateStyles.set(context, style) }
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                )
+            }
+        }
+        Text(stringResource(R.string.date_format_about), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {

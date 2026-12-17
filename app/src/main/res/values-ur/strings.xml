@@ -242,7 +242,7 @@
     <string name="add_record">+ شامل کریں</string>
     <string name="save_record">ریکارڈ محفوظ کریں</string>
     <string name="field_title">عنوان، مثلاً خون کا ٹیسٹ</string>
-    <string name="field_date">تاریخ (YYYY-MM-DD)</string>
+    <string name="field_date">تاریخ</string>
     <string name="kind_prescription">نسخہ</string>
     <string name="kind_report">رپورٹ</string>
     <string name="kind_xray">ایکسرے</string>
@@ -322,7 +322,7 @@
     <string name="appointments_card_empty">ڈاکٹر کے وزٹ شامل کریں اور ہر ایک سے پہلے یاد دہانی پائیں۔</string>
     <string name="field_height">قد (cm)</string>
     <string name="vital_height">قد</string>
-    <string name="field_birth">تاریخ پیدائش (YYYY-MM-DD، اختیاری)</string>
+    <string name="field_birth">تاریخ پیدائش (اختیاری)</string>
     <string name="birth_date">تاریخ پیدائش</string>
     <string name="err_birth">تاریخ پیدائش 2026-10-01 کی طرح لکھیں (آنے والی نہیں)۔</string>
     <string name="vaccinations">حفاظتی ٹیکے</string>
@@ -849,11 +849,11 @@
     <string name="tool_f_followup">کس سے / کیا فالو اپ</string>
     <string name="tool_f_task">کام</string>
     <string name="tool_f_project">پروجیکٹ</string>
-    <string name="tool_f_next_visit">اگلا وزٹ (yyyy-mm-dd)</string>
-    <string name="tool_f_due">تاریخ (yyyy-mm-dd)</string>
-    <string name="tool_f_start">شروع (hh:mm)</string>
-    <string name="tool_f_end">ختم (hh:mm)</string>
-    <string name="tool_f_time">وقت (hh:mm)</string>
+    <string name="tool_f_next_visit">اگلا وزٹ</string>
+    <string name="tool_f_due">آخری تاریخ</string>
+    <string name="tool_f_start">شروع</string>
+    <string name="tool_f_end">ختم</string>
+    <string name="tool_f_time">وقت</string>
     <string name="tool_p_title">براہ کرم نام لکھیں۔</string>
     <string name="tool_p_date">تاریخ ایسے لکھیں: 2026-12-31</string>
     <string name="tool_p_time">وقت ایسے لکھیں: 14:30</string>
@@ -1001,4 +1001,10 @@
     <string name="hub_budget_about">اس مہینے کا خرچ اور آمدن</string>
     <string name="hub_calendar_about">تاریخ والی ہر چیز</string>
     <string name="hub_prayer_about">اوقات اور یاد دہانی</string>
+    <string name="ok">ٹھیک ہے</string>
+    <string name="date_clear">ہٹائیں</string>
+    <string name="field_day">تاریخ</string>
+    <string name="field_time">وقت</string>
+    <string name="date_format">تاریخ کا انداز</string>
+    <string name="date_format_about">ایپ میں تاریخ کیسے لکھی جائے۔ تاریخ ہمیشہ کیلنڈر سے چنی جاتی ہے۔</string>
 </resources>

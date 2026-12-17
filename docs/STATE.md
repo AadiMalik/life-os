@@ -4,11 +4,11 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** none in progress. Chat over Firebase Firestore is done (owner must switch on Firestore, see below)
-- **Status:** waiting for the owner: Firestore setup and testing chat on two phones; owner may send design issues seen in build 82 (screenshots asked for)
+- **Task:** BACKLOG Phase 10 (owner feedback). Done so far: scan/gallery fixes, add-file dialog, prescription multi-save, scan "Save to", tools for everyone, date pickers + date format.
+- **Status:** in progress: next item is assistant history / suggestions above the text box / voice "try again"
 - **Branch with unfinished work:** none
-- **Files being changed:** —
-- **Next step:** fix design issues the owner reports; check chat once Firestore is on
+- **Files being changed:** feature/assistant/AssistantScreen.kt, domain/VoiceInput.kt
+- **Next step:** the next unticked Phase 10 item in docs/BACKLOG.md
 - **Last updated:** 2026-12-17 (session 3)
 
 ## How to resume

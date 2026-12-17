@@ -85,7 +85,7 @@ fun ColumnScope.ReviewForm(
                 Field(R.string.bill_name_hint, d.company, error = ReviewProblem.TitleMissing in step.problems) { onEdit(d.copy(company = it)) }
                 Field(R.string.sf_reference, d.reference) { onEdit(d.copy(reference = it)) }
                 Field(R.string.sf_amount, d.amount, error = ReviewProblem.AmountBad in step.problems) { onEdit(d.copy(amount = it)) }
-                Field(R.string.sf_due_date, d.dueDate, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(dueDate = it)) }
+                com.lifeos.app.core.ui.DateField(d.dueDate, { onEdit(d.copy(dueDate = it)) }, stringResource(R.string.sf_due_date), isError = ReviewProblem.DateBad in step.problems)
                 Field(R.string.sf_after_due, d.afterDue) { onEdit(d.copy(afterDue = it)) }
                 Tick(stringResource(R.string.repeat_monthly), d.repeat) { onEdit(d.copy(repeat = it)) }
             }
@@ -126,7 +126,7 @@ fun ColumnScope.ReviewForm(
             }
             is ReviewDraft.Report -> {
                 Field(R.string.sf_test, d.title, error = ReviewProblem.TitleMissing in step.problems) { onEdit(d.copy(title = it)) }
-                Field(R.string.sf_date, d.date, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(date = it)) }
+                com.lifeos.app.core.ui.DateField(d.date, { onEdit(d.copy(date = it)) }, stringResource(R.string.sf_date), isError = ReviewProblem.DateBad in step.problems)
             }
             is ReviewDraft.Document -> {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -143,8 +143,8 @@ fun ColumnScope.ReviewForm(
                 Field(R.string.doc_title_hint, d.title, error = ReviewProblem.TitleMissing in step.problems) { onEdit(d.copy(title = it)) }
                 Field(R.string.sf_number, d.number) { onEdit(d.copy(number = it)) }
                 Field(R.string.sf_name, d.name) { onEdit(d.copy(name = it)) }
-                Field(R.string.doc_issued, d.issued, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(issued = it)) }
-                Field(R.string.sf_expiry, d.expiry, error = ReviewProblem.DateBad in step.problems) { onEdit(d.copy(expiry = it)) }
+                com.lifeos.app.core.ui.DateField(d.issued, { onEdit(d.copy(issued = it)) }, stringResource(R.string.doc_issued), isError = ReviewProblem.DateBad in step.problems)
+                com.lifeos.app.core.ui.DateField(d.expiry, { onEdit(d.copy(expiry = it)) }, stringResource(R.string.sf_expiry), isError = ReviewProblem.DateBad in step.problems)
             }
         }
     }

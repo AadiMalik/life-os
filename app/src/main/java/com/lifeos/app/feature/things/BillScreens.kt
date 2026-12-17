@@ -334,7 +334,7 @@ fun BillEditScreen(container: AppContainer, billId: Long, onBack: () -> Unit, on
         OutlinedTextField(reference, { reference = it }, label = { Text(stringResource(R.string.sf_reference)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(amount, { amount = it }, label = { Text(stringResource(R.string.sf_amount)) }, singleLine = true, isError = err == Bills.BillProblem.BadAmount, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(afterDue, { afterDue = it }, label = { Text(stringResource(R.string.bill_after_due_hint)) }, singleLine = true, isError = err == Bills.BillProblem.BadAmount, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(due, { due = it }, label = { Text(stringResource(R.string.sf_due_date)) }, singleLine = true, isError = err == Bills.BillProblem.DueMissing || err == Bills.BillProblem.BadDate, modifier = Modifier.fillMaxWidth())
+        com.lifeos.app.core.ui.DateField(due, { due = it }, stringResource(R.string.sf_due_date), isError = err == Bills.BillProblem.DueMissing || err == Bills.BillProblem.BadDate)
         Text(stringResource(R.string.remind_me), color = LifeColors.TextMuted, fontSize = 12.sp)
         Chips(Bills.REMIND_OPTIONS, remind, { if (it == 0) stringResource(R.string.on_the_day) else stringResource(R.string.days_before, it) }) { remind = it }
         Row(Modifier.fillMaxWidth().clickable { repeat = !repeat }, verticalAlignment = Alignment.CenterVertically) {

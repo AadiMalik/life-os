@@ -190,8 +190,8 @@ fun AssetEditScreen(container: AppContainer, assetId: Long, onBack: () -> Unit, 
         OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.asset_name_hint)) }, singleLine = true, isError = err == Things.AssetProblem.TitleMissing, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(detail, { detail = it }, label = { Text(stringResource(R.string.asset_detail_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(value, { value = it }, label = { Text(stringResource(R.string.asset_value_hint)) }, singleLine = true, isError = err == Things.AssetProblem.BadValue, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(bought, { bought = it }, label = { Text(stringResource(R.string.asset_bought_hint)) }, singleLine = true, isError = err == Things.AssetProblem.BadDate, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(warranty, { warranty = it }, label = { Text(stringResource(R.string.asset_warranty_hint)) }, singleLine = true, isError = err == Things.AssetProblem.BadDate, modifier = Modifier.fillMaxWidth())
+        com.lifeos.app.core.ui.DateField(bought, { bought = it }, stringResource(R.string.asset_bought_hint), isError = err == Things.AssetProblem.BadDate)
+        com.lifeos.app.core.ui.DateField(warranty, { warranty = it }, stringResource(R.string.asset_warranty_hint), isError = err == Things.AssetProblem.BadDate)
         OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.asset_note)) }, modifier = Modifier.fillMaxWidth())
         err?.let {
             Text(

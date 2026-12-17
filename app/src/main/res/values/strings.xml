@@ -243,7 +243,7 @@
     <string name="add_record">+ Add</string>
     <string name="save_record">Save record</string>
     <string name="field_title">Title, e.g. Blood test</string>
-    <string name="field_date">Date (YYYY-MM-DD)</string>
+    <string name="field_date">Date</string>
     <string name="kind_prescription">Prescription</string>
     <string name="kind_report">Report</string>
     <string name="kind_xray">X-ray</string>
@@ -323,7 +323,7 @@
     <string name="appointments_card_empty">Add doctor visits and get a reminder before each one.</string>
     <string name="field_height">Height (cm)</string>
     <string name="vital_height">Height</string>
-    <string name="field_birth">Date of birth (YYYY-MM-DD, optional)</string>
+    <string name="field_birth">Date of birth (optional)</string>
     <string name="birth_date">Date of birth</string>
     <string name="err_birth">Write the date of birth like 2026-10-01 (not in the future).</string>
     <string name="vaccinations">Vaccinations</string>
@@ -850,11 +850,11 @@
     <string name="tool_f_followup">Who / what to follow up</string>
     <string name="tool_f_task">Task</string>
     <string name="tool_f_project">Project</string>
-    <string name="tool_f_next_visit">Next visit (yyyy-mm-dd)</string>
-    <string name="tool_f_due">Due (yyyy-mm-dd)</string>
-    <string name="tool_f_start">Starts (hh:mm)</string>
-    <string name="tool_f_end">Ends (hh:mm)</string>
-    <string name="tool_f_time">Time (hh:mm)</string>
+    <string name="tool_f_next_visit">Next visit</string>
+    <string name="tool_f_due">Due date</string>
+    <string name="tool_f_start">Starts</string>
+    <string name="tool_f_end">Ends</string>
+    <string name="tool_f_time">Time</string>
     <string name="tool_p_title">Please write a name.</string>
     <string name="tool_p_date">Write the date as 2026-12-31.</string>
     <string name="tool_p_time">Write the time as 14:30.</string>
@@ -1002,4 +1002,10 @@
     <string name="hub_budget_about">Spending and income this month</string>
     <string name="hub_calendar_about">Everything with a date</string>
     <string name="hub_prayer_about">Times and reminders</string>
+    <string name="ok">OK</string>
+    <string name="date_clear">Clear</string>
+    <string name="field_day">Date</string>
+    <string name="field_time">Time</string>
+    <string name="date_format">Date format</string>
+    <string name="date_format_about">How dates are shown in the app. Dates are always picked from a calendar.</string>
 </resources>

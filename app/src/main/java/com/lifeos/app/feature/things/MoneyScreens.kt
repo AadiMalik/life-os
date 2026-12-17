@@ -270,7 +270,7 @@ fun MoneyEditScreen(container: AppContainer, entryId: Long, startIncome: Boolean
         Text(stringResource(R.string.money_category), color = LifeColors.TextMuted, fontSize = 12.sp)
         Chips(MoneyCategory.of(income), category, { stringResource(it.label()) }) { category = it }
         OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.money_note_hint)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(date, { date = it }, label = { Text(stringResource(R.string.sf_date)) }, singleLine = true, isError = err == Money.MoneyProblem.BadDate || err == Money.MoneyProblem.FutureDate, modifier = Modifier.fillMaxWidth())
+        com.lifeos.app.core.ui.DateField(date, { date = it }, stringResource(R.string.sf_date), isError = err == Money.MoneyProblem.BadDate || err == Money.MoneyProblem.FutureDate, clearable = false)
         err?.let {
             Text(
                 stringResource(when (it) { Money.MoneyProblem.BadAmount -> R.string.money_err_amount; Money.MoneyProblem.BadDate -> R.string.err_date; Money.MoneyProblem.FutureDate -> R.string.money_err_future }),

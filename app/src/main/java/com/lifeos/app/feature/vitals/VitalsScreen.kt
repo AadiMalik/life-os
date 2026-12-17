@@ -220,7 +220,10 @@ private fun AddVitalDialog(
                     VitalType.Weight -> OutlinedTextField(first, { first = it }, label = { Text(stringResource(R.string.field_weight)) }, singleLine = true, keyboardOptions = numbers)
                     VitalType.Height -> OutlinedTextField(first, { first = it }, label = { Text(stringResource(R.string.field_height)) }, singleLine = true, keyboardOptions = numbers)
                 }
-                OutlinedTextField(time, { time = it }, label = { Text(stringResource(R.string.field_when)) }, singleLine = true)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.lifeos.app.core.ui.DateField(time.substringBefore(' '), { d -> time = d + " " + time.substringAfter(' ', "09:00") }, stringResource(R.string.field_day), modifier = Modifier.weight(1.2f), clearable = false)
+                    com.lifeos.app.core.ui.TimeField(time.substringAfter(' ', ""), { t -> time = time.substringBefore(' ') + " " + t }, stringResource(R.string.field_time), modifier = Modifier.weight(1f), clearable = false)
+                }
                 problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
             }
         },

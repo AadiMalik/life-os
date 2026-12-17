@@ -341,7 +341,7 @@ private fun MemberDialog(initial: FamilyMember?, onDismiss: () -> Unit, onSave: 
                     phone, { phone = it }, label = { Text(stringResource(R.string.field_phone)) }, singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 )
-                OutlinedTextField(birth, { birth = it }, label = { Text(stringResource(R.string.field_birth)) }, singleLine = true)
+                com.lifeos.app.core.ui.DateField(birth, { birth = it }, stringResource(R.string.field_birth))
                 problem?.let { Text(it.message(), color = LifeColors.Danger, fontSize = 13.sp) }
             }
         },
