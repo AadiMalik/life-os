@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — Backup / restore to the user's Google Drive
-- **Status:** starting — push notifications done (server FCM wake-up + app notifier).
+- **Task:** Phase 5 — Invite contacts who are not on Life OS
+- **Status:** starting — backup / restore done (Settings > Backup, `data/backup/Backup.kt`).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

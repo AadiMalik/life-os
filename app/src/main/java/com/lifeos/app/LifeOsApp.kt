@@ -59,6 +59,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val openChat = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val chatDirectory: com.lifeos.app.data.chat.ChatDirectory by lazy { com.lifeos.app.data.chat.ChatDirectory(database, chatApi) }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
+    val backup: com.lifeos.app.data.backup.Backup by lazy { com.lifeos.app.data.backup.Backup({ database }, recordFiles, chatFiles, prefs, emergency, app.cacheDir) }
     val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
     val emergencyCard: EmergencyCard by lazy { EmergencyCard(app, emergency) { database } }
 

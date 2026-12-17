@@ -458,6 +458,8 @@ class ScreensScreenshotTest {
         shoot("chat_group_new", waitFor = "Dr. Kamran Ali") { Frame(Profession.Homemaker) { com.lifeos.app.feature.chat.NewGroupScreen(container, onBack = {}, onCreated = {}) } }
     }
 
+    @Test fun backup() = shoot("backup") { Frame(Profession.Engineer) { com.lifeos.app.feature.settings.BackupScreen(container, onBack = {}) } }
+
     @Test fun chatNew() = shoot("chat_new") { Frame(Profession.Business) { com.lifeos.app.feature.chat.NewChatScreen(container, onBack = {}, onOpen = {}) } }
 
     private fun seedAssets(): Long = runBlocking {

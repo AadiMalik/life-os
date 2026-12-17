@@ -50,6 +50,7 @@ object Routes {
     const val Scan = "scan"
     const val Settings = "settings"
     const val Account = "account"
+    const val Backup = "backup"
     const val Welcome = "welcome"
     const val Records = "records/{memberId}"
     const val Record = "record/{recordId}"
@@ -87,7 +88,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -242,7 +243,8 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 ThingFileScreen(container, e.arguments!!.getLong("fileId"), onBack = { nav.popBackStack() })
             }
             composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
-            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }) }
+            composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }) }
+            composable(Routes.Backup) { com.lifeos.app.feature.settings.BackupScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Assistant) { AssistantScreen(onClose = { nav.popBackStack() }) }
         }

@@ -31,6 +31,9 @@ class EmergencyStore(context: Context) {
 
     fun remove(contact: SosContact) = save(_contacts.value - contact)
 
+    /** From a backup. */
+    fun replaceAll(list: List<SosContact>) = save(list.distinctBy { it.phone }.take(Emergency.MAX_CONTACTS))
+
     fun clear() {
         prefs.edit().clear().apply()
         _contacts.value = emptyList()

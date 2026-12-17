@@ -53,6 +53,24 @@ class RecordFiles(private val dir: File, private val maxBytes: Long = MedicalRec
 
     fun delete(name: String) { file(name).delete() }
 
+    /** Every stored file's name (for backups). */
+    fun names(): List<String> = dir.listFiles()?.map { it.name }?.filter { NAME.matches(it) }?.sorted().orEmpty()
+
+    /** Puts a file back under its old name (restoring a backup), sealed with this phone's key. */
+    fun restore(name: String, bytes: ByteArray) {
+        val target = file(name)
+        dir.mkdirs()
+        val k = key()
+        val out = if (k == null) bytes else {
+            val iv = ByteArray(IV).also { SecureRandom().nextBytes(it) }
+            val cipher = Cipher.getInstance(ALGO).apply { init(Cipher.ENCRYPT_MODE, k, GCMParameterSpec(TAG_BITS, iv)) }
+            MAGIC + iv + cipher.doFinal(bytes)
+        }
+        val tmp = File(dir, "$name.part")
+        tmp.writeBytes(out)
+        if (!tmp.renameTo(target)) throw IOException("Could not save the file")
+    }
+
     /** Whether the file is on this phone. */
     fun exists(name: String) = runCatching { file(name).exists() }.getOrDefault(false)
 
@@ -61,7 +79,7 @@ class RecordFiles(private val dir: File, private val maxBytes: Long = MedicalRec
 
     /** Only plain names made by [save]: never a path that could leave the folder. */
     private fun file(name: String): File {
-        require(name.matches(Regex("[A-Za-z0-9-]+\\.[a-z]+"))) { "Bad record file name" }
+        require(NAME.matches(name)) { "Bad record file name" }
         return File(dir, name)
     }
 
@@ -81,6 +99,7 @@ class RecordFiles(private val dir: File, private val maxBytes: Long = MedicalRec
 
     companion object {
         private val MAGIC = "LOS1".toByteArray()
+        private val NAME = Regex("[A-Za-z0-9-]+\\.[a-z]+")
         private const val IV = 12
         private const val TAG_BITS = 128
         private const val ALGO = "AES/GCM/NoPadding"
