@@ -958,4 +958,13 @@
     <string name="act_open_notes">Open notes</string>
     <string name="act_open_money">Open money</string>
     <string name="act_open_prayer">Open prayer times</string>
+    <string name="add_file_title">Add a photo or file</string>
+    <string name="add_file_camera">📷  Take a photo</string>
+    <string name="add_file_gallery">🖼  Choose from gallery</string>
+    <string name="add_file_document">📄  Choose a file (photo or PDF)</string>
+    <string name="add_file_files">📁  Choose from files</string>
+    <string name="scan_meds_found">%1$d medicines found. Check each one: save one at a time, or all together below.</string>
+    <string name="scan_med_saved">✓ Saved: %1$s · %2$s</string>
+    <string name="scan_save_this">I checked it · Save this medicine</string>
+    <string name="scan_prescription_link">📷 Scan prescription</string>
 </resources>

@@ -51,4 +51,19 @@ class ScanReviewTest {
         assertEquals(listOf(ReviewProblem.TitleMissing), ScanReview.check(ReviewDraft.Document("", "", "", ""), false))
         assertEquals(listOf(ReviewProblem.DateBad), ScanReview.check(ReviewDraft.Document("CNIC", "", "", "soon"), false))
     }
+
+    @Test fun medicinesCanBeSavedOneByOne() {
+        val ok = MedDraft("Metformin", "500 mg", "08:00, 20:00", "")
+        assertEquals(true, ScanReview.canSaveOne(ok))
+        assertEquals(false, ScanReview.canSaveOne(ok.copy(name = " ")))
+        assertEquals(false, ScanReview.canSaveOne(ok.copy(times = "sometime")))
+        assertEquals(false, ScanReview.canSaveOne(ok.copy(saved = true)))
+
+        // One saved on its own, the other still to check: only the unsaved one is looked at.
+        val d = ReviewDraft.Prescription("Dr. A", listOf(ok.copy(saved = true), MedDraft("", "", "", "")), checked = true)
+        assertEquals(listOf(ReviewProblem.MedicineName, ReviewProblem.MedicineTimes), ScanReview.check(d, memberChosen = true))
+        // All saved one by one: nothing left that stops finishing.
+        val all = d.copy(medicines = listOf(ok.copy(saved = true)))
+        assertEquals(emptyList<ReviewProblem>(), ScanReview.check(all, memberChosen = true))
+    }
 }

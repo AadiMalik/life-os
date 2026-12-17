@@ -957,4 +957,13 @@
     <string name="act_open_notes">نوٹس کھولیں</string>
     <string name="act_open_money">پیسے کھولیں</string>
     <string name="act_open_prayer">نماز کے اوقات کھولیں</string>
+    <string name="add_file_title">تصویر یا فائل شامل کریں</string>
+    <string name="add_file_camera">📷  تصویر کھینچیں</string>
+    <string name="add_file_gallery">🖼  گیلری سے چنیں</string>
+    <string name="add_file_document">📄  فائل چنیں (تصویر یا پی ڈی ایف)</string>
+    <string name="add_file_files">📁  فائلوں سے چنیں</string>
+    <string name="scan_meds_found">%1$d دوائیں ملیں۔ ہر ایک چیک کریں: ایک ایک کر کے محفوظ کریں یا نیچے سب اکٹھی۔</string>
+    <string name="scan_med_saved">✓ محفوظ: %1$s · %2$s</string>
+    <string name="scan_save_this">میں نے چیک کر لی · یہ دوا محفوظ کریں</string>
+    <string name="scan_prescription_link">📷 نسخہ اسکین کریں</string>
 </resources>

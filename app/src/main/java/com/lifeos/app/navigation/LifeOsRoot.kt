@@ -51,6 +51,9 @@ import com.lifeos.app.feature.things.ThingFileScreen
 object Routes {
     const val Assistant = "assistant"
     const val Scan = "scan"
+    /** The scan opened for one kind of page ("Scan a prescription"). */
+    const val ScanFor = "scan?type={type}"
+    fun scanFor(type: com.lifeos.app.domain.DocType) = "scan?type=${type.name}"
     const val Settings = "settings"
     const val Account = "account"
     const val Backup = "backup"
@@ -102,7 +105,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Prayer, Routes.Tool, Routes.Consult)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.ScanFor, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note, Routes.Calendar, Routes.Prayer, Routes.Tool, Routes.Consult)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -178,7 +181,7 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                     today = today, onToggle = vm::toggleDose, prayerLine = prayerLine,
                 )
             }
-            composable(Tab.Health.route) { HealthScreen(container, onOpenRecords = { nav.navigate(Routes.records(it)) }, onOpenVitals = { nav.navigate(Routes.vitals(it)) }, onOpenAppointments = { nav.navigate(Routes.appointments(it)) }, onOpenVaccines = { nav.navigate(Routes.vaccines(it)) }, onOpenEmergency = { nav.navigate(Routes.emergency(it)) }) }
+            composable(Tab.Health.route) { HealthScreen(container, onScanPrescription = { nav.navigate(Routes.scanFor(com.lifeos.app.domain.DocType.Prescription)) }, onOpenRecords = { nav.navigate(Routes.records(it)) }, onOpenVitals = { nav.navigate(Routes.vitals(it)) }, onOpenAppointments = { nav.navigate(Routes.appointments(it)) }, onOpenVaccines = { nav.navigate(Routes.vaccines(it)) }, onOpenEmergency = { nav.navigate(Routes.emergency(it)) }) }
             composable(Routes.Records, arguments = listOf(navArgument("memberId") { type = NavType.LongType })) { e ->
                 RecordsScreen(
                     container, e.arguments!!.getLong("memberId"),
@@ -306,7 +309,10 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             }
             composable(Routes.Consult) { com.lifeos.app.feature.call.ConsultScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Prayer) { com.lifeos.app.feature.prayer.PrayerScreen(container, onBack = { nav.popBackStack() }) }
-            composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
+            composable(Routes.ScanFor, arguments = listOf(androidx.navigation.navArgument("type") { nullable = true; defaultValue = null })) { e ->
+                val type = e.arguments?.getString("type")?.let { t -> com.lifeos.app.domain.DocType.entries.firstOrNull { it.name == t } }
+                ScanScreen(container, onBack = { nav.popBackStack() }, type = type)
+            }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }, onPrayer = { nav.navigate(Routes.Prayer) }) }
             composable(Routes.Backup) { com.lifeos.app.feature.settings.BackupScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Account) { AccountScreen(container, onBack = { nav.popBackStack() }) }

@@ -96,9 +96,9 @@ import androidx.compose.ui.platform.LocalContext as LocalCtx
  * then flatten it. Reading the text comes in the next step. Nothing leaves the phone.
  */
 @Composable
-fun ScanScreen(container: com.lifeos.app.AppContainer, onBack: () -> Unit) {
+fun ScanScreen(container: com.lifeos.app.AppContainer, onBack: () -> Unit, type: DocType? = null) {
     val app = LocalContext.current.applicationContext as android.app.Application
-    val vm: ScanViewModel = viewModel { ScanViewModel(app, container) }
+    val vm: ScanViewModel = viewModel { ScanViewModel(app, container).also { it.preferredType = type } }
     val members by vm.members.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val step by vm.step.collectAsStateWithLifecycle()
@@ -117,7 +117,7 @@ fun ScanScreen(container: com.lifeos.app.AppContainer, onBack: () -> Unit) {
         camera = { modifier -> CameraPreview(modifier, onCaptured = vm::onCaptured) },
         onMoveCorner = vm::moveCorner, onWholePhoto = vm::useWholePhoto,
         onConfirm = vm::confirmCrop, onRetake = vm::retake, onPickType = vm::pickType,
-        members = members, onReview = vm::review, onEdit = vm::edit, onPickMember = vm::pickMember, onSave = vm::save, onBackToPage = vm::backToPage,
+        members = members, onReview = vm::review, onEdit = vm::edit, onSaveOne = vm::saveOne, onPickMember = vm::pickMember, onSave = vm::save, onBackToPage = vm::backToPage,
     )
 }
 
@@ -138,6 +138,7 @@ fun ScanContent(
     members: List<com.lifeos.app.data.db.FamilyMember> = emptyList(),
     onReview: () -> Unit = {},
     onEdit: (com.lifeos.app.domain.ReviewDraft) -> Unit = {},
+    onSaveOne: (Int) -> Unit = {},
     onPickMember: (Long) -> Unit = {},
     onSave: () -> Unit = {},
     onBackToPage: () -> Unit = {},
@@ -195,7 +196,7 @@ fun ScanContent(
                 Buttons(R.string.retake, onRetake, R.string.scan_review, onReview, enabled = fields != null)
             }
             is ScanStep.Review -> {
-                ReviewForm(step, members, onEdit, onPickMember, Modifier.fillMaxWidth().weight(1f))
+                ReviewForm(step, members, onEdit, onSaveOne, onPickMember, Modifier.fillMaxWidth().weight(1f))
                 Buttons(
                     R.string.back, onBackToPage, if (step.saving) R.string.saving else R.string.confirm_save, onSave,
                     enabled = !step.saving && step.problems.isEmpty(),

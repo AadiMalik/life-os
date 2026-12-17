@@ -63,9 +63,14 @@ class Attachments(private val container: AppContainer, private val owner: String
 
     fun attach(context: Context, uri: Uri?) {
         uri ?: return
-        val mime = context.contentResolver.getType(uri)
+        attach(context, com.lifeos.app.core.ui.AddFiles.describe(context, uri, fallbackMime = null))
+    }
+
+    fun attach(context: Context, f: com.lifeos.app.core.ui.AddedFile) {
+        val uri = f.uri
+        val mime = f.mime
         if (!MedicalRecords.isSupported(mime)) { problem.value = com.lifeos.app.R.string.err_unsupported_file; return }
-        val display = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        val display = f.name
         busy.value = true; problem.value = null
         scope.launch {
             try {
@@ -77,7 +82,7 @@ class Attachments(private val container: AppContainer, private val owner: String
                 problem.value = com.lifeos.app.R.string.err_file_too_large
             } catch (_: Exception) {
                 problem.value = com.lifeos.app.R.string.err_unsupported_file
-            } finally { busy.value = false }
+            } finally { busy.value = false; com.lifeos.app.core.ui.AddFiles.discard(context, uri) }
         }
     }
 

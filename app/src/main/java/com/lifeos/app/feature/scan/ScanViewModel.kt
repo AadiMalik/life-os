@@ -103,6 +103,9 @@ class ScanViewModel(private val app: Application, private val container: AppCont
         _step.value = crop.copy(quad = Quad(Pt(0f, 0f), Pt(w, 0f), Pt(w, h), Pt(0f, h)))
     }
 
+    /** Set when the scan was opened for one kind of page (e.g. "Scan a prescription" in Health). */
+    var preferredType: DocType? = null
+
     fun confirmCrop() {
         val crop = _step.value as? ScanStep.Crop ?: return
         if (!DocumentEdges.isConvex(crop.quad)) return
@@ -115,7 +118,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
             _step.value = ScanStep.Page(page)
             val text = withContext(Dispatchers.Default) { reader().read(page) }
             lastText = text
-            if ((_step.value as? ScanStep.Page)?.page === page) _step.value = ScanStep.Page(page, text, DocTypes.guess(text.text).type)
+            if ((_step.value as? ScanStep.Page)?.page === page) _step.value = ScanStep.Page(page, text, preferredType ?: DocTypes.guess(text.text).type)
         }
     }
 
@@ -155,6 +158,30 @@ class ScanViewModel(private val app: Application, private val container: AppCont
         }
     }
 
+    /**
+     * Saves one medicine of the prescription now (the user tapped "Save this medicine" after
+     * checking it). The others stay on the form to check and save later or all together.
+     */
+    fun saveOne(index: Int) {
+        val r = _step.value as? ScanStep.Review ?: return
+        val d = r.draft as? ReviewDraft.Prescription ?: return
+        val memberId = r.memberId ?: return
+        val m = d.medicines.getOrNull(index)?.takeIf(ScanReview::canSaveOne) ?: return
+        viewModelScope.launch {
+            val ok = runCatching {
+                withContext(Dispatchers.IO) {
+                    container.database.medicineDao().insert(
+                        Medicine(memberId = memberId, name = m.name.trim(), dose = m.dose.trim(), instructions = m.instructions.trim(), times = MedicineForm.normalizeTimes(m.times.replace('،', ','))),
+                    )
+                }
+            }.isSuccess
+            if (!ok) { _error.value = true; return@launch }
+            val now = _step.value as? ScanStep.Review ?: return@launch
+            val nd = now.draft as? ReviewDraft.Prescription ?: return@launch
+            _step.value = now.copy(draft = nd.copy(medicines = nd.medicines.toMutableList().also { it[index] = it[index].copy(saved = true) }))
+        }
+    }
+
     private suspend fun store(r: ScanStep.Review, memberId: Long): ScanStep.Saved {
         val month = (lastFields as? com.lifeos.app.domain.Extracted.Bill)?.month
         val db = container.database
@@ -166,7 +193,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
         }
         return when (val d = r.draft) {
             is ReviewDraft.Prescription -> {
-                val chosen = d.medicines.filter { it.include }
+                val chosen = d.medicines.filter { it.include && !it.saved }
                 db.withTransaction {
                     chosen.forEach { m ->
                         db.medicineDao().insert(
@@ -175,7 +202,7 @@ class ScanViewModel(private val app: Application, private val container: AppCont
                     }
                 }
                 if (d.keepPhoto) photo(RecordKind.Prescription, listOf("Prescription", d.doctor.trim()).filter { it.isNotEmpty() }.joinToString(" · "), today)
-                ScanStep.Saved(r.type, chosen.size, d.keepPhoto)
+                ScanStep.Saved(r.type, chosen.size + d.medicines.count { it.saved }, d.keepPhoto)
             }
             is ReviewDraft.Report -> {
                 val date = ScanReview.parseDate(d.date)?.takeIf { it != LocalDate.MIN && !it.isAfter(today) } ?: today

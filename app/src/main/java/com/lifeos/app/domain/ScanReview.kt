@@ -4,7 +4,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** A medicine as the user edits it; [times] is text like "08:00, 20:00". */
-data class MedDraft(val name: String, val dose: String, val times: String, val instructions: String, val include: Boolean = true)
+/** One medicine read from a prescription; [saved] once the user saved it on its own. */
+data class MedDraft(val name: String, val dose: String, val times: String, val instructions: String, val include: Boolean = true, val saved: Boolean = false)
 
 /** Editable text for every field of a scan. Nothing here is saved until the user confirms. */
 sealed interface ReviewDraft {
@@ -52,6 +53,9 @@ object ScanReview {
         return parts.map { MedicineForm.parseTime(it) ?: return null }.distinct().sorted()
     }
 
+    /** Whether one medicine can be saved on its own (the user checks its name, dose and times first). */
+    fun canSaveOne(m: MedDraft): Boolean = !m.saved && m.name.isNotBlank() && times(m.times) != null
+
     /** Problems that stop saving. [memberChosen] matters only for health pages. */
     fun check(d: ReviewDraft, memberChosen: Boolean): List<ReviewProblem> = buildList {
         when (d) {
@@ -62,8 +66,8 @@ object ScanReview {
                 if (parseDate(d.dueDate).let { it == null || it == LocalDate.MIN }) add(ReviewProblem.DateBad)
             }
             is ReviewDraft.Prescription -> {
-                val chosen = d.medicines.filter { it.include }
-                if (chosen.isEmpty()) add(ReviewProblem.NoMedicines)
+                val chosen = d.medicines.filter { it.include && !it.saved }
+                if (chosen.isEmpty() && d.medicines.none { it.saved }) add(ReviewProblem.NoMedicines)
                 if (chosen.any { it.name.isBlank() }) add(ReviewProblem.MedicineName)
                 if (chosen.any { times(it.times) == null }) add(ReviewProblem.MedicineTimes)
                 if (!d.checked) add(ReviewProblem.NotChecked)

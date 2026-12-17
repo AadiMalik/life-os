@@ -220,7 +220,7 @@ fun DocumentScreen(container: AppContainer, docId: Long, onBack: () -> Unit, onE
     val problem by vm.files.problem.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val p = LocalProfession.current
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { vm.files.attach(context, it) }
+    val addFile = com.lifeos.app.core.ui.rememberAddFile { vm.files.attach(context, it) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     Column(
@@ -269,7 +269,7 @@ fun DocumentScreen(container: AppContainer, docId: Long, onBack: () -> Unit, onE
             }
             Text(
                 stringResource(R.string.add_photo_document), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { pick.launch(MedicalRecords.PICKER_TYPES) }.padding(vertical = 8.dp),
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { addFile() }.padding(vertical = 8.dp),
             )
             problem?.let { Text(stringResource(it), color = LifeColors.Danger, fontSize = 13.sp) }
         }

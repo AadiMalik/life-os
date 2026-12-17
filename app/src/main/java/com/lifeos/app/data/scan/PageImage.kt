@@ -61,27 +61,60 @@ object PageImage {
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, m, true)
     }
 
-    /** Loads a gallery photo upright, already shrunk so a 50 MP photo does not run out of memory. */
+    /**
+     * Loads a gallery photo upright, already shrunk so a 50 MP photo does not run out of memory.
+     * The picked file is copied into the cache once first: some galleries and cloud photos can
+     * only be read once, or slowly. HEIC and other formats go through ImageDecoder (Android 9+).
+     */
     fun load(context: Context, uri: Uri): Bitmap? {
-        val resolver = context.contentResolver
+        val tmp = File(context.cacheDir, "scan/picked")
+        tmp.parentFile?.mkdirs()
+        try {
+            context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } } ?: return null
+            if (tmp.length() == 0L) return null
+            return decodeFile(tmp)
+        } finally {
+            tmp.delete()
+        }
+    }
+
+    /** A photo file upright, at most [MAX_SIDE] on the long side, as a normal (software) bitmap. */
+    fun decodeFile(file: File): Bitmap? {
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            runCatching {
+                val src = android.graphics.ImageDecoder.createSource(file)
+                val bmp = android.graphics.ImageDecoder.decodeBitmap(src) { decoder, info, _ ->
+                    decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                    decoder.isMutableRequired = false
+                    val big = max(info.size.width, info.size.height)
+                    if (big > MAX_SIDE) {
+                        val f = MAX_SIDE.toFloat() / big
+                        decoder.setTargetSize((info.size.width * f).roundToInt().coerceAtLeast(1), (info.size.height * f).roundToInt().coerceAtLeast(1))
+                    }
+                }
+                return argb(bmp) // ImageDecoder already applies the EXIF rotation
+            }
+        }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        BitmapFactory.decodeFile(file.path, bounds)
         if (bounds.outWidth <= 0) return null
         var sample = 1
         while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
-        val bmp = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample }) } ?: return null
+        val bmp = BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         val rotation = runCatching {
-            resolver.openInputStream(uri)?.use {
-                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                    ExifInterface.ORIENTATION_ROTATE_90 -> 90
-                    ExifInterface.ORIENTATION_ROTATE_180 -> 180
-                    ExifInterface.ORIENTATION_ROTATE_270 -> 270
-                    else -> 0
-                }
-            } ?: 0
+            when (ExifInterface(file.path).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
+            }
         }.getOrDefault(0)
-        return upright(bmp, rotation)
+        return upright(argb(bmp), rotation)
     }
+
+    /** HDR and 16-bit photos decode to other pixel formats; the page finder wants plain 8-bit colour. */
+    private fun argb(b: Bitmap): Bitmap =
+        if (b.config == Bitmap.Config.ARGB_8888) b else b.copy(Bitmap.Config.ARGB_8888, false) ?: b
 
     /** Saves the flat page for the reading step; kept in the cache only. */
     fun save(bitmap: Bitmap, file: File) {

@@ -51,13 +51,14 @@ class RecordsViewModel(private val container: AppContainer, private val memberId
 
     fun onPicked(context: Context, uri: Uri?) {
         if (uri == null) return
-        val mime = context.contentResolver.getType(uri)
-        if (!MedicalRecords.isSupported(mime)) { problem.value = RecordProblem.Unsupported; return }
-        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
-        }
+        onAdded(com.lifeos.app.core.ui.AddFiles.describe(context, uri, fallbackMime = null))
+    }
+
+    /** A photo taken, or a photo / PDF chosen: asks for its title and kind next. */
+    fun onAdded(f: com.lifeos.app.core.ui.AddedFile) {
+        if (!MedicalRecords.isSupported(f.mime)) { problem.value = RecordProblem.Unsupported; return }
         problem.value = null
-        picked.value = PickedFile(uri, mime!!, MedicalRecords.suggestTitle(name))
+        picked.value = PickedFile(f.uri, f.mime!!, MedicalRecords.suggestTitle(f.name))
     }
 
     fun cancelPick() { picked.value = null; problem.value = null }
@@ -82,6 +83,7 @@ class RecordsViewModel(private val container: AppContainer, private val memberId
                     ),
                 )
                 picked.value = null; problem.value = null
+                com.lifeos.app.core.ui.AddFiles.discard(context, file.uri)
             } catch (_: FileTooLargeException) {
                 problem.value = RecordProblem.TooLarge
             } catch (_: Exception) {

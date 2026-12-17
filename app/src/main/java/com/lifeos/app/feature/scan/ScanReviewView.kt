@@ -41,6 +41,7 @@ fun ColumnScope.ReviewForm(
     step: ScanStep.Review,
     members: List<FamilyMember>,
     onEdit: (ReviewDraft) -> Unit,
+    onSaveOne: (Int) -> Unit,
     onPickMember: (Long) -> Unit,
     modifier: Modifier,
 ) {
@@ -90,8 +91,11 @@ fun ColumnScope.ReviewForm(
             }
             is ReviewDraft.Prescription -> {
                 Field(R.string.sf_doctor, d.doctor) { onEdit(d.copy(doctor = it)) }
+                if (d.medicines.size > 1) Text(stringResource(R.string.scan_meds_found, d.medicines.size), color = LifeColors.TextMuted, fontSize = 12.sp)
                 d.medicines.forEachIndexed { i, m ->
-                    MedicineBox(m, i) { changed -> onEdit(d.copy(medicines = d.medicines.toMutableList().also { it[i] = changed }, checked = false)) }
+                    MedicineBox(m, i, canSave = step.memberId != null && com.lifeos.app.domain.ScanReview.canSaveOne(m), onSave = { onSaveOne(i) }) { changed ->
+                        onEdit(d.copy(medicines = d.medicines.toMutableList().also { it[i] = changed }, checked = false))
+                    }
                 }
                 Text(
                     stringResource(R.string.scan_add_medicine), color = p.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -147,18 +151,28 @@ private fun Field(label: Int, value: String, error: Boolean = false, onChange: (
 }
 
 @Composable
-private fun MedicineBox(m: MedDraft, index: Int, onChange: (MedDraft) -> Unit) {
+private fun MedicineBox(m: MedDraft, index: Int, canSave: Boolean, onSave: () -> Unit, onChange: (MedDraft) -> Unit) {
+    val p = LocalProfession.current
     val shape = RoundedCornerShape(16.dp)
     Column(
-        Modifier.fillMaxWidth().clip(shape).border(1.dp, LifeColors.GlassBorder, shape).padding(10.dp),
+        Modifier.fillMaxWidth().clip(shape).border(1.dp, if (m.saved) LifeColors.Success else LifeColors.GlassBorder, shape).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
+        if (m.saved) {
+            // Saved on its own: shown, no longer editable here (edit it in Health).
+            Text(stringResource(R.string.scan_med_saved, listOf(m.name, m.dose).filter { it.isNotBlank() }.joinToString(" "), m.times), color = LifeColors.Success, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            return@Column
+        }
         Tick(stringResource(R.string.scan_medicine_n, index + 1), m.include) { onChange(m.copy(include = it)) }
         if (m.include) {
             Field(R.string.field_name, m.name) { onChange(m.copy(name = it)) }
             Field(R.string.field_dose, m.dose) { onChange(m.copy(dose = it)) }
             Field(R.string.field_times, m.times) { onChange(m.copy(times = it)) }
             Field(R.string.field_how, m.instructions) { onChange(m.copy(instructions = it)) }
+            Text(
+                stringResource(R.string.scan_save_this), color = if (canSave) p.accent else LifeColors.TextFaint, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(enabled = canSave, onClick = onSave).padding(vertical = 6.dp),
+            )
         }
     }
 }

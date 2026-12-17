@@ -84,7 +84,7 @@ fun AssetScreen(container: AppContainer, assetId: Long, onBack: () -> Unit, onEd
     val busy by vm.files.busy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val p = LocalProfession.current
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { vm.files.attach(context, it) }
+    val addFile = com.lifeos.app.core.ui.rememberAddFile { vm.files.attach(context, it) }
     var confirmDelete by remember { mutableStateOf(false) }
 
     Column(
@@ -128,7 +128,7 @@ fun AssetScreen(container: AppContainer, assetId: Long, onBack: () -> Unit, onEd
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.add_photo_document), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(enabled = !busy) { pick.launch(MedicalRecords.PICKER_TYPES) }.padding(vertical = 8.dp),
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable(enabled = !busy) { addFile() }.padding(vertical = 8.dp),
                 )
                 if (busy) CircularProgressIndicator(color = p.accent, strokeWidth = 2.dp, modifier = Modifier.padding(start = 10.dp).height(16.dp))
             }

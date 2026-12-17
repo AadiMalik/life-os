@@ -74,7 +74,7 @@ fun RecordsScreen(container: AppContainer, memberId: Long, onBack: () -> Unit, o
     val context = LocalContext.current
     val p = LocalProfession.current
     val locale = LocalConfiguration.current.locales[0]
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { vm.onPicked(context, it) }
+    val addFile = com.lifeos.app.core.ui.rememberAddFile { vm.onAdded(it) }
 
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -92,7 +92,7 @@ fun RecordsScreen(container: AppContainer, memberId: Long, onBack: () -> Unit, o
             Text(
                 stringResource(R.string.add_record), color = LifeColors.OnAccent, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(p.accent)
-                    .clickable { pick.launch(MedicalRecords.PICKER_TYPES) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    .clickable { addFile() }.padding(horizontal = 14.dp, vertical = 10.dp),
             )
         }
         if (picked == null && problem != null) Text(problem!!.message(), color = LifeColors.Danger, fontSize = 13.sp)

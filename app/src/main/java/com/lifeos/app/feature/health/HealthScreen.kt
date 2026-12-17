@@ -95,6 +95,7 @@ fun HealthScreen(
     onOpenAppointments: (Long) -> Unit = {},
     onOpenVaccines: (Long) -> Unit = {},
     onOpenEmergency: (Long) -> Unit = {},
+    onScanPrescription: () -> Unit = {},
 ) {
     val vm: HealthViewModel = viewModel { HealthViewModel(container) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -156,7 +157,11 @@ fun HealthScreen(
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.add_medicine_link), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clickable { showAddMed = true }.padding(vertical = 8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                Text(stringResource(R.string.add_medicine_link), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clickable { showAddMed = true }.padding(vertical = 8.dp))
+                // Reads every medicine on the prescription; the user checks each before it is saved.
+                Text(stringResource(R.string.scan_prescription_link), color = p.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.clickable(onClick = onScanPrescription).padding(vertical = 8.dp))
+            }
         }
 
         if (state.stopped.isNotEmpty()) {
