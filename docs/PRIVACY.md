@@ -75,6 +75,13 @@ content, only "something new is waiting".
 **Things you open yourself.** "Message on WhatsApp", "Video call on Google Meet", the
 invite link and email open those apps or sites; what happens there follows their policies.
 
+## Crash reports
+
+If the app closes unexpectedly, a short report is saved on the phone. It contains only the
+app version, Android version, phone model and the lines of code involved — no messages,
+names, health data or files. Nothing is sent: Settings offers to open a prefilled GitHub
+issue that you can read, change and submit yourself, or dismiss.
+
 ## Deleting your data
 
 - **Account:** Account → Delete account removes your account from sign-in and from the

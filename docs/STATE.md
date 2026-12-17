@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 9 — crash reporting that does not leak personal data
-- **Status:** starting — release signing done (`docs/RELEASE.md`; owner adds the secrets)
+- **Task:** Phase 6 — WebRTC voice/video calls + TURN (coturn)
+- **Status:** starting — Phase 8 and Phase 9 done (crash reports in `data/CrashCatcher.kt`)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —

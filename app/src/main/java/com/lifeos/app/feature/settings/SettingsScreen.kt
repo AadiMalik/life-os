@@ -119,6 +119,7 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
             SectionLabel(stringResource(R.string.prayer_times))
             Text(stringResource(R.string.prayer_settings_hint), color = LifeColors.Text, fontSize = 14.sp)
         }
+        CrashCard()
         DisplayCard(container, profile)
         LockCard(container)
         RemindersCard(container)
@@ -374,3 +375,25 @@ private fun ReminderRow(label: String, ok: Boolean, onAllow: () -> Unit) {
 }
 
 const val PRIVACY_URL = "https://github.com/AadiMalik/life-os/blob/main/docs/PRIVACY.md"
+
+/** Shown only after a crash: what happened, in plain words, and a way to tell the developer. */
+@Composable
+private fun CrashCard() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val catcher = remember { com.lifeos.app.data.CrashCatcher(ctx) }
+    var report by remember { mutableStateOf(catcher.latest()) }
+    val text = report ?: return
+    GlassCard(strong = true) {
+        SectionLabel(stringResource(R.string.crash_title))
+        Text(stringResource(R.string.crash_hint), color = LifeColors.Text, fontSize = 14.sp)
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            TextButton(onClick = {
+                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(com.lifeos.app.domain.CrashReport.issueUrl(GITHUB_REPO, text)))) }
+                catcher.clear(); report = null
+            }) { Text(stringResource(R.string.crash_send)) }
+            TextButton(onClick = { catcher.clear(); report = null }) { Text(stringResource(R.string.crash_dismiss), color = LifeColors.TextMuted) }
+        }
+    }
+}
+
+const val GITHUB_REPO = "AadiMalik/life-os"

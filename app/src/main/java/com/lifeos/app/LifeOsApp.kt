@@ -103,6 +103,7 @@ class LifeOsApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.lifeos.app.data.CrashCatcher(this).install()
         container = AppContainer(this)
         DoseReminders.createChannel(this)
         AppointmentReminders.createChannel(this)

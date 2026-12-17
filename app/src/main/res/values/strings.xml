@@ -863,4 +863,8 @@
     <string name="my_tools">My tools</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="privacy_hint">Your data stays on this phone. Only chat uses the internet, end-to-end encrypted. Tap to read the full policy.</string>
+    <string name="crash_title">The app closed unexpectedly</string>
+    <string name="crash_hint">A short report was saved on this phone. It has only code lines — no names, health data or messages. Send it so the problem can be fixed: you will see it before it is submitted on GitHub.</string>
+    <string name="crash_send">Send report</string>
+    <string name="crash_dismiss">Dismiss</string>
 </resources>

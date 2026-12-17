@@ -333,6 +333,11 @@ class ScreensScreenshotTest {
         Frame(Profession.Student) { SettingsScreen(container, profile(Profession.Student), onBack = {}, onAccount = {}) }
     }
 
+    @Test fun settingsAfterCrash() {
+        com.lifeos.app.data.CrashCatcher(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()).save(IllegalStateException("x"))
+        shoot("settings_crash", waitFor = "Send report") { Frame(Profession.Engineer) { SettingsScreen(container, profile(Profession.Engineer), onBack = {}, onAccount = {}) } }
+    }
+
     @Test fun welcome() = shoot("welcome") {
         Frame(Profession.Teacher) { WelcomeScreen(profile(Profession.Teacher), onCreateAccount = {}, onLater = {}) }
     }
