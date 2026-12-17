@@ -112,4 +112,54 @@ class AssistantBrainTest {
         assertEquals(AssistantAnswer.ChatWith("u-bilal", "Bilal Ahmed", true), ask("video call bilal"))
         assertEquals(AssistantAnswer.ChatWith("u-bilal", "Bilal Ahmed", false), ask("bilal ahmed ko call karo"))
     }
+
+    @Test fun appointmentsAgendaAndBirthdays() = runBlocking {
+        assertEquals(AssistantAnswer.NoAppointments, ask("next appointment"))
+        assertEquals(AssistantAnswer.Agenda(emptyList(), now.toLocalDate(), 7), ask("aaj kya hai"))
+        val at = LocalDateTime.of(2026, 12, 19, 17, 0)
+        db.appointmentDao().insert(com.lifeos.app.data.db.Appointment(memberId = ammi, title = "Dr. Saima", place = "Clinic", atMillis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()))
+        assertEquals(AssistantAnswer.Appointment("Dr. Saima", "Ammi", "Clinic", at, ammi), ask("meri appointment kab hai"))
+        val week = ask("this week") as AssistantAnswer.Agenda
+        assertEquals(listOf("Dr. Saima"), week.items.map { it.title })
+
+        assertEquals(AssistantAnswer.NoBirthdays, ask("birthday"))
+        db.familyDao().insert(FamilyMember(name = "Sara", relation = "Daughter", birthDate = "2020-01-05"))
+        assertEquals(AssistantAnswer.Birthday("Sara", LocalDate.of(2027, 1, 5), 7, now.toLocalDate()), ask("agli salgirah"))
+    }
+
+    @Test fun familyFactsStockMoneyDocs() = runBlocking {
+        db.familyDao().update(db.familyDao().get(ammi)!!.copy(bloodGroup = "B+", allergies = "Penicillin"))
+        val info = ask("ammi ka blood group") as AssistantAnswer.FamilyInfo
+        assertEquals(listOf("B+"), info.people.map { it.bloodGroup })
+        assertEquals(AssistantAnswer.NotInFamily("Bilal"), ask("bilal ka blood group"))
+
+        db.medicineDao().insert(Medicine(memberId = ammi, name = "Metformin", dose = "500 mg", instructions = "", times = "08:00,20:00", stock = 4))
+        db.medicineDao().insert(Medicine(memberId = ammi, name = "Panadol", dose = "", instructions = "", times = "12:00", stock = 30))
+        assertEquals(AssistantAnswer.Stock(listOf("Metformin 500 mg" to 4), true), ask("dawai ka stock"))
+
+        db.moneyDao().insert(com.lifeos.app.data.db.MoneyEntry(income = false, amount = 3_000, category = "Food", date = "2026-12-02", addedAtMillis = 0))
+        db.moneyDao().insert(com.lifeos.app.data.db.MoneyEntry(income = false, amount = 1_000, category = "Fuel", date = "2026-12-05", addedAtMillis = 0))
+        db.moneyDao().insert(com.lifeos.app.data.db.MoneyEntry(income = true, amount = 50_000, category = "Salary", date = "2026-12-01", addedAtMillis = 0))
+        db.moneyDao().insert(com.lifeos.app.data.db.MoneyEntry(income = false, amount = 9_000, category = "Rent", date = "2026-11-30", addedAtMillis = 0))
+        assertEquals(AssistantAnswer.Spending(4_000, 50_000, "Food", java.time.YearMonth.of(2026, 12)), ask("is mahine ka kharcha"))
+
+        db.documentDao().insert(com.lifeos.app.data.db.SavedDocument(kind = "Passport", title = "Passport", expiryDate = "2027-01-20", addedAtMillis = 0))
+        db.documentDao().insert(com.lifeos.app.data.db.SavedDocument(kind = "Cnic", title = "CNIC", expiryDate = "2030-01-01", addedAtMillis = 0))
+        assertEquals(AssistantAnswer.Documents(listOf("Passport" to LocalDate.of(2027, 1, 20)), now.toLocalDate()), ask("documents expiring"))
+    }
+
+    @Test fun notesPrayerAndScreens() = runBlocking {
+        val saved = mutableListOf<String>()
+        val b = AssistantBrain(
+            { db },
+            nextPrayer = { com.lifeos.app.domain.PrayerName.Asr to now.withHour(15) },
+            saveNote = { saved += it; 1L },
+        )
+        assertEquals(AssistantAnswer.NoteSaved, b.answer(AssistantIntentParser.parse("note likho doodh lana"), now))
+        assertEquals(listOf("doodh lana"), saved)
+        assertEquals(AssistantAnswer.Prayer(com.lifeos.app.domain.PrayerName.Asr, now.withHour(15)), b.answer(AssistantIntentParser.parse("next namaz"), now))
+        assertEquals(AssistantAnswer.Open(com.lifeos.app.domain.AssistantIntent.Screen.Settings), b.answer(AssistantIntentParser.parse("settings kholo"), now))
+        assertEquals(AssistantAnswer.Now(now), b.answer(AssistantIntentParser.parse("time kya hai"), now))
+        assertEquals(AssistantAnswer.Help, b.answer(AssistantIntentParser.parse("help"), now))
+    }
 }

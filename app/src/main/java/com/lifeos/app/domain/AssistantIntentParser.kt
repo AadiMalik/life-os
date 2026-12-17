@@ -13,7 +13,27 @@ sealed interface AssistantIntent {
     data object LastReport : AssistantIntent
     /** "sugar kitni thi", "last BP": the newest reading of [type]. */
     data class LastVital(val type: VitalType) : AssistantIntent
+    /** "help", "hello", "kya kar sakte ho": what the assistant can do. */
+    data object Help : AssistantIntent
+    data object NextAppointment : AssistantIntent
+    /** "aaj kya hai", "this week": the coming days from the calendar. */
+    data object Agenda : AssistantIntent
+    /** Blood group, allergies, conditions of [name] (null: the user, or everyone). */
+    data class FamilyInfo(val name: String?) : AssistantIntent
+    data object MedicineStock : AssistantIntent
+    data object Spending : AssistantIntent
+    data object DocumentsExpiring : AssistantIntent
+    data object Birthdays : AssistantIntent
+    data object VaccinesDue : AssistantIntent
+    data object NextPrayer : AssistantIntent
+    /** "note likho doodh lana": a new text note with [text]. */
+    data class AddNote(val text: String) : AssistantIntent
+    /** "settings kholo": a screen to open. */
+    data class Open(val screen: Screen) : AssistantIntent
+    data object DateTime : AssistantIntent
     data class Unknown(val text: String) : AssistantIntent
+
+    enum class Screen { Settings, Calendar, Health, Chat, Notes, Money, Prayer, Emergency, Things, Backup, Home }
 }
 
 /**
@@ -29,7 +49,9 @@ object AssistantIntentParser {
         "دوا" to "dawa", "دوائی" to "dawai", "گولی" to "goli", "بل" to "bill", "بلز" to "bills", "بلوں" to "bills",
         "اسکین" to "scan", "سکین" to "scan", "رپورٹ" to "report", "شوگر" to "sugar", "وزن" to "wazan",
         "کو" to "ko", "ویڈیو" to "video", "کرو" to "karo", "کریں" to "karo", "بجے" to "baje",
-        "رات" to "raat", "شام" to "shaam", "دوپہر" to "dopahar", "صبح" to "subah", "امی" to "ammi", "ابو" to "abbu",
+        "رات" to "raat", "نوٹ" to "note", "لکھو" to "likho", "کھولو" to "kholo", "نماز" to "namaz", "اپائنٹمنٹ" to "appointment",
+        "خرچہ" to "kharcha", "خرچ" to "kharch", "سالگرہ" to "salgirah", "ٹیکہ" to "teeka", "ٹیکے" to "teeke", "وقت" to "waqt", "تاریخ" to "tareekh",
+        "آج" to "aaj", "مدد" to "madad", "سلام" to "salam", "بلڈ" to "blood", "گروپ" to "group", "الرجی" to "allergy", "شام" to "shaam", "دوپہر" to "dopahar", "صبح" to "subah", "امی" to "ammi", "ابو" to "abbu",
     )
 
     /** Lower case, Latin digits, Urdu words in Roman letters. */
@@ -49,34 +71,102 @@ object AssistantIntentParser {
     fun parse(input: String): AssistantIntent {
         val t = normalize(input)
         if (t.isEmpty()) return AssistantIntent.Unknown(input)
+        val w = words(t)
 
-        val video = "video" in t
-        callTarget(t)?.let { return AssistantIntent.CallContact(it, video) }
+        noteText(input)?.let { return AssistantIntent.AddNote(it) }
+        openScreen(w)?.let { return it }
+
+        val video = has(w, "video")
+        callTarget(t, w)?.let { return AssistantIntent.CallContact(it, video) }
 
         return when {
-            has(t, "who called", "kis ki call", "kisne call", "kis ne call", "missed call", "call aayi", "call ai") -> AssistantIntent.WhoCalled
-            has(t, "message", "msg", "sms") -> AssistantIntent.ReadMessages
-            has(t, "medicine", "dawai", "dawa", "tablet", "goli") -> AssistantIntent.MedicineReminder(parseTime(t))
-            has(t, "bill") -> AssistantIntent.BillsDue
-            has(t, "scan") -> AssistantIntent.OpenScan
-            has(t, "report", "test result") -> AssistantIntent.LastReport
-            has(t, "sugar", "glucose") -> AssistantIntent.LastVital(VitalType.Sugar)
-            has(t, "bp", "blood pressure") -> AssistantIntent.LastVital(VitalType.BloodPressure)
-            has(t, "weight", "wazan", "wazn") -> AssistantIntent.LastVital(VitalType.Weight)
+            has(w, *CALLED) -> AssistantIntent.WhoCalled
+            has(w, "message", "msg", "sms", "whatsapp", "inbox") -> AssistantIntent.ReadMessages
+            has(w, "stock", "refill", "khatam") -> AssistantIntent.MedicineStock
+            has(w, "blood group", "allergy", "allergies", "condition", "conditions", "bimari") -> AssistantIntent.FamilyInfo(owner(w))
+            has(w, "medicine", "dawai", "dawa", "tablet", "goli", "dose") -> AssistantIntent.MedicineReminder(parseTime(t))
+            has(w, "bill", "bijli", "electricity") -> AssistantIntent.BillsDue
+            has(w, "scan") -> AssistantIntent.OpenScan
+            has(w, "report", "test result", "lab") -> AssistantIntent.LastReport
+            has(w, "sugar", "glucose") -> AssistantIntent.LastVital(VitalType.Sugar)
+            has(w, "bp", "blood pressure", "pressure") -> AssistantIntent.LastVital(VitalType.BloodPressure)
+            has(w, "weight", "wazan", "wazn") -> AssistantIntent.LastVital(VitalType.Weight)
+            has(w, "appointment", "checkup", "doctor visit", "clinic") -> AssistantIntent.NextAppointment
+            has(w, "vaccine", "vaccination", "teeka", "teeke", "tika", "tike") -> AssistantIntent.VaccinesDue
+            has(w, "birthday", "salgirah", "saalgirah") -> AssistantIntent.Birthdays
+            has(w, "expire", "expiry", "expires", "expiring", "passport", "license", "licence", "cnic", "document", "documents") -> AssistantIntent.DocumentsExpiring
+            has(w, "namaz", "prayer", "azan", "azaan", "fajr", "zuhr", "dhuhr", "asr", "maghrib", "isha") -> AssistantIntent.NextPrayer
+            has(w, "kharcha", "kharch", "kharchay", "spend", "spent", "spending", "expense", "expenses", "budget", "paisa", "paise", "income") -> AssistantIntent.Spending
+            has(w, "aaj kya", "today", "agenda", "schedule", "plan", "is hafte", "this week", "upcoming", "kal kya") -> AssistantIntent.Agenda
+            has(w, "time", "waqt", "kitne baje", "date", "tareekh", "din kya", "konsa din", "kaunsa din") -> AssistantIntent.DateTime
+            has(w, "help", "madad", "hello", "hi", "hey", "salam", "assalam", "assalamualaikum", "aoa", "kya kar sakte", "what can you") -> AssistantIntent.Help
             else -> AssistantIntent.Unknown(input)
         }
     }
 
-    private fun has(t: String, vararg words: String) = words.any { it in t }
+    private val CALLED = arrayOf("who called", "kis ki call", "kisne call", "kis ne call", "missed call", "call aayi", "call ai", "call aai")
+
+    private fun words(t: String) = t.split(Regex("[^\\p{L}\\p{N}:]+")).filter { it.isNotEmpty() }
+
+    /** A word matches itself or its plural ("bills", "messages"). */
+    private fun same(word: String, key: String) = word == key || word == key + "s" || word == key + "es"
+
+    /** True when one of [keys] (one or more words) appears as whole words in [w]. */
+    private fun has(w: List<String>, vararg keys: String) = keys.any { k ->
+        val parts = k.split(' ')
+        (0..w.size - parts.size).any { i -> parts.indices.all { j -> same(w[i + j], parts[j]) } }
+    }
+
+    private val NOTE = Regex("""^\s*(?:note\b\s*(?:likho|likh\s*do|karo|bana\s*do|down|this)?|remember\b(?:\s+that)?|yaad\s+rakho|نوٹ\s*(?:لکھو|لکھ\s*دو)?)\s*[:,\-،]?\s*""", RegexOption.IGNORE_CASE)
+
+    /** "note likho doodh lana", "note: call Bilal", "yaad rakho ..." → the note's text, as typed. */
+    private fun noteText(raw: String): String? {
+        val m = NOTE.find(raw) ?: return null
+        val text = raw.substring(m.range.last + 1).trim()
+        if (text.isEmpty() || words(normalize(text)).all { it in OPEN_WORDS }) return null
+        return text
+    }
+
+    private val OPEN_WORDS = setOf("open", "kholo", "khol", "do", "dikhao")
+
+    private val screens = listOf(
+        AssistantIntent.Screen.Settings to arrayOf("settings", "setting"),
+        AssistantIntent.Screen.Calendar to arrayOf("calendar", "calender"),
+        AssistantIntent.Screen.Health to arrayOf("health", "sehat"),
+        AssistantIntent.Screen.Chat to arrayOf("chat", "chats"),
+        AssistantIntent.Screen.Notes to arrayOf("notes", "note"),
+        AssistantIntent.Screen.Money to arrayOf("money", "hisaab", "hisab"),
+        AssistantIntent.Screen.Prayer to arrayOf("prayer", "namaz"),
+        AssistantIntent.Screen.Emergency to arrayOf("emergency", "sos"),
+        AssistantIntent.Screen.Things to arrayOf("things", "cheezen", "cheezain"),
+        AssistantIntent.Screen.Backup to arrayOf("backup"),
+        AssistantIntent.Screen.Home to arrayOf("home"),
+    )
+
+    /** "open settings", "settings kholo", "go to calendar" → that screen. */
+    private fun openScreen(w: List<String>): AssistantIntent? {
+        if (!has(w, "open", "kholo", "khol", "go to", "le chalo")) return null
+        if (has(w, "scan", "camera")) return AssistantIntent.OpenScan
+        val s = screens.firstOrNull { (_, keys) -> keys.any { k -> w.any { it == k } } }?.first ?: return null
+        return AssistantIntent.Open(s)
+    }
+
+    /** "ammi ka blood group" → "Ammi"; "mera blood group" → null. */
+    private fun owner(w: List<String>): String? {
+        val i = w.indexOfFirst { it == "ka" || it == "ki" || it == "ke" || it == "ko" }
+        if (i <= 0) return null
+        val name = w.subList(0, i).filter { it !in setOf("mera", "meri", "mere", "my", "what", "is", "kya", "hai") }
+        return name.takeIf { it.isNotEmpty() }?.joinToString(" ")?.titleCase()
+    }
 
     /** "call ammi", "ammi ko call karo", "video call bilal" → the contact name. */
-    private fun callTarget(t: String): String? {
-        if ("call" !in t) return null
-        if (has(t, "who called", "kis ki call", "kisne call", "kis ne call", "missed call", "call aayi", "call ai")) return null
-        Regex("""^(.+?)\s+ko\s+(video\s+)?call""").find(t)?.let { return it.groupValues[1].trim().titleCase() }
-        Regex("""call\s+(?:to\s+)?([a-z][a-z ]*)$""").find(t)?.let {
-            val name = it.groupValues[1].removePrefix("karo").trim()
-            if (name.isNotEmpty() && name != "karo") return name.titleCase()
+    private fun callTarget(t: String, w: List<String>): String? {
+        if (w.none { it == "call" || it == "phone" }) return null
+        if (has(w, *CALLED)) return null
+        Regex("""^(.+?)\s+ko\s+(video\s+)?(call|phone)""").find(t)?.let { return it.groupValues[1].trim().titleCase() }
+        Regex("""(?:call|phone)\s+(?:to\s+)?([\p{L} ]+)$""").find(t)?.let {
+            val name = it.groupValues[1].trim().split(' ').filter { x -> x !in setOf("karo", "kar", "do", "please", "now", "abhi") }.joinToString(" ")
+            if (name.isNotEmpty()) return name.titleCase()
         }
         return null
     }
@@ -94,8 +184,8 @@ object AssistantIntentParser {
                 "pm" -> if (h < 12) h += 12
                 "am" -> if (h == 12) h = 0
                 "baje" -> {
-                    val night = has(t, "raat", "shaam", "dopahar", "dopehar", "evening", "night")
-                    val morning = has(t, "subah", "morning")
+                    val night = has(words(t), "raat", "shaam", "dopahar", "dopehar", "evening", "night")
+                    val morning = has(words(t), "subah", "morning")
                     if (night && h < 12) h += 12
                     else if (!morning && h in 1..6) h += 12 // "2 baje" usually means afternoon
                 }

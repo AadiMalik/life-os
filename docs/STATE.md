@@ -4,12 +4,12 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** none — every BACKLOG item is ticked
-- **Status:** complete; waiting on owner actions below and real-phone testing. A new session should fix bugs reported by the owner or from CI, and keep docs current.
+- **Task:** chat over Firebase Firestore (owner chose it on 2026-12-17: no VPS server)
+- **Status:** in progress — assistant upgrade is done and pushed; Firestore transport not started
 - **Branch with unfinished work:** none
-- **Files being changed:** —
-- **Next step:** —
-- **Last updated:** 2026-12-17 (session 2)
+- **Files being changed:** app/src/main/java/com/lifeos/app/data/chat/* (new FirestoreChatApi), firestore.rules, docs/SETUP-FIREBASE.md
+- **Next step:** write a Firestore implementation of the chat API (keys, directory by email hash, inbox with listener, delete as ack, media in chunks, call signals as messages); use it when `LIFEOS_CHAT_SERVER` is empty; owner enables Firestore and pastes `firestore.rules`.
+- **Last updated:** 2026-12-17 (session 3)
 
 ## How to resume
 1. If "Status" says *in progress* and "Branch with unfinished work" names a `wip/...`

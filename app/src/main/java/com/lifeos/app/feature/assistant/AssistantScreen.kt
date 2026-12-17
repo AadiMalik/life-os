@@ -62,6 +62,9 @@ import com.lifeos.app.AppContainer
 import com.lifeos.app.data.assistant.AssistantAnswer
 import com.lifeos.app.data.assistant.AssistantBrain
 import com.lifeos.app.domain.Rupees
+import com.lifeos.app.domain.AssistantIntent
+import com.lifeos.app.domain.CalKind
+import com.lifeos.app.feature.prayer.prayerName
 import com.lifeos.app.feature.vitals.label
 import com.lifeos.app.navigation.Routes
 import com.lifeos.app.core.ui.Tab
@@ -75,7 +78,7 @@ import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.MedicineSchedule
 
 /** Example commands; kept in English/Roman Urdu because that is what the parser understands. */
-private val suggestions = listOf("Next medicine", "Bills this month", "Last sugar", "Last report", "Call Ammi")
+private val suggestions = listOf("Help", "Next medicine", "Aaj kya hai?", "Bills this month", "Last sugar", "Next prayer")
 
 /** Offline assistant. Commands are understood on the phone; voice input arrives in a later phase. */
 @Composable
@@ -86,7 +89,16 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
     var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val brain = remember { AssistantBrain({ container.database }, com.lifeos.app.data.assistant.AndroidNoticeSource(context), context.packageName) }
+    val brain = remember {
+        AssistantBrain(
+            { container.database }, com.lifeos.app.data.assistant.AndroidNoticeSource(context), context.packageName,
+            nextPrayer = {
+                val pp = container.prayer.prefs.value
+                runCatching { com.lifeos.app.domain.PrayerTimes.next(java.time.LocalDateTime.now(java.time.ZoneId.of(pp.place.zone)), pp.place, pp.method, pp.asr) }.getOrNull()
+            },
+            saveNote = { text -> container.notes.saveText(0, text.lineSequence().first().take(60), text) },
+        )
+    }
     val open = { route: String ->
         if (route == NOTICE_ACCESS) runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         else onOpen(route)
@@ -110,6 +122,7 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
             val a = brain.answer(AssistantIntentParser.parse(text))
             answer = a
             if (a == AssistantAnswer.OpenScan) onOpen(Routes.Scan)
+            if (a is AssistantAnswer.Open) onOpen(a.screen.route())
             // Not a known command: the optional on-device model answers from the user's own data.
             if (a == AssistantAnswer.Unknown && container.localAi.ready) {
                 if (com.lifeos.app.domain.LocalAi.asksForMedicalAdvice(text)) { answer = AssistantAnswer.AskDoctor; return@launch }
@@ -205,6 +218,34 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
     }
 }
 
+internal fun AssistantIntent.Screen.route(): String = when (this) {
+    AssistantIntent.Screen.Settings -> Routes.Settings
+    AssistantIntent.Screen.Calendar -> Routes.Calendar
+    AssistantIntent.Screen.Health -> Tab.Health.route
+    AssistantIntent.Screen.Chat -> Tab.Chat.route
+    AssistantIntent.Screen.Notes -> Routes.ThingsNotes
+    AssistantIntent.Screen.Money -> Routes.Money
+    AssistantIntent.Screen.Prayer -> Routes.Prayer
+    AssistantIntent.Screen.Emergency -> Routes.EmergencySelf
+    AssistantIntent.Screen.Things -> Tab.Things.route
+    AssistantIntent.Screen.Backup -> Routes.Backup
+    AssistantIntent.Screen.Home -> Tab.Home.route
+}
+
+private fun AssistantIntent.Screen.label(): Int = when (this) {
+    AssistantIntent.Screen.Settings -> R.string.settings
+    AssistantIntent.Screen.Calendar -> R.string.calendar
+    AssistantIntent.Screen.Health -> R.string.tab_health
+    AssistantIntent.Screen.Chat -> R.string.tab_chat
+    AssistantIntent.Screen.Notes -> R.string.notes
+    AssistantIntent.Screen.Money -> R.string.money
+    AssistantIntent.Screen.Prayer -> R.string.prayer_times
+    AssistantIntent.Screen.Emergency -> R.string.emergency
+    AssistantIntent.Screen.Things -> R.string.tab_things
+    AssistantIntent.Screen.Backup -> R.string.backup
+    AssistantIntent.Screen.Home -> R.string.tab_home
+}
+
 /** Not a screen in the app: the phone's own notification-access settings. */
 private const val NOTICE_ACCESS = "system:notification-access"
 
@@ -225,7 +266,7 @@ internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
         is AssistantAnswer.MissedCalls -> stringResource(R.string.ans_missed_calls, calls.joinToString(", ") { c -> c.who + " · " + clock(c.atMillis) }) to null
         AssistantAnswer.NoNewMessages -> stringResource(R.string.ans_no_messages) to null
         is AssistantAnswer.NewMessages -> messages.joinToString("\n") { m -> "${m.from} (${m.app}): ${m.text}" } to null
-        AssistantAnswer.Unknown -> stringResource(R.string.reply_unknown) to null
+        AssistantAnswer.Unknown -> stringResource(R.string.reply_unknown_help) to null
         AssistantAnswer.Thinking -> stringResource(R.string.ai_thinking) to null
         is AssistantAnswer.Ai -> (text + "\n\n" + stringResource(R.string.ai_note)) to null
         AssistantAnswer.AskDoctor -> stringResource(R.string.ai_ask_doctor) to null
@@ -248,5 +289,59 @@ internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
         is AssistantAnswer.Reading -> stringResource(R.string.ans_reading, type.label(), value, type.unit, who, day(at.toLocalDate())) to (stringResource(R.string.act_open_vitals) to Routes.vitals(memberId, type.name))
         is AssistantAnswer.ChatWith -> stringResource(if (video) R.string.ans_chat_video else R.string.ans_chat, name) to (stringResource(R.string.act_open_chat) to Routes.chatThread(uid))
         is AssistantAnswer.NotInChats -> stringResource(R.string.ans_not_in_chats, name) to (stringResource(R.string.act_new_chat) to Routes.ChatNew)
+        AssistantAnswer.Help -> stringResource(R.string.ans_help) to null
+        AssistantAnswer.NoAppointments -> stringResource(R.string.ans_no_appointments) to health
+        is AssistantAnswer.Appointment -> stringResource(
+            R.string.ans_appointment, listOf(title, who, place).filter { it.isNotBlank() }.joinToString(", "), day(at.toLocalDate()), MedicineSchedule.format(at.toLocalTime()),
+        ) to (stringResource(R.string.act_open) to Routes.appointments(memberId))
+        is AssistantAnswer.Agenda -> {
+            val calendar = stringResource(R.string.act_open_calendar) to Routes.Calendar
+            if (items.isEmpty()) stringResource(R.string.ans_agenda_free, days) to calendar
+            else {
+                val lines = items.take(8).map { i ->
+                    val what = when (i.kind) {
+                        CalKind.Birthday -> stringResource(R.string.cal_birthday, i.title)
+                        CalKind.Document -> stringResource(R.string.cal_expires, i.title)
+                        CalKind.Vaccine -> stringResource(R.string.cal_vaccine, i.title)
+                        else -> i.title
+                    }
+                    "• " + listOfNotNull(day(i.date), i.time?.let(MedicineSchedule::format), what, i.who.takeIf { it.isNotBlank() && i.kind != CalKind.Birthday }).joinToString(" · ")
+                }
+                (stringResource(R.string.ans_agenda, days) + "\n" + lines.joinToString("\n")) to calendar
+            }
+        }
+        AssistantAnswer.NoFamily -> stringResource(R.string.ans_no_family) to health
+        is AssistantAnswer.NotInFamily -> stringResource(R.string.ans_not_in_family, name) to health
+        is AssistantAnswer.FamilyInfo -> {
+            val none = stringResource(R.string.ans_not_set)
+            people.map { m ->
+                stringResource(R.string.ans_family_line, m.name, m.bloodGroup.orEmpty().ifBlank { none }, m.allergies.orEmpty().ifBlank { none }, m.conditions.orEmpty().ifBlank { none })
+            }.joinToString("\n") to health
+        }
+        is AssistantAnswer.Stock -> when {
+            !tracked -> stringResource(R.string.ans_stock_none)
+            low.isEmpty() -> stringResource(R.string.ans_stock_ok)
+            else -> stringResource(R.string.ans_stock_low, low.map { (n, left) -> stringResource(R.string.ans_stock_item, n, left) }.joinToString(", "))
+        } to health
+        is AssistantAnswer.Spending -> {
+            val main = stringResource(R.string.ans_spending, month.atDay(1).format(DateTimeFormatter.ofPattern("MMMM", locale)), Rupees.full(spent), Rupees.full(earned))
+            (if (topCategory != null) main + " " + stringResource(R.string.ans_spending_top, topCategory) else main) to (stringResource(R.string.act_open_money) to Routes.Money)
+        }
+        is AssistantAnswer.Documents -> (
+            if (items.isEmpty()) stringResource(R.string.ans_docs_none)
+            else stringResource(R.string.ans_docs, items.map { (t, d) -> stringResource(if (d.isBefore(today)) R.string.ans_doc_expired else R.string.ans_doc_expires, t, day(d)) }.joinToString(", "))
+            ) to (stringResource(R.string.act_open_bills) to Tab.Things.route)
+        AssistantAnswer.NoBirthdays -> stringResource(R.string.ans_no_birthdays) to health
+        is AssistantAnswer.Birthday -> (if (date == today) stringResource(R.string.ans_birthday_today, name, turns) else stringResource(R.string.ans_birthday, name, day(date), turns)) to (stringResource(R.string.act_open_calendar) to Routes.Calendar)
+        is AssistantAnswer.Vaccines -> (
+            if (items.isEmpty()) stringResource(R.string.ans_vaccines_none)
+            else stringResource(R.string.ans_vaccines, items.take(5).map { "${it.who}: ${it.title} (${day(it.date)})" }.joinToString("; "))
+            ) to (stringResource(R.string.act_open_calendar) to Routes.Calendar)
+        is AssistantAnswer.Prayer -> stringResource(R.string.ans_prayer, prayerName(name), MedicineSchedule.format(at.toLocalTime())) to (stringResource(R.string.act_open_prayer) to Routes.Prayer)
+        AssistantAnswer.NoteSaved -> stringResource(R.string.ans_note_saved) to (stringResource(R.string.act_open_notes) to Routes.ThingsNotes)
+        is AssistantAnswer.Open -> stringResource(R.string.ans_opening, stringResource(screen.label())) to (stringResource(R.string.act_open) to screen.route())
+        is AssistantAnswer.Now -> stringResource(
+            R.string.ans_now, MedicineSchedule.format(at.toLocalTime()), at.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", locale)),
+        ) to null
     }
 }
