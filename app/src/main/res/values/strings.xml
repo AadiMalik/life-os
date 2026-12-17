@@ -132,8 +132,6 @@
     <string name="on_device">On-device · offline</string>
     <string name="type_command">Type a command…</string>
     <string name="send">Send</string>
-    <string name="reply_who_called">Call history needs phone permission. Turn it on in Settings and I\'ll read out missed calls.</string>
-    <string name="reply_messages">Message reading needs notification access. Turn it on in Settings and I\'ll read new messages aloud.</string>
     <string name="reply_scan">Opening the scanner.</string>
     <string name="reply_report">No reports saved yet. Scan a report to keep it in your record.</string>
     <string name="reply_unknown">Sorry, I didn\'t get that yet. Try one of the suggestions.</string>
@@ -750,4 +748,12 @@
     <string name="voice_prompt">Ask Life OS…</string>
     <string name="voice_none">This phone has no speech recognizer. Install or turn on Google voice typing.</string>
     <string name="voice_no_tts">This phone has no voice for this language yet, so the answer is only written.</string>
+    <string name="ans_access_calls">To tell you who called, Life OS needs notification access: it reads the missed-call notices on screen only when you ask, keeps nothing and sends nothing anywhere. No call-log permission is needed.</string>
+    <string name="ans_access_messages">To read your new messages, Life OS needs notification access: it reads the message notices on screen only when you ask, keeps nothing and sends nothing anywhere.</string>
+    <string name="act_notice_access">Turn on access</string>
+    <string name="ans_notices_wait">Access is on. Give it a moment and ask again.</string>
+    <string name="ans_no_missed">No missed calls right now.</string>
+    <string name="ans_missed_calls">Missed calls: %1$s.</string>
+    <string name="ans_no_messages">No new messages right now.</string>
+    <string name="notice_access_label">Life OS assistant (missed calls and messages, only when you ask)</string>
 </resources>

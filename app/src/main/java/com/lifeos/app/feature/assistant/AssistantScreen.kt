@@ -83,12 +83,16 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
     var asked by remember { mutableStateOf<String?>(null) }
     var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
     val scope = rememberCoroutineScope()
-    val brain = remember { AssistantBrain { container.database } }
+    val context = LocalContext.current
+    val brain = remember { AssistantBrain({ container.database }, com.lifeos.app.data.assistant.AndroidNoticeSource(context), context.packageName) }
+    val open = { route: String ->
+        if (route == NOTICE_ACCESS) runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        else onOpen(route)
+    }
 
     var byVoice by remember { mutableStateOf(false) }
     val submitRef = remember { mutableStateOf<(String) -> Unit>({}) }
     var voiceNote by remember { mutableStateOf<Int?>(null) }
-    val context = LocalContext.current
     val listen = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
         val heard = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (!heard.isNullOrBlank()) { submitRef.value(heard); byVoice = true }
@@ -141,7 +145,7 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
                 said?.second?.let { (label, route) ->
                     Text(
                         label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).clickable { onOpen(route) }.padding(vertical = 6.dp),
+                        modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).clickable { open(route) }.padding(vertical = 6.dp),
                     )
                 }
             }
@@ -184,6 +188,12 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
     }
 }
 
+/** Not a screen in the app: the phone's own notification-access settings. */
+private const val NOTICE_ACCESS = "system:notification-access"
+
+private fun clock(millis: Long): String =
+    MedicineSchedule.format(java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(millis), java.time.ZoneId.systemDefault()).toLocalTime())
+
 /** The answer in words (the chosen language) and the button that goes with it: (label, route). */
 @Composable
 internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
@@ -192,8 +202,12 @@ internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
     val health = stringResource(R.string.act_open_health) to Tab.Health.route
     val scan = stringResource(R.string.act_scan) to Routes.Scan
     return when (this) {
-        AssistantAnswer.WhoCalled -> stringResource(R.string.reply_who_called) to null
-        AssistantAnswer.Messages -> stringResource(R.string.reply_messages) to null
+        is AssistantAnswer.NeedsNoticeAccess -> stringResource(if (calls) R.string.ans_access_calls else R.string.ans_access_messages) to (stringResource(R.string.act_notice_access) to NOTICE_ACCESS)
+        AssistantAnswer.NoticesNotReady -> stringResource(R.string.ans_notices_wait) to null
+        AssistantAnswer.NoMissedCalls -> stringResource(R.string.ans_no_missed) to null
+        is AssistantAnswer.MissedCalls -> stringResource(R.string.ans_missed_calls, calls.joinToString(", ") { c -> c.who + " · " + clock(c.atMillis) }) to null
+        AssistantAnswer.NoNewMessages -> stringResource(R.string.ans_no_messages) to null
+        is AssistantAnswer.NewMessages -> messages.joinToString("\n") { m -> "${m.from} (${m.app}): ${m.text}" } to null
         AssistantAnswer.Unknown -> stringResource(R.string.reply_unknown) to null
         AssistantAnswer.OpenScan -> stringResource(R.string.reply_scan) to scan
         AssistantAnswer.NoBills -> stringResource(R.string.ans_no_bills) to scan

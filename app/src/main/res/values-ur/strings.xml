@@ -131,8 +131,6 @@
     <string name="on_device">فون پر · انٹرنیٹ کے بغیر</string>
     <string name="type_command">کمانڈ لکھیں…</string>
     <string name="send">بھیجیں</string>
-    <string name="reply_who_called">کال ہسٹری کے لیے فون کی اجازت چاہیے۔ ترتیبات میں اجازت دیں، میں مسڈ کالز پڑھ کر سناؤں گا۔</string>
-    <string name="reply_messages">پیغامات پڑھنے کے لیے نوٹیفکیشن تک رسائی چاہیے۔ ترتیبات میں اجازت دیں، میں نئے پیغامات سناؤں گا۔</string>
     <string name="reply_scan">اسکینر کھل رہا ہے۔</string>
     <string name="reply_report">ابھی کوئی رپورٹ محفوظ نہیں۔ رپورٹ اسکین کر کے ریکارڈ میں رکھیں۔</string>
     <string name="reply_unknown">معاف کیجیے، یہ ابھی سمجھ نہیں آیا۔ دی گئی تجاویز میں سے کوئی آزمائیں۔</string>
@@ -749,4 +747,12 @@
     <string name="voice_prompt">لائف او ایس سے پوچھیں…</string>
     <string name="voice_none">اس فون پر آواز پہچاننے والی سروس نہیں۔ گوگل وائس ٹائپنگ انسٹال یا آن کریں۔</string>
     <string name="voice_no_tts">اس فون پر ابھی اس زبان کی آواز نہیں، اس لیے جواب صرف لکھا ہے۔</string>
+    <string name="ans_access_calls">یہ بتانے کے لیے کہ کس نے کال کی، لائف او ایس کو نوٹیفکیشن تک رسائی چاہیے: یہ صرف آپ کے پوچھنے پر اسکرین پر موجود مسڈ کال کی اطلاعات پڑھتی ہے، کچھ محفوظ نہیں کرتی اور کہیں نہیں بھیجتی۔ کال لاگ کی اجازت نہیں چاہیے۔</string>
+    <string name="ans_access_messages">نئے پیغامات پڑھنے کے لیے لائف او ایس کو نوٹیفکیشن تک رسائی چاہیے: یہ صرف آپ کے پوچھنے پر اسکرین پر موجود پیغامات کی اطلاعات پڑھتی ہے، کچھ محفوظ نہیں کرتی اور کہیں نہیں بھیجتی۔</string>
+    <string name="act_notice_access">رسائی آن کریں</string>
+    <string name="ans_notices_wait">رسائی آن ہے۔ ذرا رکیں اور دوبارہ پوچھیں۔</string>
+    <string name="ans_no_missed">ابھی کوئی مسڈ کال نہیں۔</string>
+    <string name="ans_missed_calls">مسڈ کالز: %1$s۔</string>
+    <string name="ans_no_messages">ابھی کوئی نیا پیغام نہیں۔</string>
+    <string name="notice_access_label">لائف او ایس اسسٹنٹ (مسڈ کالز اور پیغامات، صرف پوچھنے پر)</string>
 </resources>

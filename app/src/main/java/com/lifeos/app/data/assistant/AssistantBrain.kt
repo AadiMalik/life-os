@@ -3,6 +3,7 @@ package com.lifeos.app.data.assistant
 import com.lifeos.app.data.db.LifeOsDatabase
 import com.lifeos.app.domain.AssistantIntent
 import com.lifeos.app.domain.MedicineSchedule
+import com.lifeos.app.domain.PhoneNotices
 import com.lifeos.app.domain.TodayPlan
 import com.lifeos.app.domain.VitalType
 import kotlinx.coroutines.flow.first
@@ -14,8 +15,13 @@ import java.time.ZoneId
 
 /** What the assistant found, before it is put into words (in the screen, in the chosen language). */
 sealed interface AssistantAnswer {
-    data object WhoCalled : AssistantAnswer
-    data object Messages : AssistantAnswer
+    /** Missed calls and messages need notification access; [calls] says which was asked. */
+    data class NeedsNoticeAccess(val calls: Boolean) : AssistantAnswer
+    data object NoticesNotReady : AssistantAnswer
+    data object NoMissedCalls : AssistantAnswer
+    data class MissedCalls(val calls: List<com.lifeos.app.domain.MissedCall>) : AssistantAnswer
+    data object NoNewMessages : AssistantAnswer
+    data class NewMessages(val messages: List<com.lifeos.app.domain.NewMessage>) : AssistantAnswer
     data object Unknown : AssistantAnswer
     data object OpenScan : AssistantAnswer
     data object NoBills : AssistantAnswer
@@ -37,10 +43,10 @@ sealed interface AssistantAnswer {
 }
 
 /** Answers commands from the data on this phone. Everything here works offline; nothing leaves the phone. */
-class AssistantBrain(private val db: () -> LifeOsDatabase) {
+class AssistantBrain(private val db: () -> LifeOsDatabase, private val notices: NoticeSource? = null, private val ownPackage: String = "com.lifeos.app") {
     suspend fun answer(intent: AssistantIntent, now: LocalDateTime = LocalDateTime.now()): AssistantAnswer = when (intent) {
-        AssistantIntent.WhoCalled -> AssistantAnswer.WhoCalled
-        AssistantIntent.ReadMessages -> AssistantAnswer.Messages
+        AssistantIntent.WhoCalled -> fromNotices(calls = true)
+        AssistantIntent.ReadMessages -> fromNotices(calls = false)
         AssistantIntent.OpenScan -> AssistantAnswer.OpenScan
         is AssistantIntent.Unknown -> AssistantAnswer.Unknown
         AssistantIntent.BillsDue -> bills(now.toLocalDate())
@@ -48,6 +54,13 @@ class AssistantBrain(private val db: () -> LifeOsDatabase) {
         AssistantIntent.LastReport -> report()
         is AssistantIntent.LastVital -> reading(intent.type)
         is AssistantIntent.CallContact -> contact(intent.name, intent.video)
+    }
+
+    private fun fromNotices(calls: Boolean): AssistantAnswer {
+        val source = notices?.takeIf { it.hasAccess() } ?: return AssistantAnswer.NeedsNoticeAccess(calls)
+        val all = source.current() ?: return AssistantAnswer.NoticesNotReady
+        return if (calls) PhoneNotices.missedCalls(all).let { if (it.isEmpty()) AssistantAnswer.NoMissedCalls else AssistantAnswer.MissedCalls(it) }
+        else PhoneNotices.messages(all, ownPackage).let { if (it.isEmpty()) AssistantAnswer.NoNewMessages else AssistantAnswer.NewMessages(it) }
     }
 
     private suspend fun bills(today: LocalDate): AssistantAnswer {

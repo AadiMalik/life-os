@@ -37,7 +37,7 @@ class AssistantBrainTest {
 
     @Before fun setUp() = runBlocking {
         db = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
-        brain = AssistantBrain { db }
+        brain = AssistantBrain({ db })
         ammi = db.familyDao().insert(FamilyMember(name = "Ammi", relation = "Mother"))
     }
 
@@ -79,6 +79,31 @@ class AssistantBrainTest {
         val at = LocalDateTime.of(2026, 12, 16, 9, 30)
         db.vitalDao().insert(Vital(memberId = ammi, type = "BloodPressure", value = 128.0, value2 = 82.0, takenAtMillis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()))
         assertEquals(AssistantAnswer.Reading(VitalType.BloodPressure, "128/82", "Ammi", ammi, at), ask("Ammi ka last BP"))
+    }
+
+    @Test fun missedCallsAndMessagesNeedAccessFirst() = runBlocking {
+        assertEquals(AssistantAnswer.NeedsNoticeAccess(calls = true), ask("who called me?"))
+        var access = false
+        var shown: List<com.lifeos.app.domain.PhoneNotice>? = null
+        val source = object : com.lifeos.app.data.assistant.NoticeSource {
+            override fun hasAccess() = access
+            override fun current() = shown
+        }
+        val b = AssistantBrain({ db }, source, "com.lifeos.app")
+        val call = AssistantIntentParser.parse("kis ki call aayi")
+        val msgs = AssistantIntentParser.parse("mere messages parh do")
+        assertEquals(AssistantAnswer.NeedsNoticeAccess(calls = false), b.answer(msgs, now))
+        access = true
+        assertEquals(AssistantAnswer.NoticesNotReady, b.answer(call, now))
+        shown = emptyList()
+        assertEquals(AssistantAnswer.NoMissedCalls, b.answer(call, now))
+        assertEquals(AssistantAnswer.NoNewMessages, b.answer(msgs, now))
+        shown = listOf(
+            com.lifeos.app.domain.PhoneNotice("com.google.android.dialer", "Phone", "missed_call", "Missed call", "Ammi", atMillis = 5),
+            com.lifeos.app.domain.PhoneNotice("com.whatsapp", "WhatsApp", "msg", "Bilal", "Kahan ho?", atMillis = 6),
+        )
+        assertEquals(listOf("Ammi"), (b.answer(call, now) as AssistantAnswer.MissedCalls).calls.map { it.who })
+        assertEquals(listOf("Bilal: Kahan ho?"), (b.answer(msgs, now) as AssistantAnswer.NewMessages).messages.map { "${it.from}: ${it.text}" })
     }
 
     @Test fun callFindsTheChatByName() = runBlocking {

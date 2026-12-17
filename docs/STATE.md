@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 7 — Missed calls and message reading (clear permission screens)
-- **Status:** starting — voice input and spoken replies done (assistant mic button, `domain/VoiceInput.kt`).
+- **Task:** Phase 8 — Notes, voice notes, to-do lists
+- **Status:** starting — missed calls / messages done (notification access, `data/assistant/PhoneNoticeListener.kt`). Hotword and on-device LLM are left for later (big, battery / size cost).
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
