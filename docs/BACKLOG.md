@@ -67,7 +67,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] 7-day deletion job for messages and media; storage lifecycle rule
 - [x] Server delete-account endpoint (all messages, media, keys for a uid); replace `NoServerYet` in the app
 - [ ] App: chat list, threads, text, photos, video, voice notes, files, groups
-- [ ] Offline queue: messages sent automatically when online
+- [x] Offline queue: messages sent automatically when online
 - [ ] Push notifications (FCM)
 - [ ] Backup / restore to the user's Google Drive
 - [ ] Invite contacts who are not on Life OS

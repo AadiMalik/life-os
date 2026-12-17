@@ -132,6 +132,9 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
     /** The server took it ([MessageStatus.Sent]). */
     suspend fun onSent(clientId: String) = dao.setStatus(clientId, MessageStatus.Sent.name)
 
+    /** Tries a failed message again. */
+    suspend fun retry(clientId: String) = dao.setStatus(clientId, MessageStatus.Queued.name)
+
     /** The server refused it (e.g. no such user). */
     suspend fun onRejected(clientId: String) = dao.setStatus(clientId, MessageStatus.Failed.name)
 

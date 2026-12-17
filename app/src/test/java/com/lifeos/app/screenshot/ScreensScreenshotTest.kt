@@ -391,7 +391,44 @@ class ScreensScreenshotTest {
         ElderScale(enabled = true) { Frame(Profession.Doctor, Tab.Home) { HomeScreen(profile(Profession.Doctor), onNavigate = {}) } }
     }
 
-    @Test fun chats() = shoot("chats") { Frame(Profession.Business, Tab.Chat) { ChatsScreen(onAccount = {}) } }
+    private fun seedChats() = runBlocking {
+        val dao = container.database.chatDao()
+        val now = System.currentTimeMillis()
+        val min = 60_000L
+        val day = 86_400_000L
+        fun contact(uid: String, name: String, circle: String?) = com.lifeos.app.data.db.ChatContact(uid, name, null, 0, circle)
+        dao.saveContact(contact("ammi", "Ammi", "Family"))
+        dao.saveContact(contact("kamran", "Dr. Kamran Ali", "Doctors"))
+        dao.saveContact(contact("bilal", "Bilal", "Friends"))
+        dao.saveContact(contact("abbu", "Abbu", "Family"))
+        dao.saveContact(contact("hina", "Hina", "Friends"))
+        var n = 0
+        fun m(peer: String, fromMe: Boolean, text: String, at: Long, status: String = if (fromMe) "Sent" else "Received", read: Boolean = true) =
+            com.lifeos.app.data.db.ChatMessage(clientId = "s" + (n++), peer = peer, fromMe = fromMe, text = text, status = status, atMillis = at, readAtMillis = if (read && !fromMe) at else null)
+        dao.insertMessage(m("ammi", false, "Beta dawai le li?", now - 40 * min, read = false))
+        dao.insertMessage(m("ammi", false, "Aur khana time pe khana", now - 38 * min, read = false))
+        dao.insertMessage(m("kamran", true, "Assalam o Alaikum doctor, Ammi ki sugar report bhej raha hun.", now - 3 * 60 * min))
+        dao.insertMessage(m("kamran", false, "Walaikum Assalam. Report theek hai, dose wahi rakhein. Agle hafte check-up.", now - 2 * 60 * min - 10 * min))
+        dao.insertMessage(m("kamran", true, "JazakAllah, kal check-up par aaungi.", now - 2 * 60 * min))
+        dao.insertMessage(m("kamran", true, "Report ki photo bhi bhej dun?", now - 5 * min, status = "Queued"))  // shown with the clock tick
+        dao.insertMessage(m("bilal", false, "Kal cricket?", now - day - 60 * min))
+        dao.insertMessage(m("abbu", false, "Bill ka photo bhej diya", now - 3 * day))
+        dao.insertMessage(m("hina", true, "Thanks! See you Friday", now - 4 * day))
+    }
+
+    @Test fun chats() {
+        seedChats()
+        shoot("chats", waitFor = "Dr. Kamran Ali") { Frame(Profession.Business, Tab.Chat) { ChatsScreen(container, onOpen = {}, onNew = {}, onAccount = {}, preview = true) } }
+    }
+
+    @Test fun chatsEmpty() = shoot("chats_empty") { Frame(Profession.Business, Tab.Chat) { ChatsScreen(container, onOpen = {}, onNew = {}, onAccount = {}) } }
+
+    @Test fun chatThread() {
+        seedChats()
+        shoot("chat_thread", waitFor = "Report ki photo bhi bhej dun?") { Frame(Profession.Business) { com.lifeos.app.feature.chat.ChatThreadScreen(container, "kamran", onBack = {}, preview = true) } }
+    }
+
+    @Test fun chatNew() = shoot("chat_new") { Frame(Profession.Business) { com.lifeos.app.feature.chat.NewChatScreen(container, onBack = {}, onOpen = {}) } }
 
     private fun seedAssets(): Long = runBlocking {
         val dao = container.database.assetDao()

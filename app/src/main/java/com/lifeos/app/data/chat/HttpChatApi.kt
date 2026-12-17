@@ -21,7 +21,7 @@ class HttpChatApi(
     private val baseUrl: String,
     private val token: suspend () -> String?,
     private val http: OkHttpClient,
-) : ChatApi {
+) : ChatApi, ChatPeople {
     private val json = "application/json; charset=utf-8".toMediaType()
 
     private suspend fun call(method: String, path: String, body: JSONObject? = null): JSONObject? {
@@ -44,10 +44,10 @@ class HttpChatApi(
 
     suspend fun setName(name: String) { call("PUT", "/v1/profile", JSONObject().put("name", name)) }
 
-    suspend fun user(uid: String): ChatUser? = call("GET", "/v1/users/$uid")?.let { ChatUser(it.getString("uid"), it.getString("name")) }
+    override suspend fun user(uid: String): ChatUser? = call("GET", "/v1/users/$uid")?.let { ChatUser(it.getString("uid"), it.getString("name")) }
 
     /** Which of these email hashes are Life OS users. */
-    suspend fun matchEmails(hashes: List<String>): List<Pair<String, ChatUser>> {
+    override suspend fun matchEmails(hashes: List<String>): List<Pair<String, ChatUser>> {
         val res = call("POST", "/v1/contacts/match", JSONObject().put("emailHashes", JSONArray(hashes))) ?: return emptyList()
         val arr = res.getJSONArray("matches")
         return (0 until arr.length()).map { i -> arr.getJSONObject(i).let { it.getString("emailHash") to ChatUser(it.getString("uid"), it.getString("name")) } }

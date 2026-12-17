@@ -47,6 +47,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val chat: com.lifeos.app.data.chat.ChatConnection by lazy {
         com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO))
     }
+    val chatDirectory: com.lifeos.app.data.chat.ChatDirectory by lazy { com.lifeos.app.data.chat.ChatDirectory(database, chatApi) }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
     val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
     val emergencyCard: EmergencyCard by lazy { EmergencyCard(app, emergency) { database } }

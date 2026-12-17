@@ -252,6 +252,8 @@ data class ChatContact(
     /** Their identity key the first time we saw it; a change is shown in the chat. */
     val identityKey: ByteArray? = null,
     val addedAtMillis: Long,
+    /** [com.lifeos.app.domain.chat.ChatCircle] name, for the list filters; null = none. */
+    val circle: String? = null,
 )
 
 /** One chat message, sent or received. Kept on the phone (the server deletes its copy). */

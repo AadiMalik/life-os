@@ -304,6 +304,19 @@ interface ChatDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveContact(c: ChatContact)
 
+    @Query("SELECT * FROM chat_contacts WHERE uid = :uid")
+    fun observeContact(uid: String): Flow<ChatContact?>
+
+    @Query("UPDATE chat_contacts SET circle = :circle WHERE uid = :uid")
+    suspend fun setCircle(uid: String, circle: String?)
+
+    @Query("UPDATE chat_contacts SET name = :name WHERE uid = :uid")
+    suspend fun setName(uid: String, name: String)
+
+    /** People known only by their id so far (someone new wrote first). */
+    @Query("SELECT uid FROM chat_contacts WHERE name = uid")
+    suspend fun unnamed(): List<String>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertMessage(m: ChatMessage): Long
 
@@ -328,7 +341,7 @@ interface ChatDao {
 
     /** The newest message of each conversation, with how many are unread. */
     @Query("""
-        SELECT m.peer AS peer, COALESCE(c.name, m.peer) AS name, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
+        SELECT m.peer AS peer, COALESCE(c.name, m.peer) AS name, c.circle AS circle, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
           (SELECT COUNT(*) FROM chat_messages u WHERE u.peer = m.peer AND u.fromMe = 0 AND u.readAtMillis IS NULL) AS unread
         FROM chat_messages m LEFT JOIN chat_contacts c ON c.uid = m.peer
         WHERE m.id = (SELECT x.id FROM chat_messages x WHERE x.peer = m.peer ORDER BY x.atMillis DESC, x.id DESC LIMIT 1)
@@ -337,4 +350,4 @@ interface ChatDao {
     fun observeThreads(): Flow<List<ChatThreadRow>>
 }
 
-data class ChatThreadRow(val peer: String, val name: String, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)
+data class ChatThreadRow(val peer: String, val name: String, val circle: String?, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)

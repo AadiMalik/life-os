@@ -68,6 +68,9 @@ object Routes {
     fun doc(id: Long) = "doc/$id"
     fun docEdit(id: Long) = "doc-edit/$id"
     const val Money = "money"
+    const val ChatThread = "chat/{peer}"
+    const val ChatNew = "chat-new"
+    fun chatThread(peer: String) = "chat/" + android.net.Uri.encode(peer)
     const val Worth = "worth"
     const val MoneyEdit = "money-edit/{entryId}?income={income}"
     fun moneyEdit(id: Long, income: Boolean = false) = "money-edit/$id?income=$income"
@@ -83,7 +86,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -150,7 +153,18 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             composable(Routes.Record, arguments = listOf(navArgument("recordId") { type = NavType.LongType })) { e ->
                 RecordViewerScreen(container, e.arguments!!.getLong("recordId"), onBack = { nav.popBackStack() })
             }
-            composable(Tab.Chat.route) { ChatsScreen(onAccount = { nav.go(Routes.Account) }) }
+            composable(Tab.Chat.route) {
+                ChatsScreen(container, onOpen = { nav.navigate(Routes.chatThread(it)) }, onNew = { nav.navigate(Routes.ChatNew) }, onAccount = { nav.go(Routes.Account) })
+            }
+            composable(Routes.ChatThread, arguments = listOf(navArgument("peer") { type = NavType.StringType })) { e ->
+                com.lifeos.app.feature.chat.ChatThreadScreen(container, e.arguments!!.getString("peer")!!, onBack = { nav.popBackStack() })
+            }
+            composable(Routes.ChatNew) {
+                com.lifeos.app.feature.chat.NewChatScreen(container, onBack = { nav.popBackStack() }, onOpen = { peer ->
+                    nav.popBackStack()
+                    nav.navigate(Routes.chatThread(peer))
+                })
+            }
             composable(Tab.Things.route) {
                 ThingsScreen(container, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) },
                     onOpenBill = { nav.navigate(Routes.bill(it)) }, onAddBill = { nav.navigate(Routes.billEdit(0)) },
