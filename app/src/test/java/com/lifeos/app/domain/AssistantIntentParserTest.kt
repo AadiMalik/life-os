@@ -37,5 +37,14 @@ class AssistantIntentParserTest {
         assertEquals(AssistantIntent.LastVital(VitalType.BloodPressure), p("Ammi ka last BP"))
         assertEquals(AssistantIntent.LastVital(VitalType.Weight), p("mera wazan"))
     }
+    @Test fun urduScriptFromVoice() {
+        assertEquals(AssistantIntent.WhoCalled, p("کس نے کال کی؟"))
+        assertEquals(AssistantIntent.MedicineReminder(LocalTime.of(22, 0)), p("رات ۱۰ بجے دوائی"))
+        assertEquals(AssistantIntent.BillsDue, p("اس مہینے کے بل"))
+        assertEquals(AssistantIntent.LastVital(VitalType.BloodPressure), p("امی کا بی پی"))
+        assertEquals(AssistantIntent.CallContact("Ammi", true), p("امی کو ویڈیو کال کرو"))
+        // "Bilal" in Urdu is not the word "bill".
+        assertTrue(p("بلال") is AssistantIntent.Unknown)
+    }
     @Test fun unknown() = assertTrue(p("hello there") is AssistantIntent.Unknown)
 }

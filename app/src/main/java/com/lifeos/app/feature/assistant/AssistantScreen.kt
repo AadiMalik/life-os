@@ -30,6 +30,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Send
+import com.lifeos.app.data.prefs.LanguageStore
+import com.lifeos.app.data.reminders.PhoneSpeaker
+import com.lifeos.app.domain.VoiceInput
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,7 +73,7 @@ import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.MedicineSchedule
 
 /** Example commands; kept in English/Roman Urdu because that is what the parser understands. */
-private val suggestions = listOf("Who called me?", "Read my messages", "Medicine at 2 PM", "Bills this month", "Call Ammi")
+private val suggestions = listOf("Next medicine", "Bills this month", "Last sugar", "Last report", "Call Ammi")
 
 /** Offline assistant. Commands are understood on the phone; voice input arrives in a later phase. */
 @Composable
@@ -82,8 +85,19 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
     val scope = rememberCoroutineScope()
     val brain = remember { AssistantBrain { container.database } }
 
+    var byVoice by remember { mutableStateOf(false) }
+    val submitRef = remember { mutableStateOf<(String) -> Unit>({}) }
+    var voiceNote by remember { mutableStateOf<Int?>(null) }
+    val context = LocalContext.current
+    val listen = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val heard = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!heard.isNullOrBlank()) { submitRef.value(heard); byVoice = true }
+    }
+
     fun submit(text: String) {
         if (text.isBlank()) return
+        byVoice = false
+        voiceNote = null
         asked = text
         input = ""
         scope.launch {
@@ -92,7 +106,14 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
             if (a == AssistantAnswer.OpenScan) onOpen(Routes.Scan)
         }
     }
+    submitRef.value = ::submit
     val said = answer?.words()
+    val locale = LocalConfiguration.current.locales[0]
+    // A question asked by voice gets its answer read out (offline once the phone has the voice).
+    androidx.compose.runtime.LaunchedEffect(said?.first, byVoice) {
+        val words = said?.first ?: return@LaunchedEffect
+        if (byVoice && !PhoneSpeaker(context).say({ words }, listOf(locale))) voiceNote = R.string.voice_no_tts
+    }
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(20.dp),
@@ -116,6 +137,7 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
             }
             GlassCard(strong = true) {
                 Text(said?.first ?: stringResource(R.string.assistant_intro), color = LifeColors.Text, fontSize = 15.sp)
+                voiceNote?.let { Text(stringResource(it), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
                 said?.second?.let { (label, route) ->
                     Text(
                         label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
@@ -148,6 +170,13 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
                 decorationBox = { inner -> if (input.isEmpty()) Text(stringResource(R.string.type_command), color = LifeColors.TextFaint, fontSize = 15.sp); inner() },
             )
             Spacer(Modifier.padding(4.dp))
+            Icon(
+                androidx.compose.ui.res.painterResource(R.drawable.ic_mic), contentDescription = stringResource(R.string.voice_ask), tint = p.accent,
+                modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable {
+                    val i = VoiceInput.intent(LanguageStore.get(context), stringResource = context.getString(R.string.voice_prompt))
+                    try { listen.launch(i) } catch (_: android.content.ActivityNotFoundException) { voiceNote = R.string.voice_none }
+                }.padding(10.dp),
+            )
             Box(
                 Modifier.padding(4.dp).clip(RoundedCornerShape(20.dp)).background(p.accent).clickable { submit(input) }.padding(10.dp),
             ) { Icon(Icons.Rounded.Send, contentDescription = stringResource(R.string.send), tint = LifeColors.OnAccent) }

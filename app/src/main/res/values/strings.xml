@@ -126,7 +126,7 @@
     <string name="bio_title">Unlock Life OS</string>
     <string name="bio_subtitle">Use your fingerprint or face</string>
     <string name="bio_use_pin">Use PIN</string>
-    <string name="assistant_intro">Ask me anything — in English or Roman Urdu.</string>
+    <string name="assistant_intro">Ask me by typing or with the mic — English, Roman Urdu or Urdu. Everything stays on this phone.</string>
     <string name="close_assistant">Close assistant</string>
     <string name="life_ai">Life AI</string>
     <string name="on_device">On-device · offline</string>
@@ -746,4 +746,8 @@
         <item quantity="one">%1$d unpaid bill, %2$s. Due: %3$s on %4$s.</item>
         <item quantity="other">%1$d unpaid bills, %2$s in total. First due: %3$s on %4$s.</item>
     </plurals>
+    <string name="voice_ask">Ask by voice</string>
+    <string name="voice_prompt">Ask Life OS…</string>
+    <string name="voice_none">This phone has no speech recognizer. Install or turn on Google voice typing.</string>
+    <string name="voice_no_tts">This phone has no voice for this language yet, so the answer is only written.</string>
 </resources>

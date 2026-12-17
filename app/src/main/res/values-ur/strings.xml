@@ -125,7 +125,7 @@
     <string name="bio_title">Life OS کھولیں</string>
     <string name="bio_subtitle">فنگر پرنٹ یا چہرہ استعمال کریں</string>
     <string name="bio_use_pin">پن استعمال کریں</string>
-    <string name="assistant_intro">مجھ سے کچھ بھی پوچھیں — انگریزی یا رومن اردو میں۔</string>
+    <string name="assistant_intro">لکھ کر یا مائیک سے پوچھیں — انگریزی، رومن اردو یا اردو میں۔ سب کچھ اسی فون پر رہتا ہے۔</string>
     <string name="close_assistant">اسسٹنٹ بند کریں</string>
     <string name="life_ai">لائف اے آئی</string>
     <string name="on_device">فون پر · انٹرنیٹ کے بغیر</string>
@@ -745,4 +745,8 @@
         <item quantity="one">%1$d بل باقی، %2$s۔ آخری تاریخ: %3$s، %4$s۔</item>
         <item quantity="other">%1$d بل باقی، کل %2$s۔ سب سے پہلے: %3$s، %4$s۔</item>
     </plurals>
+    <string name="voice_ask">آواز سے پوچھیں</string>
+    <string name="voice_prompt">لائف او ایس سے پوچھیں…</string>
+    <string name="voice_none">اس فون پر آواز پہچاننے والی سروس نہیں۔ گوگل وائس ٹائپنگ انسٹال یا آن کریں۔</string>
+    <string name="voice_no_tts">اس فون پر ابھی اس زبان کی آواز نہیں، اس لیے جواب صرف لکھا ہے۔</string>
 </resources>
