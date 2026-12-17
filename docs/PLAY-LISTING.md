@@ -39,8 +39,9 @@ Urdu:
 > • Ask in English, Urdu or Roman Urdu — typed or spoken: "Ammi ki agli dawai?", "bill kitne baqi hain?"
 > • Answers from your own data, on the phone. No medical advice — just your facts.
 >
-> **Private chat**
+> **Private chat and calls**
 > • End-to-end encrypted messages, voice notes, photos and groups with people you know
+> • Voice and video calls, phone to phone; doctors can start a video consult from Home
 >
 > **Made for you**
 > • Themes for doctors, engineers, students, teachers, business people and homemakers — each with its own tools: patient list, timetable, attendance, follow-ups, tasks, grocery list and budget
@@ -95,6 +96,11 @@ which is the case — so these rows may be answered "No". Keeping them "Yes" is 
 - **Notification listener:** optional, off by default; used only when the user asks the
   assistant "who called?" or "read my messages". Nothing is stored or sent. (Play does
   not require a permission declaration for it, but explain it in review notes.)
+- **Foreground service (microphone, camera):** used only during a voice or video call
+  the user started or accepted, so the call continues when the user leaves the app.
+  Declare type "microphone" and "camera", task "VoIP call".
+- **Full-screen intent:** used only to show an incoming call over the lock screen (core
+  calling feature).
 - **Contacts:** asked only when the user taps "Find friends" or "Message on WhatsApp".
 - **Location:** foreground only, for prayer times and the SOS message (sent by the user from their own SMS app); no background location.
 - **Content rating (IARC):** Medical reference: no; user-generated content: yes (private

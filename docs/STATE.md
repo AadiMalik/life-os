@@ -4,8 +4,8 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 6 — WebRTC voice/video calls + TURN (coturn)
-- **Status:** starting — Phase 8 and Phase 9 done (crash reports in `data/CrashCatcher.kt`)
+- **Task:** Phase 7 — "Hey Life" hotword (optional) / on-device LLM (optional)
+- **Status:** starting — calls done (`data/call/`, `feature/call/`, server `/v1/turn`)
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
@@ -20,6 +20,7 @@ Update it when you start a task, after each meaningful step, and before you end.
 3. Otherwise take the next unticked item in `docs/BACKLOG.md`.
 
 ## Owner actions waiting
+- Calls: optional TURN relay on the server (`docker compose --profile calls up -d`, see docs/DEPLOY-SERVER.md); then try a voice and a video call between two phones.
 - Make a release key and add the four `RELEASE_*` secrets on GitHub (`docs/RELEASE.md`); then add the release SHA-1 to Firebase.
 - Fill the Play Console from `docs/PLAY-LISTING.md` (privacy policy: `docs/PRIVACY.md`).
 - Done: `app/google-services.json` (project chat-box-d33c0) now has the Android

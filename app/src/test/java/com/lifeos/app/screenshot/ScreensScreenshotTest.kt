@@ -433,11 +433,13 @@ class ScreensScreenshotTest {
         dao.insertMessage(m("kamran", false, "", now - 2 * 60 * min - 20 * min).copy(mediaType = "Voice", mime = "audio/mp4", size = 40_000, durationMs = 24_000, localFile = container.chatFiles.save(ByteArray(10), "audio/mp4")))
         dao.insertMessage(m("kamran", false, "Walaikum Assalam. Report theek hai, dose wahi rakhein. Agle hafte check-up.", now - 2 * 60 * min - 10 * min))
         dao.insertMessage(m("kamran", false, "", now - 2 * 60 * min - 5 * min).copy(mediaType = "File", mime = "application/pdf", fileName = "Prescription 12 Dec.pdf", size = 184_000, mediaId = "123e4567-e89b-12d3-a456-426614174000"))
+        dao.insertMessage(m("kamran", true, com.lifeos.app.domain.chat.CallFlow.logText(true, true, com.lifeos.app.domain.chat.CallEnd.Done, 312), now - 2 * 60 * min - 2 * min).copy(kind = "call"))
         dao.insertMessage(m("kamran", true, "JazakAllah, kal check-up par aaungi.", now - 2 * 60 * min))
         dao.insertMessage(m("kamran", true, "Report ki photo bhi bhej dun?", now - 5 * min, status = "Queued"))  // shown with the clock tick
         dao.insertMessage(m("bilal", false, "Kal cricket?", now - day - 60 * min))
         dao.insertMessage(m("abbu", false, "Bill ka photo bhej diya", now - 3 * day))
         dao.insertMessage(m("hina", true, "Thanks! See you Friday", now - 4 * day))
+        dao.insertMessage(m("hina", false, com.lifeos.app.domain.chat.CallFlow.logText(false, false, com.lifeos.app.domain.chat.CallEnd.Missed, 0), now - 4 * day + 30 * min).copy(kind = "call"))
         dao.saveGroup(com.lifeos.app.data.db.ChatGroup("f".repeat(32), "Family group", "me,ammi,abbu,sara", 0))
         dao.saveContact(contact("sara", "Sara", "Family"))
         val fam = "g:" + "f".repeat(32)
@@ -462,6 +464,31 @@ class ScreensScreenshotTest {
     @Test fun chatGroup() {
         seedChats()
         shoot("chat_group", waitFor = "Hamare ghar! Sab 8 baje aa jana") { Frame(Profession.Homemaker) { com.lifeos.app.feature.chat.ChatThreadScreen(container, "g:" + "f".repeat(32), onBack = {}, preview = true) } }
+    }
+
+    private val callId = "0123456789abcdef0123456789abcdef"
+
+    @Test fun callIncoming() = shoot("call_incoming", waitFor = "Incoming video call") {
+        Frame(Profession.Doctor) {
+            com.lifeos.app.feature.call.CallContent(
+                "Dr. Kamran Ali", com.lifeos.app.domain.chat.CallState.Incoming("kamran", callId, true, "sdp", 0), muted = false, speaker = true, camera = true,
+                onAccept = {}, onHangup = {}, onMute = {}, onSpeaker = {}, onCamera = {}, onFlip = {}, onClose = {}, videoViews = false, nowFixed = 0,
+            )
+        }
+    }
+
+    @Test fun callActive() = shoot("call_active", waitFor = "2:05") {
+        Frame(Profession.Homemaker) {
+            com.lifeos.app.feature.call.CallContent(
+                "Ammi", com.lifeos.app.domain.chat.CallState.Active("ammi", callId, false, true, 0), muted = true, speaker = false, camera = true,
+                onAccept = {}, onHangup = {}, onMute = {}, onSpeaker = {}, onCamera = {}, onFlip = {}, onClose = {}, videoViews = false, nowFixed = 125_000,
+            )
+        }
+    }
+
+    @Test fun consult() {
+        seedChats()
+        shoot("consult", waitFor = "Dr. Kamran Ali") { Frame(Profession.Doctor) { com.lifeos.app.feature.call.ConsultScreen(container, onBack = {}) } }
     }
 
     @Test fun chatGroupNew() {

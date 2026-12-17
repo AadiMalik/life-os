@@ -57,8 +57,16 @@ class ChatConnection(
         if (socket == null) connect()
     }
 
+    /** True while a call rings or is on: the app going to the background must not drop the line. */
+    @Volatile var holdOpen = false
+        set(v) { field = v; if (v) start() }
+
+    /** Sends a call signal now (not queued). */
+    suspend fun sendSignal(peer: String, signal: com.lifeos.app.domain.chat.CallSignal): Boolean = engine.sendSignal(peer, signal, out)
+
     /** Disconnect (app went to the background). */
     fun stop() {
+        if (holdOpen) return
         wanted = false
         retryJob?.cancel()
         socket?.close(1000, "bye")

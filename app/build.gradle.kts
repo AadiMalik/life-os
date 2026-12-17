@@ -116,6 +116,8 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.text.recognition)
+    // Voice and video calls (phone to phone; signals go through the encrypted chat).
+    implementation(libs.webrtc)
     implementation(libs.tesseract4android)
     // End-to-end chat encryption: X25519, Ed25519, HKDF, AES-GCM (Apache 2.0).
     implementation(libs.tink.android)

@@ -42,6 +42,20 @@ class HttpChatApi(
 
     suspend fun me(): JSONObject = call("GET", "/v1/me")!!
 
+    /** STUN / TURN for a call (server/src/turn.ts). */
+    suspend fun iceServers(): List<com.lifeos.app.data.call.IceServer> {
+        val arr = call("GET", "/v1/turn")?.optJSONArray("iceServers") ?: return PUBLIC_STUN
+        return (0 until arr.length()).map { i ->
+            val o = arr.getJSONObject(i)
+            val urls = o.getJSONArray("urls").let { u -> (0 until u.length()).map { u.getString(it) } }
+            com.lifeos.app.data.call.IceServer(urls, o.optString("username").ifEmpty { null }, o.optString("credential").ifEmpty { null })
+        }
+    }
+
+    companion object {
+        val PUBLIC_STUN = listOf(com.lifeos.app.data.call.IceServer(listOf("stun:stun.l.google.com:19302")))
+    }
+
     suspend fun setPushToken(token: String) { call("PUT", "/v1/push", JSONObject().put("token", token)) }
 
     suspend fun setName(name: String) { call("PUT", "/v1/profile", JSONObject().put("name", name)) }

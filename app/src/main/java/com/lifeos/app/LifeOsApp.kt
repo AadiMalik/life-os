@@ -63,12 +63,26 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     /** Lives as long as the app process (chat socket, notifications). */
     val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     val chatPresence = com.lifeos.app.data.chat.ChatPresence()
+    /** Voice and video calls (signals through the encrypted chat, media phone to phone). */
+    val calls: com.lifeos.app.data.call.CallManager by lazy {
+        com.lifeos.app.data.call.CallManager(
+            appScope, chatEngine.callSignals,
+            send = { peer, s -> chat.sendSignal(peer, s) },
+            log = { peer, id, fromMe, text -> chatEngine.logCall(peer, id, fromMe, text) },
+            iceServers = { runCatching { chatApi.iceServers() }.getOrElse { com.lifeos.app.data.chat.HttpChatApi.PUBLIC_STUN } },
+            newMedia = { com.lifeos.app.data.call.WebRtcMedia(app) },
+            alerts = com.lifeos.app.data.call.CallNotices(app) { peer -> database.chatDao().contact(peer)?.name ?: peer },
+            holdLine = { chat.holdOpen = it },
+        )
+    }
     val prayer: com.lifeos.app.data.prayer.PrayerSettings by lazy { com.lifeos.app.data.prayer.PrayerSettings(app) }
     val prayerReminders: com.lifeos.app.data.prayer.PrayerReminders by lazy { com.lifeos.app.data.prayer.PrayerReminders(app, prayer) }
     /** The Things tab to show next time it opens (the assistant's "Open bills"). */
     val openThingsTab = kotlinx.coroutines.flow.MutableStateFlow<com.lifeos.app.feature.things.ThingsTab?>(null)
     val pushTokens: com.lifeos.app.data.chat.PushTokens by lazy { com.lifeos.app.data.chat.PushTokens(chatApi) }
     val chatNotifier: com.lifeos.app.data.chat.ChatNotifier by lazy { com.lifeos.app.data.chat.ChatNotifier(app, { database }, chatPresence) { lock.enabled } }
+    /** The ringing notification's Accept was tapped: the call screen accepts once it shows. */
+    val acceptCall = kotlinx.coroutines.flow.MutableStateFlow(false)
     /** A chat to open, from a tapped notification. */
     val openChat = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val chatDirectory: com.lifeos.app.data.chat.ChatDirectory by lazy { com.lifeos.app.data.chat.ChatDirectory(database, chatApi) }
@@ -113,5 +127,7 @@ class LifeOsApp : Application() {
         com.lifeos.app.data.chat.ChatNotifier.createChannel(this)
         com.lifeos.app.data.prayer.PrayerReminders.createChannel(this)
         container.appScope.launch { container.chatEngine.incoming.collect { container.chatNotifier.onIncoming(it) } }
+        com.lifeos.app.data.call.CallNotices.createChannels(this)
+        container.calls // listens for incoming calls from now on
     }
 }

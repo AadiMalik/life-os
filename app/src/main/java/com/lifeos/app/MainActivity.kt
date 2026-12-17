@@ -68,6 +68,14 @@ class MainActivity : FragmentActivity() {
                 .collect { container.emergencyCard.refresh() }
         }
         openChatFrom(intent)
+        callFrom(intent)
+        // Ring and talk over the lock screen while a call is live.
+        lifecycleScope.launch {
+            container.calls.state.collect { s ->
+                val live = s !is com.lifeos.app.domain.chat.CallState.Idle && s !is com.lifeos.app.domain.chat.CallState.Ended
+                if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(live); setTurnScreenOn(live) }
+            }
+        }
         locked = container.lock.enabled && savedInstanceState?.getBoolean(KEY_UNLOCKED) != true
         setContent {
             val profile: UserProfile? by container.prefs.profile.collectAsStateWithLifecycle(initialValue = null)
@@ -93,6 +101,7 @@ class MainActivity : FragmentActivity() {
                         !p.onboarded -> ProfileScreen(container)
                         else -> LifeOsRoot(container, p)
                     }
+                    com.lifeos.app.feature.call.CallOverlay(container)
                 }
             }
         }
@@ -102,6 +111,17 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         openChatFrom(intent)
+        callFrom(intent)
+    }
+
+    /** The ringing notification: Accept answers once the call screen is up. */
+    private fun callFrom(intent: android.content.Intent?) {
+        when (intent?.action) {
+            com.lifeos.app.data.call.CallNotices.ACTION_ACCEPT -> container.acceptCall.value = true
+            com.lifeos.app.data.call.CallNotices.ACTION_SHOW -> {}
+            else -> return
+        }
+        intent.action = null
     }
 
     /** A tapped chat notification: open that chat (after the PIN, if the app is locked). */

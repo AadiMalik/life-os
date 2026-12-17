@@ -10,7 +10,7 @@ exactly what the app keeps, where, and who can see it.
 
 - Almost everything stays **only on your phone**, in an encrypted database.
 - There are **no ads, no analytics, no tracking** and nothing is sold.
-- Only **chat** uses the internet. Chat messages and files are **end-to-end encrypted**:
+- Only **chat and calls** use the internet. Chat messages and files are **end-to-end encrypted**:
   our server passes them on but cannot read them, and deletes them after 7 days at most.
 - You can **delete your account** in the app at any time.
 
@@ -45,8 +45,8 @@ receive anonymous performance and usage figures from it, never your pictures or 
 
 | Permission | Used for | When |
 |---|---|---|
-| Camera | scanning medicines, reports, bills, documents | only while the scanner is open |
-| Microphone | voice notes and speaking to the assistant | only while you hold record or tap the mic |
+| Camera | scanning medicines, reports, bills, documents; video calls | only while the scanner is open or you are on a video call |
+| Microphone | voice notes, speaking to the assistant, calls | only while you record, tap the mic, or are on a call |
 | Notifications | dose reminders, refill, bills, appointments, prayer times, chat | when a reminder is due |
 | Alarms & reminders (exact alarms) | dose and prayer reminders on time | scheduled by you |
 | Start at boot | putting reminders back after a restart | after the phone restarts |
@@ -69,6 +69,13 @@ policy: https://policies.google.com/privacy
 
 The server cannot read your messages or files. Push notifications carry no message
 content, only "something new is waiting".
+
+**Calls.** Voice and video calls go directly between the two phones, encrypted by WebRTC
+(DTLS-SRTP). The call setup is sent as an end-to-end encrypted chat message. To find a
+route between phones, the app asks a public STUN server (Google's) for its own internet
+address. If the phones cannot reach each other directly, the call passes through our relay
+(TURN), which forwards encrypted packets and cannot hear or see the call. Nothing of the
+call is recorded. A line such as "Video call · 5:12" is kept in the chat on your phone.
 
 **Push (Firebase Cloud Messaging).** Google delivers the wake-up signal described above.
 

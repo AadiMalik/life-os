@@ -46,6 +46,8 @@ data class ChatPayload(val type: String, val id: String, val text: String = "", 
         const val GROUP = "group"
         /** "I could not open your messages; I made a new session — send me again what you sent after [text] (millis)." */
         const val RESEND = "resend"
+        /** A call signal ([CallSignal] JSON in [text]); never stored as a message. */
+        const val CALL = "call"
         const val MAX_GROUP = 64
         private val groupId = Regex("[0-9a-f]{32}")
         private val uid = Regex("[A-Za-z0-9_-]{1,128}")
@@ -77,7 +79,7 @@ data class ChatPayload(val type: String, val id: String, val text: String = "", 
                 if (!groupId.matches(id) || members.size > MAX_GROUP || !members.all(uid::matches)) return null
                 GroupRef(id, g.optString("name").trim().take(60), members)
             }
-            ChatPayload(t, o.getString("id").take(64), o.optString("text").take(MAX_TEXT), o.optLong("at"), media, group)
+            ChatPayload(t, o.getString("id").take(64), o.optString("text").take(if (t == CALL) CallSignal.MAX_SDP + 200 else MAX_TEXT), o.optLong("at"), media, group)
         }.getOrNull()
     }
 }

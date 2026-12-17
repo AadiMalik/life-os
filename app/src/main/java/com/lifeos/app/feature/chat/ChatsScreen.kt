@@ -232,6 +232,7 @@ private fun ThreadRow(r: ChatThreadRow, now: Long, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val last = when (r.lastKind) {
+                        "call" -> com.lifeos.app.feature.call.callLogText(r.lastText)
                         "notice" -> noticeText(r.lastText, if (r.lastFromMe) null else r.lastSender ?: r.name)
                         "undecryptable" -> stringResource(R.string.chat_undecryptable)
                         else -> {

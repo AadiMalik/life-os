@@ -70,6 +70,8 @@ class ChatEngine(
     private val lock = Mutex()
     /** Every newly received message (text or file), for notifications. */
     val incoming = kotlinx.coroutines.flow.MutableSharedFlow<ChatMessage>(extraBufferCapacity = 64)
+    /** Call signals as they arrive (from, signal, the sender's clock). */
+    val callSignals = kotlinx.coroutines.flow.MutableSharedFlow<Triple<String, com.lifeos.app.domain.chat.CallSignal, Long>>(extraBufferCapacity = 16)
     private val random = SecureRandom()
 
     companion object {
@@ -131,6 +133,26 @@ class ChatEngine(
     suspend fun sendText(peer: String, text: String, id: String = newId()): ChatMessage {
         val m = ChatMessage(clientId = id, peer = peer, fromMe = true, text = text.trim().take(ChatPayload.MAX_TEXT), status = MessageStatus.Queued.name, atMillis = now())
         return queue(m)
+    }
+
+    /**
+     * Sends a call signal now, encrypted like a message but not stored. False when it could not
+     * go out (offline, or that person has not set up chat).
+     */
+    suspend fun sendSignal(peer: String, signal: com.lifeos.app.domain.chat.CallSignal, out: Outgoing): Boolean = lock.withLock {
+        val me = dao.keys()?.let { IdentityKeys.deserialize(it.identity) } ?: return@withLock false
+        val session = try { sessionFor(me, peer) } catch (_: IOException) { null } ?: return@withLock false
+        val id = newId()
+        val wire = session.encrypt(ChatPayload(ChatPayload.CALL, id, signal.encode(), now()).encode())
+        if (!out.send(id, peer, enc(wire))) return@withLock false
+        dao.saveSession(ChatSession(peer, session.serialize(), session.theirIdentity, now()))
+        true
+    }
+
+    /** A call's line in the chat ("Missed video call", "Voice call · 2:05"). */
+    suspend fun logCall(peer: String, callId: String, fromMe: Boolean, text: String) {
+        if (dao.contact(peer) == null) dao.saveContact(ChatContact(peer, peer, null, now()))
+        dao.insertMessage(ChatMessage(clientId = "call-$callId", peer = peer, fromMe = fromMe, kind = "call", text = text, status = MessageStatus.Received.name, atMillis = now(), readAtMillis = if (fromMe) now() else null))
     }
 
     /** Stores a message to send; in a group, also one delivery per other member. */
@@ -357,7 +379,9 @@ class ChatEngine(
                 val media = payload.media
                 val thread = threadFor(from, payload.group) ?: return@withTransaction
                 val sender = if (payload.group != null) from else null
-                if (payload.type == ChatPayload.RESEND && payload.group == null) {
+                if (payload.type == ChatPayload.CALL) {
+                    if (payload.group == null) com.lifeos.app.domain.chat.CallSignal.decode(payload.text)?.let { callSignals.tryEmit(Triple(from, it, payload.at)) }
+                } else if (payload.type == ChatPayload.RESEND && payload.group == null) {
                     val since = maxOf(payload.text.toLongOrNull() ?: 0, now() - RESEND_MAX_AGE_MS)
                     dao.requeueSentTo(from, since)
                     dao.requeueDeliveriesTo(from, since)

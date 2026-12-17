@@ -76,9 +76,9 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Deployment guide for the server (one VPS, Docker Compose)
 
 ## Phase 6 — Calls
-- [ ] WebRTC voice and video calls, signalling over the chat server
-- [ ] TURN server (coturn) setup
-- [ ] Doctor theme: start video consult from the home card
+- [x] WebRTC voice and video calls, signalling over the chat server
+- [x] TURN server (coturn) setup
+- [x] Doctor theme: start video consult from the home card
 
 ## Phase 7 — AI assistant
 - [x] Offline rule-based command parser (English + Roman Urdu) with tests

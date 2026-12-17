@@ -10,6 +10,12 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Calls: ring over the lock screen, keep mic/camera on while the call screen is not in front. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Only for SOS: the position is read once when the user presses SOS, never in the background. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -45,6 +51,8 @@
         <receiver android:name=".data.reminders.BillAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.reminders.DocumentAlarmReceiver" android:exported="false" />
         <receiver android:name=".data.prayer.PrayerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".data.call.CallActionReceiver" android:exported="false" />
+        <service android:name=".data.call.CallService" android:exported="false" android:foregroundServiceType="microphone|camera" />
         <receiver android:name=".data.reminders.RescheduleReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

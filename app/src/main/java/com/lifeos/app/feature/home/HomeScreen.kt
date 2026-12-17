@@ -170,6 +170,7 @@ fun HomeScreen(
             Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ToolButton(stringResource(p.homeCardAction), p) { onNavigate(professionTool(p)) }
                 if (p == com.lifeos.app.core.theme.Profession.Homemaker) ToolButton(stringResource(R.string.home_budget), p) { onNavigate(Routes.Money) }
+                if (p == com.lifeos.app.core.theme.Profession.Doctor) ToolButton(stringResource(R.string.consult_title), p) { onNavigate(Routes.Consult) }
             }
         }
 

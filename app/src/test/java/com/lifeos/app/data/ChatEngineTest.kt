@@ -1,5 +1,6 @@
 package com.lifeos.app.data
 
+import kotlinx.coroutines.async
 import android.app.Application
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -310,5 +312,25 @@ class ChatEngineTest {
         assertEquals(MessageStatus.Sent.name, dbA.chatDao().mine(id)!!.status)
         dir.deliver("bilal", b)
         assertEquals(1, lines(dbB, g).size) // the resend did not duplicate
+    }
+
+    @Test fun callSignalsAreEncryptedNotStoredAndCallsAreLogged() = runBlocking {
+        a.ensureKeys(); b.ensureKeys()
+        val id = "0123456789abcdef0123456789abcdef"
+        val got = async(kotlinx.coroutines.Dispatchers.Unconfined) { b.callSignals.first() }
+        assertTrue(a.sendSignal("bilal", com.lifeos.app.domain.chat.CallSignal(com.lifeos.app.domain.chat.CallSignal.Kind.Offer, id, true, "v=0 secret-sdp"), dir.out("ayesha")))
+        assertTrue(dir.relay.none { String(ChatEngine.dec(it.third)).contains("secret-sdp") })
+        dir.deliver("bilal", b)
+        val (from, signal, _) = got.await()
+        assertEquals("ayesha", from)
+        assertEquals("v=0 secret-sdp", signal.sdp)
+        assertEquals(emptyList<String>(), texts(dbB, "ayesha")) // a signal is not a message
+        // Offline: nothing goes out
+        assertFalse(a.sendSignal("bilal", com.lifeos.app.domain.chat.CallSignal(com.lifeos.app.domain.chat.CallSignal.Kind.End, id), dir.out("ayesha", online = false)))
+        b.logCall("ayesha", id, false, com.lifeos.app.domain.chat.CallFlow.logText(true, false, com.lifeos.app.domain.chat.CallEnd.Missed, 0))
+        b.logCall("ayesha", id, false, "again") // one line per call
+        val log = dbB.chatDao().observeThread("ayesha").first().single()
+        assertEquals("call", log.kind)
+        assertEquals(1, dbB.chatDao().observeThreads().first().single().unread)
     }
 }

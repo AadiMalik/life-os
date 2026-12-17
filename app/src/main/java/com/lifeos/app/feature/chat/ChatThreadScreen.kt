@@ -36,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -239,6 +240,23 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
         else askContacts.launch(android.Manifest.permission.READ_CONTACTS)
     }
     val openMeet = { if (!OtherApps.open(context, ExternalApps.MEET_NEW)) vm.notice.value = R.string.chat_no_link_app }
+    var wantVideo by remember { mutableStateOf(false) }
+    val callScope = rememberCoroutineScope()
+    val dial = { video: Boolean ->
+        when (link) {
+            ChatLink.NotSetUp -> vm.notice.value = R.string.call_not_setup
+            ChatLink.Online -> { callScope.launch { container.calls.dial(peer, video) }; Unit }
+            else -> vm.notice.value = R.string.call_offline
+        }
+    }
+    val askCall = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        if (r[android.Manifest.permission.RECORD_AUDIO] == true) dial(wantVideo) else vm.notice.value = R.string.call_need_mic
+    }
+    val startCall = { video: Boolean ->
+        wantVideo = video
+        val need = if (video) arrayOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.CAMERA) else arrayOf(android.Manifest.permission.RECORD_AUDIO)
+        if (need.all { androidx.core.content.ContextCompat.checkSelfPermission(context, it) == android.content.pm.PackageManager.PERMISSION_GRANTED }) dial(video) else askCall.launch(need)
+    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -263,6 +281,10 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
                     ChatCircle.entries.forEach { c -> DropdownMenuItem(text = { Text(c.label()) }, onClick = { menu = false; vm.setCircle(c) }) }
                     DropdownMenuItem(text = { Text(stringResource(R.string.chat_circle_none)) }, onClick = { menu = false; vm.setCircle(null) })
                 }
+            }
+            if (!isGroup) {
+                CallButton("📞", stringResource(R.string.call_voice)) { startCall(false) }
+                CallButton("🎥", stringResource(R.string.call_video)) { startCall(true) }
             }
         }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -330,6 +352,15 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
 @Composable
 private fun Bubble(m: ChatMessage, name: String, online: Boolean, vm: ChatThreadViewModel, senderName: String?, onRetry: () -> Unit) {
     val p = LocalProfession.current
+    if (m.kind == "call") {
+        val missed = !m.fromMe && com.lifeos.app.domain.chat.CallFlow.parseLog(m.text)?.why == com.lifeos.app.domain.chat.CallEnd.Missed
+        Text(
+            (if (missed) "☎ " else "📞 ") + com.lifeos.app.feature.call.callLogText(m.text) + "  ·  " + ChatText.time(m.atMillis),
+            color = if (missed) LifeColors.Danger else LifeColors.TextMuted, fontSize = 12.sp, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        )
+        return
+    }
     if (m.kind == "notice") {
         Text(
             noticeText(m.text, if (m.fromMe) null else senderName ?: name), color = Color(0xFFFCD34D), fontSize = 12.sp, textAlign = TextAlign.Center,
@@ -458,4 +489,12 @@ internal fun noticeText(code: String, who: String?): String {
         com.lifeos.app.data.chat.ChatEngine.RESEND_ASKED -> stringResource(R.string.chat_resend_asked)
         else -> stringResource(R.string.chat_security_changed, w)
     }
+}
+
+@Composable
+private fun CallButton(icon: String, label: String, onClick: () -> Unit) {
+    Text(
+        icon, fontSize = 20.sp,
+        modifier = Modifier.clip(CircleShape).clickable(onClickLabel = label, onClick = onClick).padding(10.dp),
+    )
 }
