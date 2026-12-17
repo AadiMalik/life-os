@@ -22,13 +22,20 @@ object LocalAi {
     fun asksForMedicalAdvice(question: String): Boolean = medicalDecision.containsMatchIn(question)
 
     /** A Gemma-style chat prompt; other instruction models read it fine too. */
-    fun prompt(facts: List<String>, question: String, urdu: Boolean): String {
+    fun prompt(facts: List<String>, question: String, urdu: Boolean, reply: ReplyLanguage = ReplyLanguage.App): String {
         val rules = buildString {
             appendLine("You are Life OS, a helpful assistant inside a family health and life app.")
             appendLine("Answer ONLY from the facts below. If the facts do not say, reply that you do not know from the saved data.")
             appendLine("Never give medical advice, diagnoses or dose changes; for those say to ask their doctor.")
             appendLine("Keep it short: at most 3 sentences.")
-            appendLine(if (urdu) "Reply in Urdu script." else "Reply in the language of the question (English or Roman Urdu).")
+            appendLine(
+                when {
+                    reply == ReplyLanguage.RomanUrdu -> "Reply in Roman Urdu (Urdu written in English letters)."
+                    reply == ReplyLanguage.English -> "Reply in English."
+                    urdu || reply == ReplyLanguage.Urdu -> "Reply in Urdu script."
+                    else -> "Reply in the language of the question (English or Roman Urdu)."
+                },
+            )
             appendLine()
             appendLine("Facts (today is the first line):")
             facts.take(MAX_FACTS).forEach { appendLine("- " + it.replace('\n', ' ').take(200)) }

@@ -226,6 +226,35 @@ private fun DisplayCard(container: AppContainer, profile: UserProfile) {
         }
         Text(stringResource(R.string.date_format_about), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
+    val reply by com.lifeos.app.data.assistant.AssistantPrefs.reply.collectAsState()
+    val voice by com.lifeos.app.data.assistant.AssistantPrefs.voice.collectAsState()
+    GlassCard {
+        SectionLabel(stringResource(R.string.assistant_settings))
+        Text(stringResource(R.string.reply_language), color = LifeColors.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
+        ChoiceChips(
+            com.lifeos.app.domain.ReplyLanguage.entries.map { r ->
+                when (r) {
+                    com.lifeos.app.domain.ReplyLanguage.App -> stringResource(R.string.lang_same_as_app)
+                    com.lifeos.app.domain.ReplyLanguage.English -> "English"
+                    com.lifeos.app.domain.ReplyLanguage.RomanUrdu -> stringResource(R.string.lang_roman_urdu)
+                    com.lifeos.app.domain.ReplyLanguage.Urdu -> "اردو"
+                }
+            },
+            selected = reply.ordinal,
+        ) { com.lifeos.app.data.assistant.AssistantPrefs.setReply(context, com.lifeos.app.domain.ReplyLanguage.entries[it]) }
+        Text(stringResource(R.string.voice_language), color = LifeColors.Text, fontSize = 14.sp, modifier = Modifier.padding(top = 12.dp))
+        ChoiceChips(
+            com.lifeos.app.domain.VoiceLanguage.entries.map { v ->
+                when (v) {
+                    com.lifeos.app.domain.VoiceLanguage.Phone -> stringResource(R.string.lang_phone)
+                    com.lifeos.app.domain.VoiceLanguage.English -> "English"
+                    com.lifeos.app.domain.VoiceLanguage.Urdu -> "اردو"
+                }
+            },
+            selected = voice.ordinal,
+        ) { com.lifeos.app.data.assistant.AssistantPrefs.setVoice(context, com.lifeos.app.domain.VoiceLanguage.entries[it]) }
+        Text(stringResource(R.string.assistant_lang_about), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+    }
     GlassCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -500,6 +529,30 @@ private fun LocalAiCard(container: AppContainer) {
             Text(
                 label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(12.dp)).clickable { go() }.padding(vertical = 6.dp),
+            )
+        }
+    }
+}
+
+/** A row of chips (wrapping), one selected. */
+@Composable
+private fun ChoiceChips(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    val p = LocalProfession.current
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        labels.forEachIndexed { i, label ->
+            val on = i == selected
+            Text(
+                label,
+                color = if (on) LifeColors.OnAccent else LifeColors.Text,
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                    .background(if (on) p.accent else p.glass)
+                    .clickable { if (!on) onPick(i) }
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
             )
         }
     }

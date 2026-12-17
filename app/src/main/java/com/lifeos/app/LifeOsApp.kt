@@ -145,6 +145,7 @@ class LifeOsApp : Application() {
         com.lifeos.app.data.CrashCatcher(this).install()
         container = AppContainer(this)
         com.lifeos.app.core.ui.DateStyles.load(this)
+        com.lifeos.app.data.assistant.AssistantPrefs.load(this)
         DoseReminders.createChannel(this)
         AppointmentReminders.createChannel(this)
         com.lifeos.app.data.reminders.BillReminders.createChannel(this)

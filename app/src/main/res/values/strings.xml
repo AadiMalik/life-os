@@ -730,8 +730,8 @@
     <string name="ans_report">Last report: %1$s (%2$s), %3$s.</string>
     <string name="ans_no_reading">No %1$s readings saved yet.</string>
     <string name="ans_reading">Last %1$s: %2$s %3$s (%4$s), %5$s.</string>
-    <string name="ans_chat">Your chat with %1$s is ready. Calls in the app are coming soon.</string>
-    <string name="ans_chat_video">Your chat with %1$s is ready. Video calls in the app are coming soon; you can start a Google Meet from the chat menu.</string>
+    <string name="ans_chat">Your chat with %1$s is ready.</string>
+    <string name="ans_chat_video">Your chat with %1$s is ready. Start a video call from there.</string>
     <string name="ans_not_in_chats">%1$s is not in your Life OS chats yet.</string>
     <string name="act_open_health">Open Health</string>
     <string name="act_scan">Scan</string>
@@ -1008,4 +1008,20 @@
     <string name="field_time">Time</string>
     <string name="date_format">Date format</string>
     <string name="date_format_about">How dates are shown in the app. Dates are always picked from a calendar.</string>
+    <string name="assistant_clear">Clear chat</string>
+    <string name="assistant_clear_body">Delete all questions and answers kept on this phone?</string>
+    <string name="voice_listening">Listening… speak now</string>
+    <string name="voice_stop">Stop listening</string>
+    <string name="voice_not_heard">Did not catch that. Tap the mic and speak again.</string>
+    <string name="voice_no_language">This phone cannot listen in this language. Pick another voice language in Settings → Assistant.</string>
+    <string name="voice_no_internet">This language needs internet on this phone. Connect, or pick English in Settings → Assistant.</string>
+    <string name="voice_busy">The microphone is busy. Try again in a moment.</string>
+    <string name="voice_need_mic">Allow the microphone to ask by voice.</string>
+    <string name="voice_failed">Voice did not work this time. You can type instead.</string>
+    <string name="assistant_settings">Assistant</string>
+    <string name="reply_language">Reply language</string>
+    <string name="voice_language">Voice language (what you speak)</string>
+    <string name="lang_same_as_app">Same as app</string>
+    <string name="lang_roman_urdu">Roman Urdu</string>
+    <string name="assistant_lang_about">The assistant can answer in a different language from the rest of the app.</string>
 </resources>

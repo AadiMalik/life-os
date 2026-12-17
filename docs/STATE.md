@@ -5,9 +5,9 @@ Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
 - **Task:** BACKLOG Phase 10 (owner feedback). Done so far: scan/gallery fixes, add-file dialog, prescription multi-save, scan "Save to", tools for everyone, date pickers + date format.
-- **Status:** in progress: next item is assistant history / suggestions above the text box / voice "try again"
+- **Status:** in progress: next items are custom reminders + calendar day/week/month views (domain/ReminderPlan.kt and its test are written, not yet committed)
 - **Branch with unfinished work:** none
-- **Files being changed:** feature/assistant/AssistantScreen.kt, domain/VoiceInput.kt
+- **Files being changed:** domain/ReminderPlan.kt, data/db (Reminder tables, DB v19), feature/calendar
 - **Next step:** the next unticked Phase 10 item in docs/BACKLOG.md
 - **Last updated:** 2026-12-17 (session 3)
 

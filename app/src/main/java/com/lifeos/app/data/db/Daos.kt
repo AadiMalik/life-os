@@ -522,3 +522,19 @@ interface ToolDao {
     @Query("DELETE FROM attendance WHERE entryId = :entryId AND date = :date")
     suspend fun unmark(entryId: Long, date: String)
 }
+
+@Dao
+interface AssistantDao {
+    @Query("SELECT * FROM assistant_turns ORDER BY id")
+    fun observe(): Flow<List<AssistantTurn>>
+
+    @Insert
+    suspend fun insert(t: AssistantTurn): Long
+
+    /** Keeps the newest [keep] turns so the history never grows without end. */
+    @Query("DELETE FROM assistant_turns WHERE id NOT IN (SELECT id FROM assistant_turns ORDER BY id DESC LIMIT :keep)")
+    suspend fun trim(keep: Int)
+
+    @Query("DELETE FROM assistant_turns")
+    suspend fun clear()
+}

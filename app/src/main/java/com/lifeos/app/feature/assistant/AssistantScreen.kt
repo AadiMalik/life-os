@@ -29,6 +29,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.foundation.lazy.items
+import com.lifeos.app.data.assistant.AssistantPrefs
+import com.lifeos.app.data.assistant.VoiceListener
+import com.lifeos.app.data.db.AssistantTurn
 import androidx.compose.material.icons.rounded.Send
 import com.lifeos.app.data.prefs.LanguageStore
 import com.lifeos.app.data.reminders.PhoneSpeaker
@@ -78,17 +83,23 @@ import com.lifeos.app.domain.AssistantIntentParser
 import com.lifeos.app.domain.MedicineSchedule
 
 /** Example commands; kept in English/Roman Urdu because that is what the parser understands. */
-private val suggestions = listOf("Help", "Next medicine", "Aaj kya hai?", "Bills this month", "Last sugar", "Next prayer")
+private val suggestions = listOf("Help", "Next medicine", "Aaj kya hai?", "Bills this month", "Last sugar", "Next prayer", "Is hafte kya hai?", "Note likho ")
 
-/** Offline assistant. Commands are understood on the phone; voice input arrives in a later phase. */
+/** A question still being answered (not yet in the saved history). */
+private data class Pending(val asked: String, val answer: AssistantAnswer? = null, val byVoice: Boolean = false)
+
+/** Offline assistant. Commands are understood on the phone; questions and answers are kept as history. */
 @Composable
 fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (String) -> Unit = {}) {
     val p = LocalProfession.current
     var input by remember { mutableStateOf("") }
-    var asked by remember { mutableStateOf<String?>(null) }
-    var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
+    var pending by remember { mutableStateOf<Pending?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val dao = remember { container.database.assistantDao() }
+    val turns by dao.observe().collectAsState(initial = emptyList())
+    val reply by AssistantPrefs.reply.collectAsState()
+    val voiceLang by AssistantPrefs.voice.collectAsState()
     val brain = remember {
         AssistantBrain(
             { container.database }, com.lifeos.app.data.assistant.AndroidNoticeSource(context), context.packageName,
@@ -99,51 +110,75 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
             saveNote = { text -> container.notes.saveText(0, text.lineSequence().first().take(60), text) },
         )
     }
-    val open = { route: String ->
-        if (route == NOTICE_ACCESS) runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+    val open: (String) -> Unit = { route ->
+        if (route == NOTICE_ACCESS) { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } }
         else onOpen(route)
     }
 
-    var byVoice by remember { mutableStateOf(false) }
-    val submitRef = remember { mutableStateOf<(String) -> Unit>({}) }
     var voiceNote by remember { mutableStateOf<Int?>(null) }
-    val listen = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
-        val heard = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-        if (!heard.isNullOrBlank()) { submitRef.value(heard); byVoice = true }
-    }
+    var confirmClear by remember { mutableStateOf(false) }
 
-    fun submit(text: String) {
-        if (text.isBlank()) return
-        byVoice = false
+    fun submit(text: String, byVoice: Boolean = false) {
+        if (text.isBlank() || pending != null) return
         voiceNote = null
-        asked = text
+        pending = Pending(text.trim(), byVoice = byVoice)
         input = ""
         scope.launch {
             val a = brain.answer(AssistantIntentParser.parse(text))
-            answer = a
+            pending = pending?.copy(answer = a)
             if (a == AssistantAnswer.OpenScan) onOpen(Routes.Scan)
             if (a is AssistantAnswer.Open) onOpen(a.screen.route())
             // Not a known command: the optional on-device model answers from the user's own data.
             if (a == AssistantAnswer.Unknown && container.localAi.ready) {
-                if (com.lifeos.app.domain.LocalAi.asksForMedicalAdvice(text)) { answer = AssistantAnswer.AskDoctor; return@launch }
-                answer = AssistantAnswer.Thinking
-                val reply = container.localAi.ask(text, urdu = context.resources.configuration.locales[0].language == "ur")
-                if (asked == text) answer = reply?.let { AssistantAnswer.Ai(it) } ?: AssistantAnswer.Unknown
+                if (com.lifeos.app.domain.LocalAi.asksForMedicalAdvice(text)) { pending = pending?.copy(answer = AssistantAnswer.AskDoctor); return@launch }
+                pending = pending?.copy(answer = AssistantAnswer.Thinking)
+                val urdu = (reply.locale() ?: context.resources.configuration.locales[0]).let { it.language == "ur" && it.script != "Latn" }
+                val said = container.localAi.ask(text, urdu = urdu, reply = reply)
+                pending = pending?.copy(answer = said?.let { AssistantAnswer.Ai(it) } ?: AssistantAnswer.Unknown)
             }
         }
     }
-    submitRef.value = ::submit
-    val said = answer?.words()
-    val locale = LocalConfiguration.current.locales[0]
-    // A question asked by voice gets its answer read out (offline once the phone has the voice).
-    androidx.compose.runtime.LaunchedEffect(said?.first, byVoice) {
-        val words = said?.first ?: return@LaunchedEffect
-        if (byVoice && !PhoneSpeaker(context).say({ words }, listOf(locale))) voiceNote = R.string.voice_no_tts
+
+    // Voice: listened to inside the app; the phone's own pop-up only when that is not possible.
+    val listener = remember { VoiceListener(context.applicationContext) }
+    val listening by listener.state.collectAsState()
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { listener.stop() } }
+    val popup = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        val heard = r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (!heard.isNullOrBlank()) submit(heard, byVoice = true)
+    }
+    val tag = VoiceInput.languageTag(voiceLang, LanguageStore.get(context))
+    fun startListening() {
+        voiceNote = null
+        if (listener.available) {
+            listener.start(tag, onText = { submit(it, byVoice = true) }, onStop = { why -> voiceNote = why.message() })
+        } else {
+            try { popup.launch(VoiceInput.intent(tag, context.getString(R.string.voice_prompt))) } catch (_: android.content.ActivityNotFoundException) { voiceNote = R.string.voice_none }
+        }
+    }
+    val askMic = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) startListening() else voiceNote = R.string.voice_need_mic
+    }
+    fun mic() {
+        if (listening is VoiceListener.State.Listening) { listener.stop(); return }
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) startListening() else askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+    }
+    // Opened by "Hey Life": start listening for the question right away.
+    val woke by container.hotword.heard.collectAsState()
+    LaunchedEffect(woke) {
+        if (woke) { container.hotword.heard.value = false; mic() }
+    }
+
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(turns.size, pending) {
+        val count = list.layoutInfo.totalItemsCount
+        if (count > 0) list.animateScrollToItem(count - 1)
     }
 
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -152,70 +187,162 @@ fun AssistantScreen(container: AppContainer, onClose: () -> Unit, onOpen: (Strin
             )
             Text(stringResource(R.string.life_ai), color = LifeColors.Text, fontWeight = FontWeight.Bold, fontFamily = Sora, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 8.dp))
             Text(stringResource(R.string.on_device), color = LifeColors.Success, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { GlowOrb(p, 112.dp) }
-            asked?.let {
-                Text(
-                    it, color = LifeColors.Text, fontSize = 14.sp,
-                    modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(18.dp)).background(p.glass).padding(12.dp),
+            if (turns.isNotEmpty()) {
+                Icon(
+                    Icons.Rounded.Delete, contentDescription = stringResource(R.string.assistant_clear), tint = LifeColors.TextMuted,
+                    modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(14.dp)).clickable { confirmClear = true }.padding(8.dp),
                 )
             }
-            GlassCard(strong = true) {
-                Text(said?.first ?: stringResource(R.string.assistant_intro), color = LifeColors.Text, fontSize = 15.sp)
-                voiceNote?.let { Text(stringResource(it), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp)) }
-                said?.second?.let { (label, route) ->
-                    Text(
-                        label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).clickable { open(route) }.padding(vertical = 6.dp),
-                    )
+        }
+        androidx.compose.foundation.lazy.LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(), state = list, verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (turns.isEmpty() && pending == null) {
+                item { Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { GlowOrb(p, 112.dp) } }
+                item { GlassCard(strong = true) { Text(stringResource(R.string.assistant_intro), color = LifeColors.Text, fontSize = 15.sp) } }
+            }
+            items(turns, key = { it.id }) { t ->
+                Turn(t.question, t.answer, t.actionLabel.takeIf { it.isNotBlank() }?.let { it to t.actionRoute }, onAction = open)
+            }
+            pending?.let { pend ->
+                item(key = "pending") {
+                    ReplyLocale(reply.locale()) {
+                        PendingTurn(pend, onAction = open, onDone = { said ->
+                            scope.launch {
+                                dao.insert(AssistantTurn(atMillis = System.currentTimeMillis(), question = pend.asked, answer = said.first, actionLabel = said.second?.first.orEmpty(), actionRoute = said.second?.second.orEmpty()))
+                                dao.trim(KEEP_TURNS)
+                                if (pending?.asked == pend.asked) pending = null
+                            }
+                        }, onVoiceNote = { voiceNote = it })
+                    }
                 }
             }
-            suggestions.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { s ->
-                        Text(
-                            s, color = LifeColors.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(50))
-                                .background(p.glass).clickable { submit(s) }.padding(horizontal = 12.dp, vertical = 9.dp),
-                        )
-                    }
+        }
+        voiceNote?.let { Text(stringResource(it), color = LifeColors.TextMuted, fontSize = 12.sp) }
+        // Suggestions sit just above the box and step aside while the user types or speaks.
+        val talking = listening is VoiceListener.State.Listening
+        if (input.isEmpty() && !talking) {
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(suggestions) { s ->
+                    Text(
+                        s.trim(), color = LifeColors.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(50))
+                            .background(p.glass).clickable { if (s.endsWith(' ')) input = s else submit(s) }.padding(horizontal = 12.dp, vertical = 9.dp),
+                    )
                 }
             }
         }
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.glass)
-                .border(1.dp, LifeColors.GlassBorder, RoundedCornerShape(24.dp)).padding(start = 16.dp),
+                .border(1.dp, if (talking) p.accent else LifeColors.GlassBorder, RoundedCornerShape(24.dp)).padding(start = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BasicTextField(
-                input, { input = it }, singleLine = true, modifier = Modifier.weight(1f),
-                textStyle = FieldText.copy(fontSize = 15.sp), cursorBrush = SolidColor(p.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { submit(input) }),
-                decorationBox = { inner -> if (input.isEmpty()) Text(stringResource(R.string.type_command), color = LifeColors.TextFaint, fontSize = 15.sp); inner() },
-            )
-            Spacer(Modifier.padding(4.dp))
-            // Opened by "Hey Life": start listening for the question right away.
-            val woke by container.hotword.heard.collectAsState()
-            LaunchedEffect(woke) {
-                if (woke) {
-                    container.hotword.heard.value = false
-                    try { listen.launch(VoiceInput.intent(LanguageStore.get(context), stringResource = context.getString(R.string.voice_prompt))) } catch (_: android.content.ActivityNotFoundException) { voiceNote = R.string.voice_none }
-                }
+            if (talking) {
+                val heard = (listening as VoiceListener.State.Listening).heard
+                Text(
+                    heard.ifBlank { stringResource(R.string.voice_listening) }, color = if (heard.isBlank()) LifeColors.TextMuted else LifeColors.Text,
+                    fontSize = 15.sp, maxLines = 2, modifier = Modifier.weight(1f).padding(vertical = 12.dp),
+                )
+            } else {
+                BasicTextField(
+                    input, { input = it }, singleLine = true, modifier = Modifier.weight(1f),
+                    textStyle = FieldText.copy(fontSize = 15.sp), cursorBrush = SolidColor(p.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { submit(input) }),
+                    decorationBox = { inner -> if (input.isEmpty()) Text(stringResource(R.string.type_command), color = LifeColors.TextFaint, fontSize = 15.sp); inner() },
+                )
             }
-            Icon(
-                androidx.compose.ui.res.painterResource(R.drawable.ic_mic), contentDescription = stringResource(R.string.voice_ask), tint = p.accent,
-                modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable {
-                    val i = VoiceInput.intent(LanguageStore.get(context), stringResource = context.getString(R.string.voice_prompt))
-                    try { listen.launch(i) } catch (_: android.content.ActivityNotFoundException) { voiceNote = R.string.voice_none }
-                }.padding(10.dp),
-            )
+            Spacer(Modifier.padding(4.dp))
+            if (talking) {
+                Icon(
+                    Icons.Rounded.Close, contentDescription = stringResource(R.string.voice_stop), tint = p.accent,
+                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable { mic() }.padding(10.dp),
+                )
+            } else {
+                Icon(
+                    androidx.compose.ui.res.painterResource(R.drawable.ic_mic), contentDescription = stringResource(R.string.voice_ask), tint = p.accent,
+                    modifier = Modifier.clip(RoundedCornerShape(20.dp)).clickable { mic() }.padding(10.dp),
+                )
+            }
             Box(
                 Modifier.padding(4.dp).clip(RoundedCornerShape(20.dp)).background(p.accent).clickable { submit(input) }.padding(10.dp),
             ) { Icon(Icons.Rounded.Send, contentDescription = stringResource(R.string.send), tint = LifeColors.OnAccent) }
         }
     }
+    if (confirmClear) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirmClear = false },
+            title = { Text(stringResource(R.string.assistant_clear)) },
+            text = { Text(stringResource(R.string.assistant_clear_body)) },
+            confirmButton = { androidx.compose.material3.TextButton({ confirmClear = false; scope.launch { dao.clear() } }) { Text(stringResource(R.string.assistant_clear)) } },
+            dismissButton = { androidx.compose.material3.TextButton({ confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/** How many questions and answers are kept. */
+private const val KEEP_TURNS = 200
+
+/** One question (right) and its answer (left card) with the answer's button. */
+@Composable
+private fun Turn(question: String, answer: String?, action: Pair<String, String>?, onAction: (String) -> Unit) {
+    val p = LocalProfession.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            question, color = LifeColors.Text, fontSize = 14.sp,
+            modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(18.dp)).background(p.glass).padding(12.dp),
+        )
+        GlassCard(strong = true) {
+            Text(answer ?: "…", color = LifeColors.Text, fontSize = 15.sp)
+            action?.let { (label, route) ->
+                Text(
+                    label, color = p.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp).clip(RoundedCornerShape(12.dp)).clickable { onAction(route) }.padding(vertical = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The answer being worked out; once final it is saved to history (and read out if asked by voice). */
+@Composable
+private fun PendingTurn(pend: Pending, onAction: (String) -> Unit, onDone: (Pair<String, Pair<String, String>?>) -> Unit, onVoiceNote: (Int) -> Unit) {
+    val said = pend.answer?.words()
+    Turn(pend.asked, said?.first, said?.second, onAction)
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    LaunchedEffect(pend.answer) {
+        val a = pend.answer ?: return@LaunchedEffect
+        if (a == AssistantAnswer.Thinking || said == null) return@LaunchedEffect
+        if (pend.byVoice) {
+            // Roman Urdu is read by an English voice: an Urdu voice cannot read English letters.
+            val voices = if (locale.script == "Latn" && locale.language == "ur") listOf(java.util.Locale("en", "IN"), java.util.Locale.ENGLISH) else listOf(locale)
+            if (!PhoneSpeaker(context).say({ said.first }, voices)) onVoiceNote(R.string.voice_no_tts)
+        }
+        onDone(said)
+    }
+}
+
+/** Shows [content] with the assistant's reply language instead of the app's. */
+@Composable
+private fun ReplyLocale(locale: java.util.Locale?, content: @Composable () -> Unit) {
+    if (locale == null) { content(); return }
+    val base = LocalContext.current
+    val config = LocalConfiguration.current
+    val localized = remember(locale, config) {
+        val c = android.content.res.Configuration(config).apply { setLocale(locale) }
+        base.createConfigurationContext(c) to c
+    }
+    androidx.compose.runtime.CompositionLocalProvider(LocalContext provides localized.first, LocalConfiguration provides localized.second, content = content)
+}
+
+private fun VoiceInput.Why.message(): Int = when (this) {
+    VoiceInput.Why.NotHeard -> R.string.voice_not_heard
+    VoiceInput.Why.NoLanguage -> R.string.voice_no_language
+    VoiceInput.Why.NoInternet -> R.string.voice_no_internet
+    VoiceInput.Why.Busy -> R.string.voice_busy
+    VoiceInput.Why.NoPermission -> R.string.voice_need_mic
+    VoiceInput.Why.Other -> R.string.voice_failed
 }
 
 internal fun AssistantIntent.Screen.route(): String = when (this) {
@@ -255,7 +382,8 @@ private fun clock(millis: Long): String =
 /** The answer in words (the chosen language) and the button that goes with it: (label, route). */
 @Composable
 internal fun AssistantAnswer.words(): Pair<String, Pair<String, String>?> {
-    val locale = LocalConfiguration.current.locales[0]
+    // Roman Urdu dates use English month names (the Urdu ones are in Urdu script).
+    val locale = LocalConfiguration.current.locales[0].let { if (it.language == "ur" && it.script == "Latn") java.util.Locale.ENGLISH else it }
     val day = { d: LocalDate -> d.format(DateTimeFormatter.ofPattern("d MMM", locale)) }
     val health = stringResource(R.string.act_open_health) to Tab.Health.route
     val scan = stringResource(R.string.act_scan) to Routes.Scan

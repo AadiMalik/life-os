@@ -371,3 +371,15 @@ data class ToolEntry(
     foreignKeys = [ForeignKey(ToolEntry::class, ["id"], ["entryId"], onDelete = ForeignKey.CASCADE)],
 )
 data class Attendance(val entryId: Long, val date: String, val present: Boolean)
+
+/** One question to the assistant and its answer, as shown at the time (so history reads the same later). */
+@Entity(tableName = "assistant_turns")
+data class AssistantTurn(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val atMillis: Long,
+    val question: String,
+    val answer: String,
+    /** The answer's button (e.g. "Open Health"), and where it goes; both empty when there is none. */
+    val actionLabel: String = "",
+    val actionRoute: String = "",
+)

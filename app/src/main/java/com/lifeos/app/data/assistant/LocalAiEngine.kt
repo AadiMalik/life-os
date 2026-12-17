@@ -75,9 +75,9 @@ class LocalAiEngine(private val context: Context, private val db: () -> LifeOsDa
     val ready: Boolean get() = _state.value == LocalAiState.Ready
 
     /** Null when there is no model or it could not answer. */
-    suspend fun ask(question: String, urdu: Boolean, now: LocalDateTime = LocalDateTime.now()): String? = withContext(Dispatchers.Default) {
+    suspend fun ask(question: String, urdu: Boolean, now: LocalDateTime = LocalDateTime.now(), reply: com.lifeos.app.domain.ReplyLanguage = com.lifeos.app.domain.ReplyLanguage.App): String? = withContext(Dispatchers.Default) {
         if (!ready) return@withContext null
-        val prompt = LocalAi.prompt(facts(now), question, urdu)
+        val prompt = LocalAi.prompt(facts(now), question, urdu, reply)
         lock.withLock {
             runCatching {
                 val m = llm ?: LlmInference.createFromOptions(

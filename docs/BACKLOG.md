@@ -109,8 +109,8 @@ Bugs first, then the bigger items. Each one: code + tests + screenshots + docs.
 - [x] Prescription scan → all medicines read from it are listed as editable rows (name, dose, times); save all at once or one by one; nothing is saved without the user confirming (medical safety)
 - [x] Smart scan: "Save to" choice — Medicines (prescription), Bill, Report, Document, Task list, Grocery list / Note; each opens the right review screen
 - [x] Profession tools for everyone: tasks, meetings, attendance (classes/tuition), patients, follow-ups, timetable, grocery list available in every profession; the profession only picks what Home shows first
-- [ ] Assistant: keeps the conversation history (saved on the phone, can be cleared); suggestions sit above the text box and hide while typing; voice "try again" loop fixed
-- [ ] Settings: assistant reply language (English / Roman Urdu / Urdu) and voice language, separate from the app language
+- [x] Assistant: keeps the conversation history (saved on the phone, can be cleared); suggestions sit above the text box and hide while typing; voice "try again" loop fixed
+- [x] Settings: assistant reply language (English / Roman Urdu / Urdu) and voice language, separate from the app language
 - [x] Settings: date format; every date field uses a date picker (no free typing)
 - [ ] Calendar: day / week / month views with routine, reminders, done (green ✓), missed (red), upcoming; colour and icon per kind; past and future
 - [ ] Reminders for anything (custom reminder with date, time, repeat) from the calendar and from the assistant

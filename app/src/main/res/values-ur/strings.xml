@@ -729,8 +729,8 @@
     <string name="ans_report">آخری رپورٹ: %1$s (%2$s)، %3$s۔</string>
     <string name="ans_no_reading">ابھی تک %1$s کی کوئی ریڈنگ محفوظ نہیں۔</string>
     <string name="ans_reading">آخری %1$s: %2$s %3$s (%4$s)، %5$s۔</string>
-    <string name="ans_chat">%1$s کے ساتھ چیٹ تیار ہے۔ ایپ میں کالز جلد آ رہی ہیں۔</string>
-    <string name="ans_chat_video">%1$s کے ساتھ چیٹ تیار ہے۔ ایپ میں ویڈیو کال جلد آ رہی ہے؛ چیٹ مینو سے گوگل میٹ شروع کر سکتے ہیں۔</string>
+    <string name="ans_chat">%1$s کے ساتھ چیٹ تیار ہے۔</string>
+    <string name="ans_chat_video">%1$s کے ساتھ چیٹ تیار ہے۔ وہاں سے ویڈیو کال کریں۔</string>
     <string name="ans_not_in_chats">%1$s ابھی آپ کی لائف او ایس چیٹس میں نہیں۔</string>
     <string name="act_open_health">صحت کھولیں</string>
     <string name="act_scan">اسکین</string>
@@ -1007,4 +1007,20 @@
     <string name="field_time">وقت</string>
     <string name="date_format">تاریخ کا انداز</string>
     <string name="date_format_about">ایپ میں تاریخ کیسے لکھی جائے۔ تاریخ ہمیشہ کیلنڈر سے چنی جاتی ہے۔</string>
+    <string name="assistant_clear">بات چیت مٹائیں</string>
+    <string name="assistant_clear_body">اس فون پر محفوظ تمام سوال اور جواب مٹا دیں؟</string>
+    <string name="voice_listening">سن رہا ہوں… اب بولیں</string>
+    <string name="voice_stop">سننا بند کریں</string>
+    <string name="voice_not_heard">سمجھ نہیں آیا۔ مائیک دبائیں اور دوبارہ بولیں۔</string>
+    <string name="voice_no_language">یہ فون اس زبان میں نہیں سن سکتا۔ ترتیبات ← اسسٹنٹ میں آواز کی کوئی اور زبان چنیں۔</string>
+    <string name="voice_no_internet">اس فون پر اس زبان کے لیے انٹرنیٹ چاہیے۔ انٹرنیٹ چلائیں یا ترتیبات ← اسسٹنٹ میں انگریزی چنیں۔</string>
+    <string name="voice_busy">مائیک مصروف ہے۔ تھوڑی دیر بعد کوشش کریں۔</string>
+    <string name="voice_need_mic">آواز سے پوچھنے کے لیے مائیک کی اجازت دیں۔</string>
+    <string name="voice_failed">اس بار آواز نہیں چلی۔ آپ لکھ کر پوچھ سکتے ہیں۔</string>
+    <string name="assistant_settings">اسسٹنٹ</string>
+    <string name="reply_language">جواب کی زبان</string>
+    <string name="voice_language">آواز کی زبان (جو آپ بولتے ہیں)</string>
+    <string name="lang_same_as_app">ایپ والی</string>
+    <string name="lang_roman_urdu">رومن اردو</string>
+    <string name="assistant_lang_about">اسسٹنٹ باقی ایپ سے الگ زبان میں جواب دے سکتا ہے۔</string>
 </resources>

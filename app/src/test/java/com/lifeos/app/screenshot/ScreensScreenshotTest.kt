@@ -327,6 +327,15 @@ class ScreensScreenshotTest {
 
     @Test fun assistant() = shoot("assistant") { Frame(Profession.Engineer) { AssistantScreen(container, onClose = {}) } }
 
+    @Test fun assistantHistory() {
+        runBlocking {
+            val dao = container.database.assistantDao()
+            dao.insert(com.lifeos.app.data.db.AssistantTurn(atMillis = 1, question = "Next medicine", answer = "Next: Metformin 500 mg for Ammi at 8:00 PM.", actionLabel = "Open Health", actionRoute = "health"))
+            dao.insert(com.lifeos.app.data.db.AssistantTurn(atMillis = 2, question = "Is hafte kya hai?", answer = "Agle 7 din:\n• 18 Dec · 5:30 PM · Dr. Saima (sugar check)\n• 21 Dec · Bilal ki salgirah", actionLabel = "Calendar kholein", actionRoute = "calendar"))
+        }
+        shoot("assistant_history") { Frame(Profession.Engineer) { AssistantScreen(container, onClose = {}) } }
+    }
+
     @Test fun onboarding() = shoot("onboarding") { Frame(Profession.Homemaker) { ProfileScreen(container) } }
 
     @Test fun settings() = shoot("settings") {
