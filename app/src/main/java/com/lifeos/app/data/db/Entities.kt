@@ -271,4 +271,18 @@ data class ChatMessage(
     val status: String,
     val atMillis: Long,
     val readAtMillis: Long? = null,
+    /** [com.lifeos.app.domain.chat.MediaType] name when the message is a file; [text] is then its caption. */
+    val mediaType: String? = null,
+    /** The sealed file's id on the server (set once uploaded / as received). */
+    val mediaId: String? = null,
+    /** The file's own AES key (only ever inside the encrypted database and the encrypted message). */
+    val mediaKey: ByteArray? = null,
+    val mime: String? = null,
+    val fileName: String? = null,
+    val size: Long? = null,
+    val durationMs: Long? = null,
+    /** The file on this phone ([com.lifeos.app.data.records.RecordFiles] name), once there. */
+    val localFile: String? = null,
+    /** The server no longer has it (older than 7 days) and this phone never got it. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val mediaGone: Boolean = false,
 )

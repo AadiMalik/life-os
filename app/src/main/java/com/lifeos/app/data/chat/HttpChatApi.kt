@@ -53,6 +53,26 @@ class HttpChatApi(
         return (0 until arr.length()).map { i -> arr.getJSONObject(i).let { it.getString("emailHash") to ChatUser(it.getString("uid"), it.getString("name")) } }
     }
 
+    override suspend fun uploadMedia(sealed: ByteArray): String = raw(
+        Request.Builder().url("$baseUrl/v1/media").post(sealed.toRequestBody("application/octet-stream".toMediaType())),
+    ) { JSONObject(it.string()).getString("id") }!!
+
+    override suspend fun downloadMedia(id: String): ByteArray? = raw(Request.Builder().url("$baseUrl/v1/media/$id").get()) { it.bytes() }
+
+    private suspend fun <T> raw(b: Request.Builder, read: (okhttp3.ResponseBody) -> T): T? {
+        val t = token() ?: throw ChatHttpException(401, "not signed in")
+        val req = b.header("Authorization", "Bearer $t").build()
+        return withContext(Dispatchers.IO) {
+            http.newCall(req).execute().use { res ->
+                when {
+                    res.code == 404 -> null
+                    !res.isSuccessful -> throw ChatHttpException(res.code, runCatching { JSONObject(res.body!!.string()).optString("error") }.getOrNull() ?: "server answered ${res.code}")
+                    else -> read(res.body!!)
+                }
+            }
+        }
+    }
+
     override suspend fun oneTimeKeyCount(): Int = me().optInt("oneTimePreKeys")
 
     override suspend fun putKeys(registrationId: Int, identityKey: String, signedPreKey: SignedKey, oneTime: List<PublicKey>) {

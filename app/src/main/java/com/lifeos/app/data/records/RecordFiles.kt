@@ -12,18 +12,20 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
-class FileTooLargeException : IOException("File is larger than ${MedicalRecords.MAX_BYTES} bytes")
+class FileTooLargeException(max: Long = MedicalRecords.MAX_BYTES) : IOException("File is larger than $max bytes")
 
 /**
  * Medical record files in the app's private folder. When [key] gives a key (the database is
  * encrypted), each file is sealed with AES-GCM: "LOS1" + 12-byte IV + ciphertext. Otherwise it is
  * stored as is, like the database on phones that cannot encrypt. Reading handles both.
  */
-class RecordFiles(private val dir: File, private val key: () -> SecretKey?) {
+class RecordFiles(private val dir: File, private val maxBytes: Long = MedicalRecords.MAX_BYTES, private val key: () -> SecretKey?) {
 
     /** Copies [input] in and returns the stored file's name. */
-    fun save(input: InputStream, mime: String): String {
-        val bytes = readLimited(input)
+    fun save(input: InputStream, mime: String): String = save(readLimited(input), mime)
+
+    fun save(bytes: ByteArray, mime: String): String {
+        if (bytes.size > maxBytes) throw FileTooLargeException(maxBytes)
         val name = "${UUID.randomUUID()}.${MedicalRecords.extensionFor(mime)}"
         dir.mkdirs()
         val k = key()
@@ -51,6 +53,9 @@ class RecordFiles(private val dir: File, private val key: () -> SecretKey?) {
 
     fun delete(name: String) { file(name).delete() }
 
+    /** Whether the file is on this phone. */
+    fun exists(name: String) = runCatching { file(name).exists() }.getOrDefault(false)
+
     /** For "erase this phone". */
     fun deleteAll() { dir.deleteRecursively() }
 
@@ -68,7 +73,7 @@ class RecordFiles(private val dir: File, private val key: () -> SecretKey?) {
             val n = input.read(buf)
             if (n < 0) break
             total += n
-            if (total > MedicalRecords.MAX_BYTES) throw FileTooLargeException()
+            if (total > maxBytes) throw FileTooLargeException(maxBytes)
             out.write(buf, 0, n)
         }
         return out.toByteArray()

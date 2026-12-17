@@ -58,6 +58,8 @@ class ChatConnectionTest {
         override suspend fun oneTimeKeyCount() = 50
         override suspend fun putKeys(registrationId: Int, identityKey: String, signedPreKey: SignedKey, oneTime: List<PublicKey>) { published = identityKey }
         override suspend fun addOneTimeKeys(keys: List<PublicKey>) {}
+        override suspend fun uploadMedia(sealed: ByteArray) = error("unused")
+        override suspend fun downloadMedia(id: String): ByteArray? = null
         override suspend fun bundle(uid: String) = PreKeyBundle(1, bilal.publicKey, 1, bilalSpk.pub, bilal.sign(bilalSpk.pub), null, null)
     }
 
@@ -86,7 +88,7 @@ class ChatConnectionTest {
     }
 
     @Test fun helloSendReceiveAck() = runBlocking {
-        val engine = ChatEngine(db, api)
+        val engine = ChatEngine(db, api, com.lifeos.app.data.records.RecordFiles(java.nio.file.Files.createTempDirectory("chat").toFile()) { null })
         val conn = ChatConnection(server.url("").toString().trimEnd('/'), { "id-token" }, engine, http, scope)
         engine.sendText("bilal", "queued while offline")
         conn.start()
@@ -109,7 +111,7 @@ class ChatConnectionTest {
     }
 
     @Test fun noServerAddressMeansNotSetUp() {
-        val conn = ChatConnection("", { "t" }, ChatEngine(db, api), http, scope)
+        val conn = ChatConnection("", { "t" }, ChatEngine(db, api, com.lifeos.app.data.records.RecordFiles(java.nio.file.Files.createTempDirectory("chat").toFile()) { null }), http, scope)
         conn.start()
         assertEquals(ChatLink.NotSetUp, conn.state.value)
     }

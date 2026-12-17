@@ -43,7 +43,9 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     /** Chat (phase 5): one HTTP client, the encryption engine and the socket to the chat server. */
     val http: okhttp3.OkHttpClient by lazy { okhttp3.OkHttpClient.Builder().pingInterval(java.time.Duration.ofSeconds(30)).build() }
     val chatApi: com.lifeos.app.data.chat.HttpChatApi by lazy { com.lifeos.app.data.chat.HttpChatApi(BuildConfig.CHAT_SERVER, { auth.idToken() }, http) }
-    val chatEngine: com.lifeos.app.data.chat.ChatEngine by lazy { com.lifeos.app.data.chat.ChatEngine(database, chatApi) }
+    val chatEngine: com.lifeos.app.data.chat.ChatEngine by lazy { com.lifeos.app.data.chat.ChatEngine(database, chatApi, chatFiles) }
+    /** Photos, voice notes and files from chat, sealed with the same key as medical records. */
+    val chatFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "chat"), com.lifeos.app.data.chat.ChatEngine.MAX_MEDIA_BYTES) { recordKey } }
     val chat: com.lifeos.app.data.chat.ChatConnection by lazy {
         com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO))
     }
@@ -58,7 +60,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
             deleteUser = { auth.deleteAccount() },
             eraseThisPhone = {
                 chat.stop()
-                withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll(); File(app.cacheDir, "exports").deleteRecursively() }
+                withContext(Dispatchers.IO) { database.clearAllTables(); recordFiles.deleteAll(); chatFiles.deleteAll(); File(app.cacheDir, "exports").deleteRecursively() }
                 reminders.rescheduleAll()
                 appointmentReminders.rescheduleAll()
                 billReminders.rescheduleAll()

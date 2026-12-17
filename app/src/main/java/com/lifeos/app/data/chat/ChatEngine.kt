@@ -7,6 +7,11 @@ import com.lifeos.app.data.db.ChatMessage
 import com.lifeos.app.data.db.ChatPreKey
 import com.lifeos.app.data.db.ChatSession
 import com.lifeos.app.data.db.LifeOsDatabase
+import com.lifeos.app.data.records.RecordFiles
+import com.lifeos.app.domain.chat.MediaCrypto
+import com.lifeos.app.domain.chat.MediaRef
+import com.lifeos.app.domain.chat.MediaType
+import java.io.IOException
 import com.lifeos.app.domain.chat.ChatPayload
 import com.lifeos.app.domain.chat.E2eException
 import com.lifeos.app.domain.chat.IdentityKeys
@@ -15,7 +20,9 @@ import com.lifeos.app.domain.chat.PreKeyBundle
 import com.lifeos.app.domain.chat.PreKeyMessage
 import com.lifeos.app.domain.chat.Session
 import com.lifeos.app.domain.chat.X25519Pair
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import java.security.SecureRandom
 import java.util.Base64
@@ -28,6 +35,10 @@ interface ChatApi {
     suspend fun addOneTimeKeys(keys: List<PublicKey>)
     /** null when that user has not set up chat yet. */
     suspend fun bundle(uid: String): PreKeyBundle?
+    /** Stores sealed file bytes for 7 days; returns their id. */
+    suspend fun uploadMedia(sealed: ByteArray): String
+    /** The sealed bytes, or null once the server has deleted them. */
+    suspend fun downloadMedia(id: String): ByteArray?
 }
 
 data class PublicKey(val id: Int, val key: String)
@@ -43,7 +54,13 @@ fun interface Outgoing {
  * every message in the (encrypted) database. Messages typed while offline wait as Queued and
  * go out on the next [flush].
  */
-class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, private val now: () -> Long = System::currentTimeMillis) {
+class ChatEngine(
+    private val db: LifeOsDatabase,
+    private val api: ChatApi,
+    /** Chat files on this phone (sealed like medical records). */
+    private val files: RecordFiles,
+    private val now: () -> Long = System::currentTimeMillis,
+) {
     private val dao = db.chatDao()
     private val lock = Mutex()
     private val random = SecureRandom()
@@ -51,6 +68,10 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
     companion object {
         const val ONE_TIME_BATCH = 50
         const val TOP_UP_BELOW = 20
+        /** The server takes 25 MB a file; sealing adds 28 bytes. */
+        const val MAX_MEDIA_BYTES = 24L * 1024 * 1024
+        /** Photos and voice notes up to this size are fetched as soon as they arrive. */
+        const val AUTO_DOWNLOAD_BYTES = 8L * 1024 * 1024
         private val b64 = Base64.getEncoder()
         private val unb64 = Base64.getDecoder()
         fun enc(b: ByteArray): String = b64.encodeToString(b)
@@ -93,13 +114,43 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
         return m
     }
 
+    /** Keeps a copy of the file on this phone and queues it; [flush] uploads and sends it. */
+    suspend fun sendMedia(peer: String, type: MediaType, bytes: ByteArray, mime: String, name: String = "", durationMs: Long = 0, caption: String = ""): ChatMessage {
+        if (bytes.isEmpty() || bytes.size > MAX_MEDIA_BYTES) throw IOException("file too large")
+        val local = files.save(bytes, mime)
+        val m = ChatMessage(
+            clientId = UUID.randomUUID().toString().replace("-", ""), peer = peer, fromMe = true, text = caption.trim().take(ChatPayload.MAX_TEXT),
+            status = MessageStatus.Queued.name, atMillis = now(), mediaType = type.name, mime = mime, fileName = name.take(200),
+            size = bytes.size.toLong(), durationMs = durationMs.takeIf { it > 0 }, localFile = local,
+        )
+        dao.insertMessage(m)
+        return m
+    }
+
+    /** Uploads a queued file once (sealed with its own key). Null: try again later; throws [ChatHttpException] when refused. */
+    private suspend fun uploaded(m: ChatMessage): MediaRef? {
+        val type = MediaType.fromName(m.mediaType) ?: return null
+        val (id, key) = if (m.mediaId != null && m.mediaKey != null) m.mediaId to m.mediaKey else {
+            val local = m.localFile ?: throw ChatHttpException(400, "file missing")
+            val sealed = MediaCrypto.seal(withContext(Dispatchers.IO) { files.read(local) })
+            val id = try { api.uploadMedia(sealed.bytes) } catch (e: ChatHttpException) { throw e } catch (_: IOException) { return null }
+            dao.setUploaded(m.clientId, id, sealed.key)
+            id to sealed.key
+        }
+        return MediaRef(type, id, key, m.mime ?: "application/octet-stream", m.fileName.orEmpty(), m.size ?: 0, m.durationMs ?: 0)
+    }
+
     /** Encrypts and hands over every queued message. Ones the socket cannot take stay queued. */
     suspend fun flush(out: Outgoing) = lock.withLock {
         val me = dao.keys()?.let { IdentityKeys.deserialize(it.identity) } ?: return@withLock
         for (m in dao.queued()) {
             val session = sessionFor(me, m.peer)
             if (session == null) { dao.setStatus(m.clientId, MessageStatus.Failed.name); continue }
-            val wire = session.encrypt(ChatPayload.text(m.clientId, m.text, m.atMillis).encode())
+            val payload = if (m.mediaType == null) ChatPayload.text(m.clientId, m.text, m.atMillis) else {
+                val ref = try { uploaded(m) } catch (_: ChatHttpException) { dao.setStatus(m.clientId, MessageStatus.Failed.name); continue } ?: break
+                ChatPayload.media(m.clientId, m.text, m.atMillis, ref)
+            }
+            val wire = session.encrypt(payload.encode())
             if (!out.send(m.clientId, m.peer, enc(wire))) break
             db.withTransaction {
                 dao.saveSession(ChatSession(m.peer, session.serialize(), session.theirIdentity, now()))
@@ -169,9 +220,18 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
             db.withTransaction {
                 dao.saveSession(ChatSession(from, session.serialize(), session.theirIdentity, now()))
                 usedOneTime?.let { dao.deletePreKey(it) }
+                val at = payload.at.takeIf { it in 1..now() } ?: now()
+                val media = payload.media
                 if (payload.type == ChatPayload.TEXT) {
-                    val at = payload.at.takeIf { it in 1..now() } ?: now()
                     dao.insertMessage(ChatMessage(clientId = payload.id, peer = from, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at))
+                } else if (payload.type == ChatPayload.MEDIA && media != null) {
+                    dao.insertMessage(
+                        ChatMessage(
+                            clientId = payload.id, peer = from, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at,
+                            mediaType = media.type.name, mediaId = media.id, mediaKey = media.key, mime = media.mime, fileName = media.name,
+                            size = media.size, durationMs = media.durationMs.takeIf { it > 0 },
+                        ),
+                    )
                 }
             }
         } catch (_: Exception) {
@@ -180,4 +240,30 @@ class ChatEngine(private val db: LifeOsDatabase, private val api: ChatApi, priva
         }
         true
     }
+
+    /**
+     * Fetches and opens a received file, keeping it (sealed) on this phone.
+     * Returns false when it could not be fetched now (no internet); a file the server already
+     * deleted is marked gone.
+     */
+    suspend fun download(messageId: Long): Boolean {
+        val m = dao.message(messageId) ?: return false
+        if (m.localFile != null) return true
+        val id = m.mediaId ?: return false
+        val key = m.mediaKey ?: return false
+        val sealed = try { api.downloadMedia(id) } catch (_: IOException) { return false }
+        if (sealed == null) { dao.setMediaGone(m.id); return false }
+        val plain = try { MediaCrypto.open(sealed, key) } catch (_: E2eException) { dao.setMediaGone(m.id); return false }
+        val name = withContext(Dispatchers.IO) { files.save(plain, m.mime ?: "application/octet-stream") }
+        dao.setLocalFile(m.id, name)
+        return true
+    }
+
+    /** Fetches new photos and voice notes (bigger files and videos wait for a tap). */
+    suspend fun autoDownload() {
+        for (m in dao.autoDownloads(AUTO_DOWNLOAD_BYTES)) if (!download(m.id) && dao.message(m.id)?.mediaGone != true) break
+    }
+
+    /** The opened file, for showing or playing. */
+    suspend fun fileBytes(m: ChatMessage): ByteArray? = m.localFile?.let { f -> withContext(Dispatchers.IO) { runCatching { files.read(f) }.getOrNull() } }
 }

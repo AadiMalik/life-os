@@ -333,6 +333,25 @@ interface ChatDao {
     @Query("UPDATE chat_messages SET status = 'Sending' WHERE fromMe = 1 AND clientId = :clientId AND status = 'Queued'")
     suspend fun markSending(clientId: String)
 
+    @Query("SELECT * FROM chat_messages WHERE id = :id")
+    suspend fun message(id: Long): ChatMessage?
+
+    @Query("UPDATE chat_messages SET mediaId = :mediaId, mediaKey = :key WHERE fromMe = 1 AND clientId = :clientId")
+    suspend fun setUploaded(clientId: String, mediaId: String, key: ByteArray)
+
+    @Query("UPDATE chat_messages SET localFile = :file WHERE id = :id")
+    suspend fun setLocalFile(id: Long, file: String)
+
+    @Query("UPDATE chat_messages SET mediaGone = 1 WHERE id = :id")
+    suspend fun setMediaGone(id: Long)
+
+    /** Received photos and voice notes still to fetch (small enough to fetch on their own). */
+    @Query("SELECT * FROM chat_messages WHERE fromMe = 0 AND mediaId IS NOT NULL AND localFile IS NULL AND mediaGone = 0 AND mediaType IN ('Photo', 'Voice') AND COALESCE(size, 0) <= :maxBytes ORDER BY id")
+    suspend fun autoDownloads(maxBytes: Long): List<ChatMessage>
+
+    @Query("SELECT localFile FROM chat_messages WHERE localFile IS NOT NULL")
+    suspend fun localFiles(): List<String>
+
     @Query("UPDATE chat_messages SET status = 'Queued' WHERE fromMe = 1 AND status = 'Sending'")
     suspend fun requeueSending()
 
@@ -341,7 +360,7 @@ interface ChatDao {
 
     /** The newest message of each conversation, with how many are unread. */
     @Query("""
-        SELECT m.peer AS peer, COALESCE(c.name, m.peer) AS name, c.circle AS circle, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
+        SELECT m.peer AS peer, COALESCE(c.name, m.peer) AS name, c.circle AS circle, m.mediaType AS lastMedia, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
           (SELECT COUNT(*) FROM chat_messages u WHERE u.peer = m.peer AND u.fromMe = 0 AND u.readAtMillis IS NULL) AS unread
         FROM chat_messages m LEFT JOIN chat_contacts c ON c.uid = m.peer
         WHERE m.id = (SELECT x.id FROM chat_messages x WHERE x.peer = m.peer ORDER BY x.atMillis DESC, x.id DESC LIMIT 1)
@@ -350,4 +369,4 @@ interface ChatDao {
     fun observeThreads(): Flow<List<ChatThreadRow>>
 }
 
-data class ChatThreadRow(val peer: String, val name: String, val circle: String?, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)
+data class ChatThreadRow(val peer: String, val name: String, val circle: String?, val lastMedia: String?, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)

@@ -101,11 +101,13 @@ class ChatConnection(
                         _state.value = ChatLink.Online
                         engine.reconnected()
                         engine.flush(out)
+                        engine.autoDownload()
                     }
                     "msg" -> inbox.withLock {
                         if (engine.receive(m.getString("from"), m.getString("body"))) {
                             webSocket.send(JSONObject().put("type", "ack").put("ids", JSONArray(listOf(m.getString("id")))).toString())
                         }
+                        scope.launch { engine.autoDownload() }
                     }
                     "sent" -> engine.onSent(m.getString("id"))
                     "error" -> m.optString("id").takeIf { it.isNotEmpty() }?.let { engine.onRejected(it) }
