@@ -22,7 +22,7 @@ class ChatDirectory(private val db: LifeOsDatabase, private val people: ChatPeop
         val found = byHash.keys.chunked(1000).flatMap { people.matchEmails(it) }
         return found.mapNotNull { (hash, u) ->
             val email = byHash[hash] ?: return@mapNotNull null
-            remember(u)
+            remember(u, email)
             FoundPerson(u.uid, u.name.ifBlank { email }, email)
         }.distinctBy { it.uid }.sortedBy { it.name.lowercase() }
     }
@@ -35,9 +35,13 @@ class ChatDirectory(private val db: LifeOsDatabase, private val people: ChatPeop
         }
     }
 
-    private suspend fun remember(u: ChatUser) {
+    private suspend fun remember(u: ChatUser, email: String) {
+        val mail = ChatText.normalizeEmail(email)
         val c = dao.contact(u.uid)
-        if (c == null) dao.saveContact(ChatContact(u.uid, u.name.ifBlank { u.uid }, null, now()))
-        else if (u.name.isNotBlank() && c.name != u.name) dao.setName(u.uid, u.name)
+        if (c == null) dao.saveContact(ChatContact(u.uid, u.name.ifBlank { u.uid }, null, now(), email = mail))
+        else {
+            if (u.name.isNotBlank() && c.name != u.name) dao.setName(u.uid, u.name)
+            if (c.email != mail) dao.setEmail(u.uid, mail)
+        }
     }
 }

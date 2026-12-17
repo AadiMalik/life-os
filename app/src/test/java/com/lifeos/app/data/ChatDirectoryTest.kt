@@ -53,6 +53,7 @@ class ChatDirectoryTest {
         val c = db.chatDao().contact("u-sara")!!
         assertEquals("Sara", c.name)
         assertEquals("Family", c.circle)
+        assertEquals("sara@mail.pk", c.email)
     }
 
     @Test fun namesPeopleWhoWroteFirst() = runBlocking {

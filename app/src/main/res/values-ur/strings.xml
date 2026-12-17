@@ -715,4 +715,8 @@
     <string name="invite_not_on">ابھی لائف او ایس پر نہیں</string>
     <string name="invite_subject">لائف او ایس پر میرے ساتھ آئیں</string>
     <string name="invite_text">السلام علیکم! میں دوا کی یاد دہانی، دستاویزات اور پرائیویٹ چیٹ کے لیے لائف او ایس استعمال کرتا/کرتی ہوں۔ یہ مفت ہے اور آف لائن چلتی ہے: %1$s</string>
+    <string name="chat_open_whatsapp">واٹس ایپ پر پیغام</string>
+    <string name="chat_open_meet">گوگل میٹ پر ویڈیو کال</string>
+    <string name="chat_no_number">آپ کے کانٹیکٹس میں ان کا فون نمبر نہیں ملا۔</string>
+    <string name="chat_no_link_app">اس فون پر اسے کھولنے والی کوئی ایپ نہیں۔</string>
 </resources>

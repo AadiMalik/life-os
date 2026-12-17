@@ -313,6 +313,9 @@ interface ChatDao {
     @Query("UPDATE chat_contacts SET name = :name WHERE uid = :uid")
     suspend fun setName(uid: String, name: String)
 
+    @Query("UPDATE chat_contacts SET email = :email WHERE uid = :uid")
+    suspend fun setEmail(uid: String, email: String)
+
     /** People known only by their id so far (someone new wrote first). */
     @Query("SELECT uid FROM chat_contacts WHERE name = uid")
     suspend fun unnamed(): List<String>

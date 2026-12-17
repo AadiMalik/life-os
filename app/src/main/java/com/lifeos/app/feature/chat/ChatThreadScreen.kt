@@ -1,6 +1,8 @@
 package com.lifeos.app.feature.chat
 
 import androidx.compose.foundation.background
+import com.lifeos.app.data.chat.OtherApps
+import com.lifeos.app.domain.chat.ExternalApps
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -226,6 +228,18 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
     }
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) startRecording() else vm.notice.value = R.string.chat_mic_denied }
 
+    val whatsApp = {
+        val number = OtherApps.whatsAppNumber(context, contact?.email, contact?.name ?: "")
+        if (number == null) vm.notice.value = R.string.chat_no_number
+        else if (!OtherApps.open(context, ExternalApps.whatsAppLink(number))) vm.notice.value = R.string.chat_no_link_app
+    }
+    val askContacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) whatsApp() else vm.notice.value = R.string.chat_no_number }
+    val openWhatsApp = {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED) whatsApp()
+        else askContacts.launch(android.Manifest.permission.READ_CONTACTS)
+    }
+    val openMeet = { if (!OtherApps.open(context, ExternalApps.MEET_NEW)) vm.notice.value = R.string.chat_no_link_app }
+
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("‹", color = LifeColors.Text, fontSize = 30.sp, modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(horizontal = 10.dp))
@@ -240,8 +254,11 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
                 }
                 if (isGroup) DropdownMenu(menu, { menu = false }) {
                     group?.memberList()?.forEach { u -> Text(names[u] ?: u, color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+                    DropdownMenuItem(text = { Text(stringResource(R.string.chat_open_meet)) }, onClick = { menu = false; openMeet() })
                     if (group?.left == false) DropdownMenuItem(text = { Text(stringResource(R.string.chat_leave_group), color = LifeColors.Danger) }, onClick = { menu = false; vm.leaveGroup() })
                 } else DropdownMenu(menu, { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.chat_open_whatsapp)) }, onClick = { menu = false; openWhatsApp() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.chat_open_meet)) }, onClick = { menu = false; openMeet() })
                     Text(stringResource(R.string.chat_circle), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                     ChatCircle.entries.forEach { c -> DropdownMenuItem(text = { Text(c.label()) }, onClick = { menu = false; vm.setCircle(c) }) }
                     DropdownMenuItem(text = { Text(stringResource(R.string.chat_circle_none)) }, onClick = { menu = false; vm.setCircle(null) })
