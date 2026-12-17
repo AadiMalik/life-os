@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +107,7 @@ private fun contactEmails(context: Context): List<String> {
 }
 
 @Composable
-fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) -> Unit) {
+fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) -> Unit, onNewGroup: () -> Unit = {}) {
     val vm: NewChatViewModel = viewModel { NewChatViewModel(container.chatDirectory) }
     val state by vm.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -126,6 +128,10 @@ fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) 
         }) {
             Text(stringResource(R.string.chat_find_contacts), color = p.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.chat_find_contacts_body), color = LifeColors.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
+        }
+        GlassCard(onClick = onNewGroup) {
+            Text(stringResource(R.string.chat_new_group), color = p.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.chat_new_group_body), color = LifeColors.TextMuted, fontSize = 12.sp, lineHeight = 16.sp)
         }
         SectionLabel(stringResource(R.string.chat_by_email))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,3 +172,59 @@ fun NewChatScreen(container: AppContainer, onBack: () -> Unit, onOpen: (String) 
 
 @Composable
 private fun Msg(text: String, color: Color = LifeColors.TextMuted) = Text(text, color = color, fontSize = 13.sp, lineHeight = 18.sp)
+
+class NewGroupViewModel(private val container: AppContainer) : ViewModel() {
+    val contacts = container.database.chatDao().observeContacts()
+    val problem = MutableStateFlow(false)
+
+    fun create(name: String, members: Set<String>, onCreated: (String) -> Unit) {
+        if (name.isBlank() || members.isEmpty()) { problem.value = true; return }
+        viewModelScope.launch {
+            val peer = try { container.chatEngine.createGroup(name, members.toList()) } catch (_: Exception) { problem.value = true; return@launch }
+            container.chat.kick()
+            onCreated(peer)
+        }
+    }
+}
+
+@Composable
+fun NewGroupScreen(container: AppContainer, onBack: () -> Unit, onCreated: (String) -> Unit) {
+    val vm: NewGroupViewModel = viewModel { NewGroupViewModel(container) }
+    val contacts by vm.contacts.collectAsStateWithLifecycle(emptyList())
+    val problem by vm.problem.collectAsStateWithLifecycle()
+    val p = LocalProfession.current
+    var name by rememberSaveable { mutableStateOf("") }
+    var picked by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // People known only by id have not been named yet; they can be added from their own chat later.
+    val people = contacts.filter { it.name != it.uid }
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Header(stringResource(R.string.chat_new_group), onBack)
+        OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(R.string.chat_group_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        SectionLabel(stringResource(R.string.chat_group_pick))
+        if (people.isEmpty()) Msg(stringResource(R.string.chat_no_contacts_yet))
+        people.forEach { c ->
+            val on = c.uid in picked
+            GlassCard(onClick = { picked = if (on) picked - c.uid else picked + c.uid }, radius = 18.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(c.uid, c.name, 40)
+                    Spacer(Modifier.width(12.dp))
+                    Text(c.name, color = LifeColors.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Box(
+                        Modifier.size(24.dp).clip(RoundedCornerShape(7.dp))
+                            .then(if (on) Modifier.background(p.accent) else Modifier.border(1.5.dp, LifeColors.GlassBorder, RoundedCornerShape(7.dp))),
+                        contentAlignment = Alignment.Center,
+                    ) { if (on) Text("✓", color = Color(0xFF071018), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
+        if (problem) Msg(stringResource(R.string.chat_group_needs), LifeColors.Danger)
+        Box(
+            Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(18.dp)).background(Brush.linearGradient(listOf(p.accent, p.accent2)))
+                .clickable { vm.create(name, picked.toSet(), onCreated) },
+            contentAlignment = Alignment.Center,
+        ) { Text(stringResource(R.string.chat_create_group), color = Color(0xFF071018), fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+    }
+}

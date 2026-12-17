@@ -232,11 +232,11 @@ private fun ThreadRow(r: ChatThreadRow, now: Long, onClick: () -> Unit) {
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val last = when (r.lastKind) {
-                        "notice" -> stringResource(R.string.chat_security_changed, r.name)
+                        "notice" -> noticeText(r.lastText, if (r.lastFromMe) null else r.lastSender ?: r.name)
                         "undecryptable" -> stringResource(R.string.chat_undecryptable)
                         else -> {
                             val body = com.lifeos.app.domain.chat.MediaType.fromName(r.lastMedia)?.let { mediaTitle(it, fileName = null).let { t -> if (r.lastText.isNotBlank()) "$t · ${r.lastText}" else t } } ?: r.lastText
-                            if (r.lastFromMe) stringResource(R.string.chat_you, body) else body
+                            if (r.lastFromMe) stringResource(R.string.chat_you, body) else if (r.lastSender != null) "${r.lastSender}: $body" else body
                         }
                     }
                     Text(last, color = LifeColors.TextMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

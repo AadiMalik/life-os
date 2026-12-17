@@ -662,4 +662,22 @@
     <string name="chat_no_app">اس فون پر کوئی ایپ یہ فائل نہیں کھولتی۔</string>
     <string name="chat_attach">منسلک کریں</string>
     <string name="chat_record">وائس نوٹ ریکارڈ کریں</string>
+    <string name="chat_group_created">%1$s نے گروپ بنایا</string>
+    <string name="chat_group_renamed">%1$s نے گروپ کا نام بدلا</string>
+    <string name="chat_group_added">%1$s نے لوگ شامل کیے</string>
+    <string name="chat_group_left">%1$s گروپ سے نکل گئے</string>
+    <string name="chat_you_word">آپ</string>
+    <string name="chat_new_group">نیا گروپ</string>
+    <string name="chat_new_group_body">گھر والے، دوست یا ڈاکٹر ایک چیٹ میں۔ ہر ایک کو اپنی انکرپٹڈ کاپی ملتی ہے۔</string>
+    <string name="chat_group_name">گروپ کا نام</string>
+    <string name="chat_group_pick">لوگ چنیں</string>
+    <string name="chat_create_group">گروپ بنائیں</string>
+    <string name="chat_leave_group">گروپ چھوڑیں</string>
+    <string name="chat_left_group">آپ اب اس گروپ میں نہیں ہیں۔</string>
+    <string name="chat_group_needs">گروپ کا نام لکھیں اور کم از کم ایک شخص چنیں۔</string>
+    <string name="chat_no_contacts_yet">ابھی شامل کرنے کو کوئی نہیں۔ پہلے “نئی چیٹ” سے لوگ ڈھونڈیں۔</string>
+    <plurals name="chat_members">
+        <item quantity="one">%d رکن</item>
+        <item quantity="other">%d ارکان</item>
+    </plurals>
 </resources>

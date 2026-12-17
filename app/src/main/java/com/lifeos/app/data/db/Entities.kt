@@ -285,4 +285,24 @@ data class ChatMessage(
     val localFile: String? = null,
     /** The server no longer has it (older than 7 days) and this phone never got it. */
     @androidx.room.ColumnInfo(defaultValue = "0") val mediaGone: Boolean = false,
+    /** In a group ([peer] = "g:" + group id): who wrote it. Null in one-to-one chats and for my own. */
+    val sender: String? = null,
 )
+
+/** A group chat. Every message goes to each member separately, end-to-end encrypted. */
+@Entity(tableName = "chat_groups")
+data class ChatGroup(
+    @PrimaryKey val id: String,
+    val name: String,
+    /** Member uids, comma separated, this user included while a member. */
+    val members: String,
+    val createdAtMillis: Long,
+    /** This user left (or was removed); the old messages stay. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val left: Boolean = false,
+) {
+    fun memberList(): List<String> = members.split(',').filter { it.isNotBlank() }
+}
+
+/** One member's copy of a group message on its way: the server knows it by [serverId]. */
+@Entity(tableName = "chat_deliveries", indices = [Index("clientId")])
+data class ChatDelivery(@PrimaryKey val serverId: String, val clientId: String, val member: String, val status: String)

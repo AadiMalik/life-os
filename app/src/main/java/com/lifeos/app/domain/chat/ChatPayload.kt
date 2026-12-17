@@ -20,24 +20,33 @@ data class MediaRef(
     override fun hashCode() = id.hashCode()
 }
 
+/** The group a message belongs to, as the sender sees it now (the newest one from a member wins). */
+data class GroupRef(val id: String, val name: String, val members: List<String>)
+
 /**
  * What travels inside the encrypted envelope. Only the two phones ever see it.
  * [id] is the sender's message id; [at] the sender's clock. A media message carries [media]
  * and its caption in [text].
  */
-data class ChatPayload(val type: String, val id: String, val text: String = "", val at: Long = 0, val media: MediaRef? = null) {
+data class ChatPayload(val type: String, val id: String, val text: String = "", val at: Long = 0, val media: MediaRef? = null, val group: GroupRef? = null) {
     fun encode(): ByteArray {
         val o = JSONObject().put("v", 1).put("t", type).put("id", id).put("text", text).put("at", at)
         media?.let { m ->
             o.put("m", JSONObject().put("type", m.type.name).put("id", m.id).put("k", Base64.getEncoder().encodeToString(m.key))
                 .put("mime", m.mime).put("name", m.name).put("size", m.size).put("dur", m.durationMs))
         }
+        group?.let { g -> o.put("g", JSONObject().put("id", g.id).put("name", g.name).put("members", org.json.JSONArray(g.members))) }
         return o.toString().toByteArray()
     }
 
     companion object {
         const val TEXT = "text"
         const val MEDIA = "media"
+        /** A group change (created, renamed, people added, someone left); [text] says which. */
+        const val GROUP = "group"
+        const val MAX_GROUP = 64
+        private val groupId = Regex("[0-9a-f]{32}")
+        private val uid = Regex("[A-Za-z0-9_-]{1,128}")
         const val MAX_TEXT = 8_000
         private val mediaId = Regex("[0-9a-f-]{36}")
 
@@ -59,7 +68,14 @@ data class ChatPayload(val type: String, val id: String, val text: String = "", 
                     m.optLong("size").coerceAtLeast(0), m.optLong("dur").coerceAtLeast(0),
                 )
             } else null
-            ChatPayload(t, o.getString("id").take(64), o.optString("text").take(MAX_TEXT), o.optLong("at"), media)
+            val group = o.optJSONObject("g")?.let { g ->
+                val id = g.getString("id")
+                val arr = g.getJSONArray("members")
+                val members = (0 until arr.length()).map { arr.getString(it) }.distinct()
+                if (!groupId.matches(id) || members.size > MAX_GROUP || !members.all(uid::matches)) return null
+                GroupRef(id, g.optString("name").trim().take(60), members)
+            }
+            ChatPayload(t, o.getString("id").take(64), o.optString("text").take(MAX_TEXT), o.optLong("at"), media, group)
         }.getOrNull()
     }
 }

@@ -427,6 +427,13 @@ class ScreensScreenshotTest {
         dao.insertMessage(m("bilal", false, "Kal cricket?", now - day - 60 * min))
         dao.insertMessage(m("abbu", false, "Bill ka photo bhej diya", now - 3 * day))
         dao.insertMessage(m("hina", true, "Thanks! See you Friday", now - 4 * day))
+        dao.saveGroup(com.lifeos.app.data.db.ChatGroup("f".repeat(32), "Family group", "me,ammi,abbu,sara", 0))
+        dao.saveContact(contact("sara", "Sara", "Family"))
+        val fam = "g:" + "f".repeat(32)
+        dao.insertMessage(m(fam, true, "group_created", now - 2 * day).copy(kind = "notice"))
+        dao.insertMessage(m(fam, false, "Eid dinner kahan hoga?", now - day - 3 * 60 * min).copy(sender = "abbu"))
+        dao.insertMessage(m(fam, false, "Hamare ghar! Sab 8 baje aa jana", now - day - 2 * 60 * min).copy(sender = "sara"))
+        dao.insertMessage(m(fam, true, "Done, main mithai le aaungi", now - day - 60 * min))
     }
 
     @Test fun chats() {
@@ -439,6 +446,16 @@ class ScreensScreenshotTest {
     @Test fun chatThread() {
         seedChats()
         shoot("chat_thread", waitFor = "Report ki photo bhi bhej dun?") { Frame(Profession.Business) { com.lifeos.app.feature.chat.ChatThreadScreen(container, "kamran", onBack = {}, preview = true) } }
+    }
+
+    @Test fun chatGroup() {
+        seedChats()
+        shoot("chat_group", waitFor = "Hamare ghar! Sab 8 baje aa jana") { Frame(Profession.Homemaker) { com.lifeos.app.feature.chat.ChatThreadScreen(container, "g:" + "f".repeat(32), onBack = {}, preview = true) } }
+    }
+
+    @Test fun chatGroupNew() {
+        seedChats()
+        shoot("chat_group_new", waitFor = "Dr. Kamran Ali") { Frame(Profession.Homemaker) { com.lifeos.app.feature.chat.NewGroupScreen(container, onBack = {}, onCreated = {}) } }
     }
 
     @Test fun chatNew() = shoot("chat_new") { Frame(Profession.Business) { com.lifeos.app.feature.chat.NewChatScreen(container, onBack = {}, onOpen = {}) } }

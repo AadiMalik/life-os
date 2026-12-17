@@ -336,6 +336,36 @@ interface ChatDao {
     @Query("SELECT * FROM chat_messages WHERE id = :id")
     suspend fun message(id: Long): ChatMessage?
 
+    @Query("SELECT * FROM chat_messages WHERE fromMe = 1 AND clientId = :clientId")
+    suspend fun mine(clientId: String): ChatMessage?
+
+    @Query("SELECT * FROM chat_groups WHERE id = :id")
+    suspend fun group(id: String): ChatGroup?
+
+    @Query("SELECT * FROM chat_groups WHERE id = :id")
+    fun observeGroup(id: String): Flow<ChatGroup?>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveGroup(g: ChatGroup)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addDeliveries(d: List<ChatDelivery>)
+
+    @Query("SELECT * FROM chat_deliveries WHERE serverId = :serverId")
+    suspend fun delivery(serverId: String): ChatDelivery?
+
+    @Query("SELECT * FROM chat_deliveries WHERE clientId = :clientId ORDER BY serverId")
+    suspend fun deliveries(clientId: String): List<ChatDelivery>
+
+    @Query("UPDATE chat_deliveries SET status = :status WHERE serverId = :serverId")
+    suspend fun setDelivery(serverId: String, status: String)
+
+    @Query("UPDATE chat_deliveries SET status = 'Queued' WHERE status = 'Sending'")
+    suspend fun requeueDeliveries()
+
+    @Query("UPDATE chat_deliveries SET status = 'Queued' WHERE clientId = :clientId AND status = 'Failed'")
+    suspend fun retryDeliveries(clientId: String)
+
     @Query("UPDATE chat_messages SET mediaId = :mediaId, mediaKey = :key WHERE fromMe = 1 AND clientId = :clientId")
     suspend fun setUploaded(clientId: String, mediaId: String, key: ByteArray)
 
@@ -360,13 +390,13 @@ interface ChatDao {
 
     /** The newest message of each conversation, with how many are unread. */
     @Query("""
-        SELECT m.peer AS peer, COALESCE(c.name, m.peer) AS name, c.circle AS circle, m.mediaType AS lastMedia, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
+        SELECT m.peer AS peer, COALESCE(c.name, g.name, m.peer) AS name, c.circle AS circle, m.mediaType AS lastMedia, COALESCE(sc.name, m.sender) AS lastSender, m.text AS lastText, m.kind AS lastKind, m.fromMe AS lastFromMe, m.atMillis AS atMillis,
           (SELECT COUNT(*) FROM chat_messages u WHERE u.peer = m.peer AND u.fromMe = 0 AND u.readAtMillis IS NULL) AS unread
-        FROM chat_messages m LEFT JOIN chat_contacts c ON c.uid = m.peer
+        FROM chat_messages m LEFT JOIN chat_contacts c ON c.uid = m.peer LEFT JOIN chat_groups g ON 'g:' || g.id = m.peer LEFT JOIN chat_contacts sc ON sc.uid = m.sender
         WHERE m.id = (SELECT x.id FROM chat_messages x WHERE x.peer = m.peer ORDER BY x.atMillis DESC, x.id DESC LIMIT 1)
         ORDER BY m.atMillis DESC
     """)
     fun observeThreads(): Flow<List<ChatThreadRow>>
 }
 
-data class ChatThreadRow(val peer: String, val name: String, val circle: String?, val lastMedia: String?, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)
+data class ChatThreadRow(val peer: String, val name: String, val circle: String?, val lastMedia: String?, val lastSender: String?, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)

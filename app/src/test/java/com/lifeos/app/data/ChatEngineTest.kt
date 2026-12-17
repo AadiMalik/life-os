@@ -73,15 +73,19 @@ class ChatEngineTest {
     private val dir = Directory()
     private lateinit var a: ChatEngine
     private lateinit var b: ChatEngine
+    private lateinit var dbC: LifeOsDatabase
+    private lateinit var c: ChatEngine
 
     @Before fun setUp() {
         dbA = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
         dbB = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
-        a = ChatEngine(dbA, dir.api("ayesha"), RecordFiles(tmp.newFolder("a")) { null })
-        b = ChatEngine(dbB, dir.api("bilal"), RecordFiles(tmp.newFolder("b")) { RecordFiles.keyFromPassphrase("k") })
+        dbC = Room.inMemoryDatabaseBuilder(app, LifeOsDatabase::class.java).allowMainThreadQueries().build()
+        a = ChatEngine(dbA, dir.api("ayesha"), RecordFiles(tmp.newFolder("a")) { null }, { "ayesha" })
+        b = ChatEngine(dbB, dir.api("bilal"), RecordFiles(tmp.newFolder("b")) { RecordFiles.keyFromPassphrase("k") }, { "bilal" })
+        c = ChatEngine(dbC, dir.api("sara"), RecordFiles(tmp.newFolder("c")) { null }, { "sara" })
     }
 
-    @After fun tearDown() { dbA.close(); dbB.close() }
+    @After fun tearDown() { dbA.close(); dbB.close(); dbC.close() }
 
     private suspend fun texts(db: LifeOsDatabase, peer: String) = db.chatDao().observeThread(peer).first().map { (if (it.fromMe) "me: " else "them: ") + it.text }
 
@@ -195,5 +199,80 @@ class ChatEngineTest {
         dir.media.clear() // the server's 7 days are over
         assertTrue(!b.download(file.id))
         assertTrue(dbB.chatDao().message(file.id)!!.mediaGone)
+    }
+
+    private suspend fun lines(db: LifeOsDatabase, peer: String) = db.chatDao().observeThread(peer).first().map {
+        (if (it.fromMe) "me" else it.sender ?: "?") + ": " + (if (it.kind == "notice") "[" + it.text + "]" else it.text)
+    }
+
+    @Test fun groupMessagesGoToEveryMember() = runBlocking {
+        a.ensureKeys(); b.ensureKeys(); c.ensureKeys()
+        val g = a.createGroup("Family", listOf("bilal", "sara"))
+        a.sendText(g, "Eid par sab aa rahe hain?")
+        a.flush(dir.out("ayesha"))
+        // One encrypted copy for each other member, nothing for herself.
+        assertEquals(listOf("bilal", "bilal", "sara", "sara"), dir.relay.map { it.first }.sorted())
+        val id = dbA.chatDao().observeThread(g).first().last().clientId
+        assertEquals(MessageStatus.Sending.name, dbA.chatDao().mine(id)!!.status)
+        a.onSent(id + "_0")
+        assertEquals(MessageStatus.Sending.name, dbA.chatDao().mine(id)!!.status) // still waiting for Sara's copy
+        a.onSent(id + "_1")
+        assertEquals(MessageStatus.Sent.name, dbA.chatDao().mine(id)!!.status)
+
+        dir.deliver("bilal", b); dir.deliver("sara", c)
+        assertEquals(listOf("ayesha: [group_created]", "ayesha: Eid par sab aa rahe hain?"), lines(dbB, g))
+        assertEquals("Family", dbC.chatDao().group(ChatEngine.groupId(g)!!)!!.name)
+        assertEquals("Family", dbC.chatDao().observeThreads().first().single().name)
+
+        c.sendText(g, "Ji, InshaAllah")
+        c.flush(dir.out("sara"))
+        dir.deliver("ayesha", a); dir.deliver("bilal", b)
+        assertEquals("sara: Ji, InshaAllah", lines(dbA, g).last())
+        assertEquals("sara: Ji, InshaAllah", lines(dbB, g).last())
+        assertEquals("sara", dbB.chatDao().observeThreads().first().first { it.peer == g }.lastSender)
+
+        // Bilal leaves: the others stop sending to him.
+        b.leaveGroup(ChatEngine.groupId(g)!!)
+        b.flush(dir.out("bilal"))
+        dir.deliver("ayesha", a); dir.deliver("sara", c)
+        assertEquals("bilal: [group_left]", lines(dbA, g).last())
+        assertEquals(listOf("ayesha", "sara"), dbA.chatDao().group(ChatEngine.groupId(g)!!)!!.memberList())
+        assertTrue(dbB.chatDao().group(ChatEngine.groupId(g)!!)!!.left)
+        a.sendText(g, "Theek hai")
+        a.flush(dir.out("ayesha"))
+        assertEquals(listOf("sara"), dir.relay.map { it.first })
+    }
+
+    @Test fun strangersCannotWriteIntoAGroup() = runBlocking {
+        a.ensureKeys(); b.ensureKeys(); c.ensureKeys()
+        val g = a.createGroup("Doctors", listOf("bilal"))
+        a.flush(dir.out("ayesha"))
+        dir.deliver("bilal", b)
+        // Sara forges a message claiming to be in Ayesha's group.
+        val gid = ChatEngine.groupId(g)!!
+        dbC.chatDao().saveGroup(com.lifeos.app.data.db.ChatGroup(gid, "Doctors", "ayesha,bilal,sara", 0))
+        c.sendText(g, "spam")
+        c.flush(dir.out("sara"))
+        dir.deliver("bilal", b)
+        assertEquals(listOf("ayesha: [group_created]"), lines(dbB, g))
+        assertEquals(listOf("ayesha", "bilal"), dbB.chatDao().group(gid)!!.memberList())
+    }
+
+    @Test fun groupCopiesWaitOfflineAndRetryOnlyFailedOnes() = runBlocking {
+        a.ensureKeys(); b.ensureKeys()
+        val g = a.createGroup("Friends", listOf("bilal", "nobody"))
+        a.flush(dir.out("ayesha", online = false))
+        assertEquals(0, dir.relay.size)
+        a.flush(dir.out("ayesha"))
+        val id = dbA.chatDao().observeThread(g).first().single().clientId
+        // "nobody" has no keys: that copy failed, Bilal's went out.
+        assertEquals(listOf("Sending", "Failed"), dbA.chatDao().deliveries(id).map { it.status })
+        a.reconnected()
+        assertEquals(listOf("Queued", "Failed"), dbA.chatDao().deliveries(id).map { it.status })
+        a.flush(dir.out("ayesha"))
+        a.onSent(id + "_0")
+        assertEquals(MessageStatus.Sent.name, dbA.chatDao().mine(id)!!.status)
+        dir.deliver("bilal", b)
+        assertEquals(1, lines(dbB, g).size) // the resend did not duplicate
     }
 }

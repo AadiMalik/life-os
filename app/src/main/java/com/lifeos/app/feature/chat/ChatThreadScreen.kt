@@ -66,6 +66,7 @@ import com.lifeos.app.domain.chat.MessageStatus
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
@@ -97,6 +98,14 @@ class ChatThreadViewModel(private val container: AppContainer, private val peer:
     private val dao = container.database.chatDao()
     val link: StateFlow<ChatLink> = container.chat.state
     val contact: StateFlow<ChatContact?> = dao.observeContact(peer).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val groupId: String? = com.lifeos.app.data.chat.ChatEngine.groupId(peer)
+    val group: StateFlow<com.lifeos.app.data.db.ChatGroup?> = (groupId?.let { dao.observeGroup(it) } ?: kotlinx.coroutines.flow.flowOf(null))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    /** Names for group senders. */
+    val names: StateFlow<Map<String, String>> = dao.observeContacts().map { l -> l.associate { it.uid to it.name } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    fun leaveGroup() = viewModelScope.launch { groupId?.let { container.chatEngine.leaveGroup(it); container.chat.kick() } }
     /** Opening the thread (and every new message while it is open) marks it read. */
     val messages: StateFlow<List<ChatMessage>?> = dao.observeThread(peer)
         .onEach { list -> if (list.any { !it.fromMe && it.readAtMillis == null }) dao.markRead(peer, System.currentTimeMillis()) }
@@ -182,7 +191,10 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
     var draft by rememberSaveable { mutableStateOf("") }
     var menu by remember { mutableStateOf(false) }
     val p = LocalProfession.current
-    val name = contact?.name ?: peer
+    val group by vm.group.collectAsStateWithLifecycle()
+    val names by vm.names.collectAsStateWithLifecycle()
+    val isGroup = vm.groupId != null
+    val name = if (isGroup) group?.name ?: "" else contact?.name ?: peer
     val list = messages ?: emptyList()
     val listState = rememberLazyListState()
     LaunchedEffect(list.size) { if (list.isNotEmpty()) listState.scrollToItem(list.size) }
@@ -217,9 +229,13 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
                 Text(name, color = LifeColors.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     LinkBadge(link)
-                    ChatCircle.fromName(contact?.circle)?.let { Text("  ·  " + it.label(), color = LifeColors.TextMuted, fontSize = 11.sp) }
+                    if (isGroup) group?.let { g -> Text("  ·  " + androidx.compose.ui.res.pluralStringResource(R.plurals.chat_members, g.memberList().size, g.memberList().size), color = LifeColors.TextMuted, fontSize = 11.sp) }
+                    else ChatCircle.fromName(contact?.circle)?.let { Text("  ·  " + it.label(), color = LifeColors.TextMuted, fontSize = 11.sp) }
                 }
-                DropdownMenu(menu, { menu = false }) {
+                if (isGroup) DropdownMenu(menu, { menu = false }) {
+                    group?.memberList()?.forEach { u -> Text(names[u] ?: u, color = LifeColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+                    if (group?.left == false) DropdownMenuItem(text = { Text(stringResource(R.string.chat_leave_group), color = LifeColors.Danger) }, onClick = { menu = false; vm.leaveGroup() })
+                } else DropdownMenu(menu, { menu = false }) {
                     Text(stringResource(R.string.chat_circle), color = LifeColors.TextMuted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
                     ChatCircle.entries.forEach { c -> DropdownMenuItem(text = { Text(c.label()) }, onClick = { menu = false; vm.setCircle(c) }) }
                     DropdownMenuItem(text = { Text(stringResource(R.string.chat_circle_none)) }, onClick = { menu = false; vm.setCircle(null) })
@@ -236,9 +252,13 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
                     Text(stringResource(R.string.chat_say_hi), color = LifeColors.TextMuted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
                 }
             }
-            items(list, key = { it.id }) { m -> Bubble(m, name, online = link == ChatLink.Online, vm = vm) { vm.retry(m.clientId) } }
+            items(list, key = { it.id }) { m -> Bubble(m, name, online = link == ChatLink.Online, vm = vm, senderName = if (isGroup && !m.fromMe) m.sender?.let { names[it] ?: it } else null) { vm.retry(m.clientId) } }
         }
         notice?.let { Text(stringResource(it), color = LifeColors.Danger, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp).clickable { vm.notice.value = null }) }
+        if (group?.left == true) {
+            Text(stringResource(R.string.chat_left_group), color = LifeColors.TextMuted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(20.dp))
+            return@Column
+        }
         if (recordingSince != null) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 RoundButton("✕", false) { recordingSince = null; recorder.cancel() }
@@ -285,11 +305,11 @@ fun ChatThreadScreen(container: AppContainer, peer: String, onBack: () -> Unit, 
 }
 
 @Composable
-private fun Bubble(m: ChatMessage, name: String, online: Boolean, vm: ChatThreadViewModel, onRetry: () -> Unit) {
+private fun Bubble(m: ChatMessage, name: String, online: Boolean, vm: ChatThreadViewModel, senderName: String?, onRetry: () -> Unit) {
     val p = LocalProfession.current
     if (m.kind == "notice") {
         Text(
-            stringResource(R.string.chat_security_changed, name), color = Color(0xFFFCD34D), fontSize = 12.sp, textAlign = TextAlign.Center,
+            noticeText(m.text, if (m.fromMe) null else senderName ?: name), color = Color(0xFFFCD34D), fontSize = 12.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
         )
         return
@@ -303,6 +323,7 @@ private fun Bubble(m: ChatMessage, name: String, online: Boolean, vm: ChatThread
                 .then(if (status == MessageStatus.Failed) Modifier.clickable(onClick = onRetry) else Modifier)
                 .padding(horizontal = 14.dp, vertical = 9.dp),
         ) {
+            senderName?.let { Text(it, color = p.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp)) }
             if (m.kind == "undecryptable") Text(stringResource(R.string.chat_undecryptable), color = LifeColors.TextMuted, fontSize = 14.sp)
             else {
                 if (m.mediaType != null) MediaContent(m, vm)
@@ -400,4 +421,17 @@ internal fun mediaTitle(type: MediaType, m: ChatMessage? = null, fileName: Strin
     MediaType.Video -> stringResource(R.string.chat_video)
     MediaType.Voice -> stringResource(R.string.chat_voice) + (m?.durationMs?.let { " · " + ChatText.duration(it) } ?: "")
     MediaType.File -> stringResource(R.string.chat_file, fileName.orEmpty().ifBlank { "file" })
+}
+
+/** A notice line: security key change or a group change. [who] null = this user. */
+@Composable
+internal fun noticeText(code: String, who: String?): String {
+    val w = who ?: stringResource(R.string.chat_you_word)
+    return when (code) {
+        "group_created" -> stringResource(R.string.chat_group_created, w)
+        "group_renamed" -> stringResource(R.string.chat_group_renamed, w)
+        "group_added" -> stringResource(R.string.chat_group_added, w)
+        "group_left" -> stringResource(R.string.chat_group_left, w)
+        else -> stringResource(R.string.chat_security_changed, w)
+    }
 }

@@ -2,6 +2,9 @@ package com.lifeos.app.data.chat
 
 import androidx.room.withTransaction
 import com.lifeos.app.data.db.ChatContact
+import com.lifeos.app.data.db.ChatDelivery
+import com.lifeos.app.data.db.ChatGroup
+import com.lifeos.app.domain.chat.GroupRef
 import com.lifeos.app.data.db.ChatKeys
 import com.lifeos.app.data.db.ChatMessage
 import com.lifeos.app.data.db.ChatPreKey
@@ -59,6 +62,8 @@ class ChatEngine(
     private val api: ChatApi,
     /** Chat files on this phone (sealed like medical records). */
     private val files: RecordFiles,
+    /** This user's id (needed for groups: they list every member, this user included). */
+    private val myUid: () -> String? = { null },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val dao = db.chatDao()
@@ -76,6 +81,12 @@ class ChatEngine(
         private val unb64 = Base64.getDecoder()
         fun enc(b: ByteArray): String = b64.encodeToString(b)
         fun dec(s: String): ByteArray = unb64.decode(s)
+        /** The group id when [peer] is a group thread ("g:" + id). */
+        fun groupId(peer: String): String? = if (peer.startsWith("g:")) peer.substring(2) else null
+        fun groupPeer(id: String) = "g:$id"
+        /** Group changes shown as notices in the thread. */
+        val GROUP_EVENTS = setOf("group_created", "group_renamed", "group_added", "group_left")
+        private fun newId() = UUID.randomUUID().toString().replace("-", "")
     }
 
     /** Creates this phone's keys on first use, publishes them, and tops up one-time prekeys. */
@@ -109,9 +120,54 @@ class ChatEngine(
 
     /** Saves the message as Queued; [flush] sends it when connected. */
     suspend fun sendText(peer: String, text: String): ChatMessage {
-        val m = ChatMessage(clientId = UUID.randomUUID().toString().replace("-", ""), peer = peer, fromMe = true, text = text.trim().take(ChatPayload.MAX_TEXT), status = MessageStatus.Queued.name, atMillis = now())
-        dao.insertMessage(m)
+        val m = ChatMessage(clientId = newId(), peer = peer, fromMe = true, text = text.trim().take(ChatPayload.MAX_TEXT), status = MessageStatus.Queued.name, atMillis = now())
+        return queue(m)
+    }
+
+    /** Stores a message to send; in a group, also one delivery per other member. */
+    private suspend fun queue(m: ChatMessage, members: List<String>? = null): ChatMessage {
+        db.withTransaction {
+            dao.insertMessage(m)
+            groupId(m.peer)?.let { gid ->
+                val me = myUid()
+                val list = (members ?: dao.group(gid)?.takeIf { !it.left }?.memberList().orEmpty()).filter { it != me }
+                dao.addDeliveries(list.mapIndexed { i, u -> ChatDelivery(m.clientId + "_" + i, m.clientId, u, MessageStatus.Queued.name) })
+            }
+        }
         return m
+    }
+
+    private fun groupNotice(gid: String, event: String) =
+        ChatMessage(clientId = newId(), peer = groupPeer(gid), fromMe = true, kind = "notice", text = event, status = MessageStatus.Queued.name, atMillis = now())
+
+    /** Starts a group with these people (up to [ChatPayload.MAX_GROUP] in all); returns its thread id. */
+    suspend fun createGroup(name: String, members: List<String>): String {
+        val me = myUid() ?: throw IOException("not signed in")
+        val id = newId()
+        val all = (listOf(me) + members).distinct().take(ChatPayload.MAX_GROUP)
+        dao.saveGroup(ChatGroup(id, name.trim().take(60).ifBlank { "Group" }, all.joinToString(","), now()))
+        queue(groupNotice(id, "group_created"))
+        return groupPeer(id)
+    }
+
+    suspend fun renameGroup(id: String, name: String) {
+        val g = dao.group(id)?.takeIf { !it.left } ?: return
+        dao.saveGroup(g.copy(name = name.trim().take(60).ifBlank { g.name }))
+        queue(groupNotice(id, "group_renamed"))
+    }
+
+    suspend fun addToGroup(id: String, uids: List<String>) {
+        val g = dao.group(id)?.takeIf { !it.left } ?: return
+        dao.saveGroup(g.copy(members = (g.memberList() + uids).distinct().take(ChatPayload.MAX_GROUP).joinToString(",")))
+        queue(groupNotice(id, "group_added"))
+    }
+
+    /** Tells everyone, then stops being a member (the old messages stay on this phone). */
+    suspend fun leaveGroup(id: String) {
+        val g = dao.group(id)?.takeIf { !it.left } ?: return
+        val me = myUid()
+        queue(groupNotice(id, "group_left"), g.memberList())
+        dao.saveGroup(g.copy(members = g.memberList().filter { it != me }.joinToString(","), left = true))
     }
 
     /** Keeps a copy of the file on this phone and queues it; [flush] uploads and sends it. */
@@ -123,8 +179,7 @@ class ChatEngine(
             status = MessageStatus.Queued.name, atMillis = now(), mediaType = type.name, mime = mime, fileName = name.take(200),
             size = bytes.size.toLong(), durationMs = durationMs.takeIf { it > 0 }, localFile = local,
         )
-        dao.insertMessage(m)
-        return m
+        return queue(m)
     }
 
     /** Uploads a queued file once (sealed with its own key). Null: try again later; throws [ChatHttpException] when refused. */
@@ -144,19 +199,54 @@ class ChatEngine(
     suspend fun flush(out: Outgoing) = lock.withLock {
         val me = dao.keys()?.let { IdentityKeys.deserialize(it.identity) } ?: return@withLock
         for (m in dao.queued()) {
-            val session = sessionFor(me, m.peer)
-            if (session == null) { dao.setStatus(m.clientId, MessageStatus.Failed.name); continue }
-            val payload = if (m.mediaType == null) ChatPayload.text(m.clientId, m.text, m.atMillis) else {
-                val ref = try { uploaded(m) } catch (_: ChatHttpException) { dao.setStatus(m.clientId, MessageStatus.Failed.name); continue } ?: break
-                ChatPayload.media(m.clientId, m.text, m.atMillis, ref)
+            val gid = groupId(m.peer)
+            val payload = when {
+                m.kind == "notice" -> ChatPayload(ChatPayload.GROUP, m.clientId, m.text, m.atMillis)
+                m.mediaType == null -> ChatPayload.text(m.clientId, m.text, m.atMillis)
+                else -> {
+                    val ref = try { uploaded(m) } catch (_: ChatHttpException) { dao.setStatus(m.clientId, MessageStatus.Failed.name); continue } ?: break
+                    ChatPayload.media(m.clientId, m.text, m.atMillis, ref)
+                }
             }
-            val wire = session.encrypt(payload.encode())
-            if (!out.send(m.clientId, m.peer, enc(wire))) break
-            db.withTransaction {
-                dao.saveSession(ChatSession(m.peer, session.serialize(), session.theirIdentity, now()))
-                dao.markSending(m.clientId)
+            if (gid == null) {
+                val session = sessionFor(me, m.peer)
+                if (session == null) { dao.setStatus(m.clientId, MessageStatus.Failed.name); continue }
+                val wire = session.encrypt(payload.encode())
+                if (!out.send(m.clientId, m.peer, enc(wire))) break
+                db.withTransaction {
+                    dao.saveSession(ChatSession(m.peer, session.serialize(), session.theirIdentity, now()))
+                    dao.markSending(m.clientId)
+                }
+            } else {
+                val g = dao.group(gid) ?: run { dao.setStatus(m.clientId, MessageStatus.Failed.name); null } ?: continue
+                val inGroup = payload.copy(group = GroupRef(g.id, g.name, g.memberList()))
+                var stopped = false
+                for (d in dao.deliveries(m.clientId).filter { it.status == MessageStatus.Queued.name }) {
+                    val session = sessionFor(me, d.member)
+                    if (session == null) { dao.setDelivery(d.serverId, MessageStatus.Failed.name); continue }
+                    val wire = session.encrypt(inGroup.encode())
+                    if (!out.send(d.serverId, d.member, enc(wire))) { stopped = true; break }
+                    db.withTransaction {
+                        dao.saveSession(ChatSession(d.member, session.serialize(), session.theirIdentity, now()))
+                        dao.setDelivery(d.serverId, MessageStatus.Sending.name)
+                    }
+                }
+                if (stopped) break
+                settle(m.clientId)
             }
         }
+    }
+
+    /** A group message's status from its deliveries: sent once every copy is handled. */
+    private suspend fun settle(clientId: String) {
+        val ds = dao.deliveries(clientId).map { it.status }
+        if (ds.any { it == MessageStatus.Queued.name }) return
+        val status = when {
+            ds.any { it == MessageStatus.Sending.name } -> MessageStatus.Sending
+            ds.any { it == MessageStatus.Sent.name } -> MessageStatus.Sent
+            else -> MessageStatus.Failed
+        }
+        dao.setStatus(clientId, status.name)
     }
 
     private suspend fun sessionFor(me: IdentityKeys, peer: String): Session? {
@@ -180,17 +270,46 @@ class ChatEngine(
         }
     }
 
-    /** The server took it ([MessageStatus.Sent]). */
-    suspend fun onSent(clientId: String) = dao.setStatus(clientId, MessageStatus.Sent.name)
-
-    /** Tries a failed message again. */
-    suspend fun retry(clientId: String) = dao.setStatus(clientId, MessageStatus.Queued.name)
+    /** The server took it ([MessageStatus.Sent]); [id] is a message's or a group delivery's. */
+    suspend fun onSent(id: String) = delivered(id, MessageStatus.Sent)
 
     /** The server refused it (e.g. no such user). */
-    suspend fun onRejected(clientId: String) = dao.setStatus(clientId, MessageStatus.Failed.name)
+    suspend fun onRejected(id: String) = delivered(id, MessageStatus.Failed)
+
+    private suspend fun delivered(id: String, status: MessageStatus) = lock.withLock {
+        val d = dao.delivery(id)
+        if (d == null) dao.setStatus(id, status.name)
+        else { dao.setDelivery(id, status.name); settle(d.clientId) }
+    }
+
+    /** Tries a failed message again (in a group, only the copies that failed). */
+    suspend fun retry(clientId: String) = db.withTransaction {
+        dao.retryDeliveries(clientId)
+        dao.setStatus(clientId, MessageStatus.Queued.name)
+    }
 
     /** After a reconnect: anything handed to the old socket but not confirmed is sent again (same id, so no duplicates). */
-    suspend fun reconnected() = dao.requeueSending()
+    suspend fun reconnected() = db.withTransaction { dao.requeueSending(); dao.requeueDeliveries() }
+
+    /**
+     * Where a received message belongs: the sender's own thread, or a group's when the sender
+     * is a member. Null: drop it (a group this user is not in, or a sender who is not a member).
+     */
+    private suspend fun threadFor(from: String, g: GroupRef?): String? {
+        if (g == null) return from
+        val me = myUid() ?: return null
+        val known = dao.group(g.id)
+        when {
+            known == null -> {
+                if (from !in g.members || me !in g.members) return null
+                dao.saveGroup(ChatGroup(g.id, g.name.ifBlank { "Group" }, g.members.joinToString(","), now()))
+            }
+            from in known.memberList() -> dao.saveGroup(known.copy(name = g.name.ifBlank { known.name }, members = g.members.joinToString(","), left = me !in g.members))
+            else -> return null
+        }
+        for (u in g.members) if (u != me && dao.contact(u) == null) dao.saveContact(ChatContact(u, u, null, now()))
+        return groupPeer(g.id)
+    }
 
     /**
      * Decrypts and stores a message from [from]. Returns true when the server copy can be
@@ -222,12 +341,16 @@ class ChatEngine(
                 usedOneTime?.let { dao.deletePreKey(it) }
                 val at = payload.at.takeIf { it in 1..now() } ?: now()
                 val media = payload.media
+                val thread = threadFor(from, payload.group) ?: return@withTransaction
+                val sender = if (payload.group != null) from else null
                 if (payload.type == ChatPayload.TEXT) {
-                    dao.insertMessage(ChatMessage(clientId = payload.id, peer = from, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at))
+                    dao.insertMessage(ChatMessage(clientId = payload.id, peer = thread, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at, sender = sender))
+                } else if (payload.type == ChatPayload.GROUP && sender != null && payload.text in GROUP_EVENTS) {
+                    dao.insertMessage(ChatMessage(clientId = payload.id, peer = thread, fromMe = false, kind = "notice", text = payload.text, status = MessageStatus.Received.name, atMillis = at, readAtMillis = at, sender = sender))
                 } else if (payload.type == ChatPayload.MEDIA && media != null) {
                     dao.insertMessage(
                         ChatMessage(
-                            clientId = payload.id, peer = from, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at,
+                            clientId = payload.id, peer = thread, fromMe = false, text = payload.text, status = MessageStatus.Received.name, atMillis = at, sender = sender,
                             mediaType = media.type.name, mediaId = media.id, mediaKey = media.key, mime = media.mime, fileName = media.name,
                             size = media.size, durationMs = media.durationMs.takeIf { it > 0 },
                         ),

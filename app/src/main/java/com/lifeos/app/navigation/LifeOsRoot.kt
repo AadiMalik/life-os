@@ -70,6 +70,7 @@ object Routes {
     const val Money = "money"
     const val ChatThread = "chat/{peer}"
     const val ChatNew = "chat-new"
+    const val ChatGroupNew = "chat-group-new"
     fun chatThread(peer: String) = "chat/" + android.net.Uri.encode(peer)
     const val Worth = "worth"
     const val MoneyEdit = "money-edit/{entryId}?income={income}"
@@ -86,7 +87,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -162,6 +163,12 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             composable(Routes.ChatNew) {
                 com.lifeos.app.feature.chat.NewChatScreen(container, onBack = { nav.popBackStack() }, onOpen = { peer ->
                     nav.popBackStack()
+                    nav.navigate(Routes.chatThread(peer))
+                }, onNewGroup = { nav.navigate(Routes.ChatGroupNew) })
+            }
+            composable(Routes.ChatGroupNew) {
+                com.lifeos.app.feature.chat.NewGroupScreen(container, onBack = { nav.popBackStack() }, onCreated = { peer ->
+                    nav.popBackStack(Tab.Chat.route, inclusive = false)
                     nav.navigate(Routes.chatThread(peer))
                 })
             }

@@ -4,12 +4,12 @@ This file is how a new session continues exactly where the last one stopped.
 Update it when you start a task, after each meaningful step, and before you end.
 
 ## Now
-- **Task:** Phase 5 — App: chat list, threads, text, photos, video, voice notes, files, groups
-- **Status:** in progress — encryption (`domain/chat/E2e.kt`) and engine (`data/chat/ChatEngine.kt`, DB v10) done; connection and screens done (`feature/chat/`: list, thread, new chat via contacts, DB v11); media messages done (DB v12); next: group chats (fan-out to each member, group info inside the encrypted payload)
+- **Task:** Phase 5 — Push notifications (FCM)
+- **Status:** starting — chat app side is complete (text, media, groups; DB v13). Plan: server sends a content-free "you have mail" FCM data message (HTTP v1, service account from the owner) to wake the phone; the app connects, fetches and shows a local notification with the decrypted text.
 - **Branch with unfinished work:** none
 - **Files being changed:** —
 - **Next step:** —
-- **Last updated:** 2026-12-16 (session 2)
+- **Last updated:** 2026-12-17 (session 2)
 
 ## How to resume
 1. If "Status" says *in progress* and "Branch with unfinished work" names a `wip/...`
