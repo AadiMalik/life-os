@@ -133,6 +133,11 @@ fun SettingsScreen(container: AppContainer, profile: UserProfile, onBack: () -> 
                 )
             }
         }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        GlassCard(onClick = { runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) } }) {
+            SectionLabel(stringResource(R.string.privacy_policy))
+            Text(stringResource(R.string.privacy_hint), color = LifeColors.Text, fontSize = 14.sp)
+        }
         SectionLabel(stringResource(R.string.profession_theme))
         Profession.entries.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -367,3 +372,5 @@ private fun ReminderRow(label: String, ok: Boolean, onAllow: () -> Unit) {
         )
     }
 }
+
+const val PRIVACY_URL = "https://github.com/AadiMalik/life-os/blob/main/docs/PRIVACY.md"

@@ -97,7 +97,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [x] Profession tools: doctor patient list, student timetable, teacher attendance, business follow-ups, homemaker grocery/budget, engineer tasks
 
 ## Phase 9 — Release
-- [ ] Privacy policy, Play Store listing, data-safety form
+- [x] Privacy policy, Play Store listing, data-safety form
 - [x] Every push to main publishes the debug APK to GitHub Releases
 - [ ] Release signing via GitHub secrets; signed APK / AAB in CI; add release SHA-1 to Firebase
 - [ ] Crash reporting that does not leak personal data

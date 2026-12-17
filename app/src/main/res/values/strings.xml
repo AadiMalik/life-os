@@ -861,4 +861,6 @@
     <string name="tool_p_day">Pick a day.</string>
     <string name="home_budget">Budget</string>
     <string name="my_tools">My tools</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_hint">Your data stays on this phone. Only chat uses the internet, end-to-end encrypted. Tap to read the full policy.</string>
 </resources>
