@@ -83,6 +83,10 @@ fun ThingsScreen(
         val due by vm.dueCounts.collectAsStateWithLifecycle()
         WorthCard(assets.orEmpty(), due, onOpenWorth)
         MoneyCard(container, onOpenMoney)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val labels = ThingsTab.entries.map { stringResource(it.label()) }
+        // Every tab gets the same size, small enough for the longest label on one line.
+        val size = com.lifeos.app.core.ui.fittingFontSize(labels, (maxWidth - 8.dp - 12.dp) / labels.size - 8.dp, androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.SemiBold), 13.sp)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x0FFFFFFF)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(16.dp)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -92,8 +96,9 @@ fun ThingsScreen(
                 Box(
                     Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp)).background(if (on) p.accent else Color.Transparent).clickable { vm.tab.value = t },
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(t.label()), color = if (on) Color(0xFF071018) else Color(0xFFC3CCD8), fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                ) { Text(stringResource(t.label()), color = if (on) Color(0xFF071018) else Color(0xFFC3CCD8), fontSize = size, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
             }
+        }
         }
         when (tab) {
             ThingsTab.Assets -> {

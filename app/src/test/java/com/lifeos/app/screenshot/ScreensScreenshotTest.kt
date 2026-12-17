@@ -517,6 +517,24 @@ class ScreensScreenshotTest {
         shoot("things", waitFor = "Corolla") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container) } }
     }
 
+    /** The phone's large-text setting: tab labels must stay whole and on one line. */
+    @Composable
+    private fun BigText(content: @Composable () -> Unit) {
+        val d = androidx.compose.ui.platform.LocalDensity.current
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, 1.15f), content = content)
+    }
+
+    @Test fun thingsLargeText() {
+        seedAssets()
+        shoot("things_large_text", waitFor = "Corolla") { BigText { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container) } } }
+    }
+
+    @Test fun scanLargeText() {
+        val photo = billPhoto()
+        val text = com.lifeos.app.domain.ScanText(listOf(com.lifeos.app.domain.OcrLine("Pizza platters", 0f, 40f, 30f, 500f)))
+        shoot("scan_large_text") { BigText { scan(com.lifeos.app.feature.scan.ScanStep.Page(photo, text, com.lifeos.app.domain.DocType.Prescription)) } }
+    }
+
     @Test fun worth() {
         seedAssets()
         runBlocking { container.database.billDao().insert(com.lifeos.app.data.db.Bill(kind = "Electricity", title = "LESCO", amount = 7450, dueDate = java.time.LocalDate.now().plusDays(2).toString(), addedAtMillis = 0)) }

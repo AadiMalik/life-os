@@ -198,18 +198,20 @@ fun HomeScreen(
         )
         // Big text (elder mode or the phone's own setting) gets a 2 x 2 grid so labels never break.
         val perRow = if (LocalDensity.current.fontScale > 1.15f) 2 else 4
-        actions.chunked(perRow).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { (label, icon, route) ->
-                    GlassCard(Modifier.weight(1f), radius = 20.dp, onClick = { onNavigate(route) }) {
-                        Icon(icon, contentDescription = null, tint = p.accent, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.height(8.dp))
-                        // Shrinks a long label ("Calendar", Urdu words) instead of cutting it off.
-                        androidx.compose.foundation.text.BasicText(
-                            stringResource(label), maxLines = 1,
-                            style = androidx.compose.ui.text.TextStyle(color = LifeColors.Text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 13.sp),
-                        )
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val labels = actions.map { stringResource(it.first) }
+            // One size for every tile, so no label looks smaller than the others (inner width: tile minus padding).
+            val size = com.lifeos.app.core.ui.fittingFontSize(labels, (maxWidth - 10.dp * (perRow - 1)) / perRow - 28.dp, androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.SemiBold), 13.sp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                actions.chunked(perRow).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { (label, icon, route) ->
+                            GlassCard(Modifier.weight(1f), radius = 20.dp, onClick = { onNavigate(route) }) {
+                                Icon(icon, contentDescription = null, tint = p.accent, modifier = Modifier.size(22.dp))
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(label), color = LifeColors.Text, fontSize = size, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                            }
+                        }
                     }
                 }
             }

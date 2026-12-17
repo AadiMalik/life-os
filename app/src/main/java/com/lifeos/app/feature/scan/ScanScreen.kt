@@ -379,6 +379,9 @@ private fun TypeChips(selected: DocType?, onPick: (DocType) -> Unit) {
     val p = LocalProfession.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (selected == null) Text(stringResource(R.string.scan_what_type), color = Color(0xFFFDE68A), fontSize = 12.sp)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val labels = DocType.entries.map { stringResource(it.label()) }
+        val size = com.lifeos.app.core.ui.fittingFontSize(labels, (maxWidth - 8.dp - 12.dp) / labels.size - 8.dp, androidx.compose.ui.text.TextStyle(fontWeight = FontWeight.SemiBold), 12.sp)
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x0FFFFFFF)).border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(16.dp)).padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -389,9 +392,10 @@ private fun TypeChips(selected: DocType?, onPick: (DocType) -> Unit) {
                     Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp)).background(if (on) p.accent else Color.Transparent).clickable { onPick(t) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(t.label()), color = if (on) Color(0xFF071018) else Color(0xFFC3CCD8), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(stringResource(t.label()), color = if (on) Color(0xFF071018) else Color(0xFFC3CCD8), fontSize = size, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
             }
+        }
         }
     }
 }
