@@ -45,6 +45,7 @@ class Backup(
     private val db: () -> LifeOsDatabase,
     private val records: RecordFiles,
     private val chatFiles: RecordFiles,
+    private val noteFiles: RecordFiles,
     private val prefs: UserPrefs,
     private val emergency: EmergencyStore,
     private val cacheDir: File,
@@ -55,7 +56,7 @@ class Backup(
         const val MIME = "application/octet-stream"
         /** Tables that belong to this phone only, or to Room itself. */
         val SKIP = setOf("android_metadata", "room_master_table", "sqlite_sequence", "chat_keys", "chat_prekeys", "chat_sessions", "chat_deliveries")
-        private val ENTRY = Regex("(manifest|prefs)\\.json|db/[a-z_]+\\.json|files/(records|chat)/[A-Za-z0-9-]+\\.[a-z]+")
+        private val ENTRY = Regex("(manifest|prefs)\\.json|db/[a-z_]+\\.json|files/(records|chat|notes)/[A-Za-z0-9-]+\\.[a-z]+")
 
         fun fileName(atMillis: Long): String =
             "LifeOS-backup-" + java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ENGLISH).format(java.util.Date(atMillis)) + ".lifeos"
@@ -82,7 +83,7 @@ class Backup(
                     w.close()
                     zip.closeEntry()
                 }
-                for ((folder, files) in listOf("records" to records, "chat" to chatFiles)) {
+                for ((folder, files) in listOf("records" to records, "chat" to chatFiles, "notes" to noteFiles)) {
                     for (name in files.names()) {
                         val bytes = runCatching { files.read(name) }.getOrNull() ?: continue
                         zip.putNextEntry(ZipEntry("files/$folder/$name"))
@@ -164,7 +165,7 @@ class Backup(
             db().invalidationTracker.refreshVersionsAsync()
 
             var files = 0
-            for ((folder, store) in listOf("records" to records, "chat" to chatFiles)) {
+            for ((folder, store) in listOf("records" to records, "chat" to chatFiles, "notes" to noteFiles)) {
                 store.deleteAll()
                 File(tmp, "files/$folder").listFiles()?.forEach { store.restore(it.name, it.readBytes()); files++ }
             }

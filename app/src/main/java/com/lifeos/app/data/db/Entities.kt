@@ -310,3 +310,34 @@ data class ChatGroup(
 /** One member's copy of a group message on its way: the server knows it by [serverId]. */
 @Entity(tableName = "chat_deliveries", indices = [Index("clientId")])
 data class ChatDelivery(@PrimaryKey val serverId: String, val clientId: String, val member: String, val status: String)
+
+/**
+ * A note: plain text, a to-do list (its items are [NoteItem]s) or a voice note ([voiceFile] in
+ * `files/notes`, sealed like record files). [kind] is a [com.lifeos.app.domain.NoteKind] name.
+ */
+@Entity(tableName = "notes")
+data class Note(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val title: String = "",
+    val body: String = "",
+    val voiceFile: String? = null,
+    val durationMs: Long? = null,
+    val pinned: Boolean = false,
+    val createdAtMillis: Long,
+    val updatedAtMillis: Long,
+)
+
+/** One line of a to-do list. */
+@Entity(
+    tableName = "note_items",
+    foreignKeys = [ForeignKey(Note::class, ["id"], ["noteId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("noteId")],
+)
+data class NoteItem(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val noteId: Long,
+    val text: String,
+    val done: Boolean = false,
+    val position: Int,
+)

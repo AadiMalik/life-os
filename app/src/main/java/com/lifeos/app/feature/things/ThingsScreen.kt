@@ -60,6 +60,7 @@ fun ThingsScreen(
     container: AppContainer, onScan: () -> Unit = {}, onOpenAsset: (Long) -> Unit = {}, onAddAsset: () -> Unit = {},
     onOpenBill: (Long) -> Unit = {}, onAddBill: () -> Unit = {},
     onOpenDoc: (Long) -> Unit = {}, onAddDoc: () -> Unit = {}, onOpenMoney: () -> Unit = {}, onOpenWorth: () -> Unit = {}, initialTab: ThingsTab? = null,
+    onOpenNote: (Long, com.lifeos.app.domain.NoteKind) -> Unit = { _, _ -> },
 ) {
     val vm: ThingsViewModel = viewModel { ThingsViewModel(container) }
     androidx.compose.runtime.LaunchedEffect(initialTab) { initialTab?.let { vm.tab.value = it } }
@@ -106,6 +107,7 @@ fun ThingsScreen(
             }
             ThingsTab.Bills -> BillsTab(container, onOpenBill, onAddBill)
             ThingsTab.Documents -> DocumentsTab(container, onOpenDoc, onAddDoc)
+            ThingsTab.Notes -> NotesTab(container, onOpenNote)
         }
     }
 }
@@ -114,6 +116,7 @@ private fun ThingsTab.label() = when (this) {
     ThingsTab.Assets -> R.string.assets
     ThingsTab.Bills -> R.string.bills
     ThingsTab.Documents -> R.string.documents
+    ThingsTab.Notes -> R.string.notes
 }
 
 /** Total worth with a ring showing the two biggest kinds' shares (accent and second accent). */

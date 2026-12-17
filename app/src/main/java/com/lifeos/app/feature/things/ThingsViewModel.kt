@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
-enum class ThingsTab { Assets, Bills, Documents }
+enum class ThingsTab { Assets, Bills, Documents, Notes }
 
 data class AssetRow(val asset: Asset, val files: Int)
 

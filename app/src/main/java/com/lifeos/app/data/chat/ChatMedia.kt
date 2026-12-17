@@ -95,7 +95,7 @@ object ChatMedia {
 }
 
 /** Records one voice note (AAC in MP4) into the cache. */
-class VoiceRecorder(private val context: Context) {
+class VoiceRecorder(private val context: Context, private val maxMs: Long = MAX_MS) {
     private var recorder: MediaRecorder? = null
     private var file: File? = null
     private var startedAt = 0L
@@ -110,7 +110,7 @@ class VoiceRecorder(private val context: Context) {
         r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
         r.setAudioEncodingBitRate(32_000)
         r.setAudioSamplingRate(22_050)
-        r.setMaxDuration(MAX_MS.toInt())
+        r.setMaxDuration(maxMs.toInt())
         r.setOutputFile(f.absolutePath)
         r.prepare()
         r.start()
@@ -128,7 +128,7 @@ class VoiceRecorder(private val context: Context) {
         file = null
         if (!ok || ms < 800) { f.delete(); return null }
         val bytes = f.readBytes().also { f.delete() }
-        return PreparedMedia(MediaType.Voice, bytes, "audio/mp4", "", ms.coerceAtMost(MAX_MS))
+        return PreparedMedia(MediaType.Voice, bytes, "audio/mp4", "", ms.coerceAtMost(maxMs))
     }
 
     fun cancel() {

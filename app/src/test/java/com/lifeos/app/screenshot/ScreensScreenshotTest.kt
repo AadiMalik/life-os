@@ -503,6 +503,26 @@ class ScreensScreenshotTest {
         lesco
     }
 
+    private fun seedNotes(): Long = runBlocking {
+        val store = container.notes
+        val now = System.currentTimeMillis()
+        store.saveText(0, "Plumber", "Call Rashid on Saturday about the kitchen tap.\nAsk for the price first.")
+        store.saveVoice(ByteArray(64), 42_000, "Ideas for Ali's birthday")
+        val list = store.saveList(0, "Grocery", com.lifeos.app.domain.Notes.linesToItems("[x] Doodh\n[x] Anday\nAata 5 kg\nChai patti\nSabzi"))
+        store.setPinned(list, true)
+        list
+    }
+
+    @Test fun notes() {
+        seedNotes()
+        shoot("notes", waitFor = "Grocery") { Frame(Profession.Homemaker, Tab.Things) { ThingsScreen(container, initialTab = com.lifeos.app.feature.things.ThingsTab.Notes) } }
+    }
+
+    @Test fun noteList() {
+        val id = seedNotes()
+        shoot("note_list", waitFor = "Chai patti") { Frame(Profession.Homemaker) { com.lifeos.app.feature.things.NoteScreen(container, id, com.lifeos.app.domain.NoteKind.List, onBack = {}) } }
+    }
+
     @Test fun thingsBills() {
         seedBills()
         shoot("things_bills", waitFor = "SNGPL") { Frame(Profession.Teacher, Tab.Things) { ThingsScreen(container, initialTab = com.lifeos.app.feature.things.ThingsTab.Bills) } }

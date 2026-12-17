@@ -54,6 +54,8 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val chatApi: com.lifeos.app.data.chat.HttpChatApi by lazy { com.lifeos.app.data.chat.HttpChatApi(BuildConfig.CHAT_SERVER, { auth.idToken() }, http) }
     val chatEngine: com.lifeos.app.data.chat.ChatEngine by lazy { com.lifeos.app.data.chat.ChatEngine(database, chatApi, chatFiles, { auth.uid() }) }
     /** Photos, voice notes and files from chat, sealed with the same key as medical records. */
+    val noteFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "notes"), 64L * 1024 * 1024) { recordKey } }
+    val notes: com.lifeos.app.data.notes.NoteStore by lazy { com.lifeos.app.data.notes.NoteStore({ database }, noteFiles) }
     val chatFiles: RecordFiles by lazy { RecordFiles(File(app.filesDir, "chat"), com.lifeos.app.data.chat.ChatEngine.MAX_MEDIA_BYTES) { recordKey } }
     val chat: com.lifeos.app.data.chat.ChatConnection by lazy {
         com.lifeos.app.data.chat.ChatConnection(BuildConfig.CHAT_SERVER, { auth.idToken() }, chatEngine, http, appScope) { pushTokens.sync() }
@@ -69,7 +71,7 @@ class AppContainer(app: Application, encryptDatabase: Boolean = true) {
     val openChat = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     val chatDirectory: com.lifeos.app.data.chat.ChatDirectory by lazy { com.lifeos.app.data.chat.ChatDirectory(database, chatApi) }
     val emergency: EmergencyStore by lazy { EmergencyStore(app) }
-    val backup: com.lifeos.app.data.backup.Backup by lazy { com.lifeos.app.data.backup.Backup({ database }, recordFiles, chatFiles, prefs, emergency, app.cacheDir) }
+    val backup: com.lifeos.app.data.backup.Backup by lazy { com.lifeos.app.data.backup.Backup({ database }, recordFiles, chatFiles, noteFiles, prefs, emergency, app.cacheDir) }
     val historyExport: com.lifeos.app.data.report.HistoryExport by lazy { com.lifeos.app.data.report.HistoryExport(app, database) }
     val emergencyCard: EmergencyCard by lazy { EmergencyCard(app, emergency) { database } }
 

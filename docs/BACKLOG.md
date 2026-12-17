@@ -90,7 +90,7 @@ Add a short line to `docs/PROGRESS.md` for every session.
 - [ ] Optional on-device LLM for free-form questions over the user's own data; lite mode for low-end phones
 
 ## Phase 8 — Everyday extras
-- [ ] Notes, voice notes, to-do lists
+- [x] Notes, voice notes, to-do lists
 - [ ] Calendar view of everything with dates
 - [ ] Prayer times and Qibla, offline
 - [ ] Elder mode (large text, simplified home)

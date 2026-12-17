@@ -50,7 +50,7 @@ class BackupTest {
 
     @After fun tearDown() { oldDb.close(); newDb.close() }
 
-    private fun backup(db: LifeOsDatabase, records: RecordFiles, chat: RecordFiles) = Backup({ db }, records, chat, prefs, sos, tmp.newFolder())
+    private fun backup(db: LifeOsDatabase, records: RecordFiles, chat: RecordFiles) = Backup({ db }, records, chat, RecordFiles(tmp.newFolder()) { null }, prefs, sos, tmp.newFolder())
 
     @Test fun everythingComesBackOnANewPhone() = runBlocking {
         val oldRecords = RecordFiles(tmp.newFolder("r1")) { RecordFiles.keyFromPassphrase("old phone") }

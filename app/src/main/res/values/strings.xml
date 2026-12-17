@@ -756,4 +756,24 @@
     <string name="ans_missed_calls">Missed calls: %1$s.</string>
     <string name="ans_no_messages">No new messages right now.</string>
     <string name="notice_access_label">Life OS assistant (missed calls and messages, only when you ask)</string>
+    <string name="notes">Notes</string>
+    <string name="note_new_text">+ Note</string>
+    <string name="note_new_list">+ List</string>
+    <string name="note_new_voice">+ Voice</string>
+    <string name="note_search">Search notes</string>
+    <string name="notes_empty">Notes, shopping and to-do lists, and voice notes stay here, on this phone.</string>
+    <string name="notes_none_found">Nothing matches.</string>
+    <string name="note_voice">Voice note</string>
+    <string name="note_list">To-do list</string>
+    <string name="note_text">Note</string>
+    <string name="note_progress">%1$d of %2$d done</string>
+    <string name="note_pin">Pin</string>
+    <string name="note_unpin">Unpin</string>
+    <string name="note_title_hint">Title</string>
+    <string name="note_body_hint">Write here…</string>
+    <string name="note_add_item">Add an item</string>
+    <string name="note_delete">Delete</string>
+    <string name="note_delete_q">Delete this note?</string>
+    <string name="note_tap_to_record">Tap to record</string>
+    <string name="note_voice_limit">Up to %1$d minutes. Kept only on this phone.</string>
 </resources>

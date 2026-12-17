@@ -439,3 +439,46 @@ interface ChatDao {
 }
 
 data class ChatThreadRow(val peer: String, val name: String, val circle: String?, val lastMedia: String?, val lastSender: String?, val lastText: String, val lastKind: String, val lastFromMe: Boolean, val atMillis: Long, val unread: Int)
+
+@Dao
+interface NoteDao {
+    /** Pinned first, then the most recently changed. */
+    @Query("SELECT * FROM notes ORDER BY pinned DESC, updatedAtMillis DESC")
+    fun observeAll(): Flow<List<Note>>
+
+    @Query("SELECT * FROM notes WHERE id = :id")
+    fun observe(id: Long): Flow<Note?>
+
+    @Query("SELECT * FROM notes WHERE id = :id")
+    suspend fun get(id: Long): Note?
+
+    @Insert
+    suspend fun insert(note: Note): Long
+
+    @Update
+    suspend fun update(note: Note)
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM note_items ORDER BY noteId, position")
+    fun observeAllItems(): Flow<List<NoteItem>>
+
+    @Query("SELECT * FROM note_items WHERE noteId = :noteId ORDER BY position")
+    fun observeItems(noteId: Long): Flow<List<NoteItem>>
+
+    @Query("SELECT * FROM note_items WHERE noteId = :noteId ORDER BY position")
+    suspend fun items(noteId: Long): List<NoteItem>
+
+    @Insert
+    suspend fun insertItems(items: List<NoteItem>)
+
+    @Query("DELETE FROM note_items WHERE noteId = :noteId")
+    suspend fun clearItems(noteId: Long)
+
+    @Query("UPDATE note_items SET done = :done WHERE id = :id")
+    suspend fun setDone(id: Long, done: Boolean)
+
+    @Query("UPDATE notes SET updatedAtMillis = :at WHERE id = :id")
+    suspend fun touch(id: Long, at: Long)
+}

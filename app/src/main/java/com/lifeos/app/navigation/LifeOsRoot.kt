@@ -69,6 +69,8 @@ object Routes {
     fun doc(id: Long) = "doc/$id"
     fun docEdit(id: Long) = "doc-edit/$id"
     const val Money = "money"
+    const val Note = "note/{noteId}?kind={kind}"
+    fun note(id: Long, kind: String) = "note/$id?kind=$kind"
     const val ChatThread = "chat/{peer}"
     const val ChatNew = "chat-new"
     const val ChatGroupNew = "chat-group-new"
@@ -88,7 +90,7 @@ object Routes {
     fun record(recordId: Long) = "record/$recordId"
 }
 
-private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew)
+private val fullScreen = setOf(Routes.Assistant, Routes.Settings, Routes.Backup, Routes.Account, Routes.Welcome, Routes.Records, Routes.Record, Routes.Vitals, Routes.Appointments, Routes.Vaccines, Routes.Emergency, Routes.Scan, Routes.Asset, Routes.AssetEdit, Routes.ThingFile, Routes.Bill, Routes.BillEdit, Routes.Doc, Routes.DocEdit, Routes.Money, Routes.MoneyEdit, Routes.Worth, Routes.ChatThread, Routes.ChatNew, Routes.ChatGroupNew, Routes.Note)
 
 @Composable
 fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
@@ -186,7 +188,8 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
                 androidx.compose.runtime.LaunchedEffect(want) { if (want != null) container.openThingsTab.value = null }
                 ThingsScreen(container, initialTab = want, onScan = { nav.go(Routes.Scan) }, onOpenAsset = { nav.navigate(Routes.asset(it)) }, onAddAsset = { nav.navigate(Routes.assetEdit(0)) },
                     onOpenBill = { nav.navigate(Routes.bill(it)) }, onAddBill = { nav.navigate(Routes.billEdit(0)) },
-                    onOpenDoc = { nav.navigate(Routes.doc(it)) }, onAddDoc = { nav.navigate(Routes.docEdit(0)) }, onOpenMoney = { nav.navigate(Routes.Money) }, onOpenWorth = { nav.navigate(Routes.Worth) })
+                    onOpenDoc = { nav.navigate(Routes.doc(it)) }, onAddDoc = { nav.navigate(Routes.docEdit(0)) }, onOpenMoney = { nav.navigate(Routes.Money) }, onOpenWorth = { nav.navigate(Routes.Worth) },
+                    onOpenNote = { id, kind -> nav.navigate(Routes.note(id, kind.name)) })
             }
             composable(Routes.Asset, arguments = listOf(navArgument("assetId") { type = NavType.LongType })) { e ->
                 val id = e.arguments!!.getLong("assetId")
@@ -243,6 +246,13 @@ fun LifeOsRoot(container: AppContainer, profile: UserProfile) {
             }
             composable(Routes.ThingFile, arguments = listOf(navArgument("fileId") { type = NavType.LongType })) { e ->
                 ThingFileScreen(container, e.arguments!!.getLong("fileId"), onBack = { nav.popBackStack() })
+            }
+            composable(Routes.Note, arguments = listOf(navArgument("noteId") { type = NavType.LongType }, navArgument("kind") { type = NavType.StringType; defaultValue = "Text" })) { e ->
+                val id = e.arguments!!.getLong("noteId")
+                com.lifeos.app.feature.things.NoteScreen(
+                    container, id, com.lifeos.app.domain.NoteKind.fromName(e.arguments!!.getString("kind")), onBack = { nav.popBackStack() },
+                    onCreated = { newId -> nav.popBackStack(); nav.navigate(Routes.note(newId, "Voice")) },
+                )
             }
             composable(Routes.Scan) { ScanScreen(container, onBack = { nav.popBackStack() }) }
             composable(Routes.Settings) { SettingsScreen(container, profile, onBack = { nav.popBackStack() }, onAccount = { nav.go(Routes.Account) }, onBackup = { nav.navigate(Routes.Backup) }) }

@@ -755,4 +755,24 @@
     <string name="ans_missed_calls">مسڈ کالز: %1$s۔</string>
     <string name="ans_no_messages">ابھی کوئی نیا پیغام نہیں۔</string>
     <string name="notice_access_label">لائف او ایس اسسٹنٹ (مسڈ کالز اور پیغامات، صرف پوچھنے پر)</string>
+    <string name="notes">نوٹس</string>
+    <string name="note_new_text">+ نوٹ</string>
+    <string name="note_new_list">+ فہرست</string>
+    <string name="note_new_voice">+ آواز</string>
+    <string name="note_search">نوٹس تلاش کریں</string>
+    <string name="notes_empty">نوٹس، خریداری اور کاموں کی فہرستیں، اور آواز کے نوٹس یہاں، اسی فون پر رہتے ہیں۔</string>
+    <string name="notes_none_found">کچھ نہیں ملا۔</string>
+    <string name="note_voice">آواز کا نوٹ</string>
+    <string name="note_list">کاموں کی فہرست</string>
+    <string name="note_text">نوٹ</string>
+    <string name="note_progress">%2$d میں سے %1$d مکمل</string>
+    <string name="note_pin">پن کریں</string>
+    <string name="note_unpin">پن ہٹائیں</string>
+    <string name="note_title_hint">عنوان</string>
+    <string name="note_body_hint">یہاں لکھیں…</string>
+    <string name="note_add_item">چیز شامل کریں</string>
+    <string name="note_delete">حذف کریں</string>
+    <string name="note_delete_q">یہ نوٹ حذف کریں؟</string>
+    <string name="note_tap_to_record">ریکارڈ کرنے کے لیے دبائیں</string>
+    <string name="note_voice_limit">زیادہ سے زیادہ %1$d منٹ۔ صرف اسی فون پر محفوظ۔</string>
 </resources>
